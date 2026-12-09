@@ -221,13 +221,13 @@ const usersStore = new Map();
 
 function initializeUserStore() {
   RAW_SEED_USERS.forEach((raw) => {
+    const { password, ...userFields } = raw;
     const salt = bcrypt.genSaltSync(10);
-    const passwordHash = bcrypt.hashSync(raw.password, salt);
+    const passwordHash = bcrypt.hashSync(password, salt);
     const permissions = RolePermissions[raw.role] || [];
-    
+
     usersStore.set(raw.username.toLowerCase(), {
-      ...raw,
-      password: raw.password, // cached for direct fast comparison
+      ...userFields,
       passwordHash,
       permissions
     });
@@ -257,24 +257,27 @@ function findUserById(id) {
 function getAllUsers(sanitize = true) {
   const list = Array.from(usersStore.values());
   if (sanitize) {
-    return list.map(({ password, passwordHash, ...safe }) => safe);
+    return list.map(({ passwordHash, ...safe }) => safe);
   }
   return list;
 }
 
+/**
+ * Verifies a plaintext password against the stored bcrypt hash.
+ * Plaintext password comparison is intentionally disallowed.
+ * @param {string} inputPassword
+ * @param {{ passwordHash?: string }} user
+ * @returns {boolean}
+ */
 function verifyPassword(inputPassword, user) {
-  if (!inputPassword || !user) return false;
-  if (user.password && user.password === inputPassword) {
-    return true;
+  if (!inputPassword || typeof inputPassword !== 'string' || !user || !user.passwordHash) {
+    return false;
   }
-  if (user.passwordHash) {
-    try {
-      return bcrypt.compareSync(inputPassword, user.passwordHash);
-    } catch {
-      return false;
-    }
+  try {
+    return bcrypt.compareSync(inputPassword, user.passwordHash);
+  } catch {
+    return false;
   }
-  return false;
 }
 
 function createUser(userData) {
@@ -299,7 +302,6 @@ function createUser(userData) {
   const newUser = {
     id: userData.id || `user-${userData.role}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
     username,
-    password: userData.password.trim(),
     passwordHash,
     role: userData.role,
     name: userData.name.trim(),

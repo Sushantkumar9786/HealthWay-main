@@ -96,7 +96,10 @@ export type UserRole = 'patient' | 'asha' | 'doctor' | 'admin';
 export interface UserRecord {
   id: string;
   username: string;
-  password: string;
+  /** Legacy optional plaintext password; new records store `passwordHash` instead. */
+  password?: string;
+  /** Salted password hash stored for offline authentication. */
+  passwordHash?: string;
   role: UserRole;
   name: string;
   phone: string;
@@ -126,6 +129,9 @@ export interface SessionRecord {
   abhaId?: string;
 }
 
+/**
+ * IndexedDB persistence wrapper managing offline caches, sync queues, user profiles, and sessions.
+ */
 class HealthWayOfflineDB {
   private db: IDBDatabase | null = null;
   private initPromise: Promise<IDBDatabase> | null = null;
@@ -229,6 +235,9 @@ class HealthWayOfflineDB {
     });
   }
 
+  /**
+   * Ensures the IndexedDB connection is initialized and ready for transactions.
+   */
   public async ensureReady(): Promise<IDBDatabase> {
     if (typeof window === 'undefined' || !('indexedDB' in window)) {
       throw new Error('IndexedDB is not supported in this environment');
@@ -876,6 +885,9 @@ class HealthWayOfflineDB {
   // 11. USER DATABASE OPERATIONS
   // ==========================================
 
+  /**
+   * Saves or updates a user profile record in the offline `users` object store.
+   */
   public async saveUser(user: UserRecord): Promise<void> {
     const db = await this.ensureReady();
     return new Promise((resolve, reject) => {
@@ -898,6 +910,9 @@ class HealthWayOfflineDB {
     });
   }
 
+  /**
+   * Retrieves a user record by username (case-insensitive).
+   */
   public async getUserByUsername(username: string): Promise<UserRecord | null> {
     const db = await this.ensureReady();
     return new Promise((resolve, reject) => {
@@ -948,6 +963,9 @@ class HealthWayOfflineDB {
   // 12. SESSION PERSISTENCE OPERATIONS
   // ==========================================
 
+  /**
+   * Persists the active user session record in IndexedDB.
+   */
   public async saveSession(session: SessionRecord): Promise<void> {
     const db = await this.ensureReady();
     return new Promise((resolve, reject) => {

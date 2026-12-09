@@ -1,6 +1,9 @@
 // Medicine Engine & Master Data Utility — Rural Healthcare Access Platform
 // Zero unicode emojis: pure Lucide icon identifiers and HealthWay EDL data
 
+import { STOCK_THRESHOLDS } from '../config/constants';
+import { calculateStockStatus } from '../services/medicineEngine';
+
 export interface StockStatusConfig {
   id: string;
   label: string;
@@ -69,26 +72,32 @@ export const MEDICINE_CATEGORIES: Record<string, MedicineCategoryConfig> = {
   OTC: { label: 'Over The Counter', color: '#64748B', iconName: 'Hospital' }
 };
 
-// Determine stock status based on current vs minimum levels
+/**
+ * Determines the UI stock status configuration based on current vs minimum levels and expiry.
+ * Delegates status evaluation to the core medicine engine service with utility thresholds
+ * (<=25% critical, <=75% low, expired <=0 days -> OUT_OF_STOCK).
+ *
+ * @param current - Current unit quantity in stock.
+ * @param minimum - Minimum stock buffer threshold.
+ * @param expiry - Optional expiry date string.
+ * @returns Display status configuration.
+ */
 export const getStockStatus = (current: number, minimum: number, expiry?: string): StockStatusConfig => {
-  if (current <= 0) return STOCK_STATUS.OUT_OF_STOCK;
-
-  // Check expiry
-  if (expiry) {
-    const daysToExpiry = Math.floor(
-      (new Date(expiry).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-    );
-    if (daysToExpiry <= 30 && daysToExpiry > 0) return STOCK_STATUS.EXPIRING_SOON;
-    if (daysToExpiry <= 0) return STOCK_STATUS.OUT_OF_STOCK;
-  }
-
-  const percentage = (current / (minimum || 100)) * 100;
-  if (percentage <= 25) return STOCK_STATUS.CRITICAL;
-  if (percentage <= 75) return STOCK_STATUS.LOW;
-  return STOCK_STATUS.ADEQUATE;
+  const tier = calculateStockStatus(current, minimum, expiry || '', {
+    criticalPercent: STOCK_THRESHOLDS.UTILS_CRITICAL_PERCENT,
+    lowPercent: STOCK_THRESHOLDS.UTILS_LOW_PERCENT,
+    expiredAsOutOfStock: true,
+  });
+  return STOCK_STATUS[tier] || STOCK_STATUS.ADEQUATE;
 };
 
-// Calculate days of stock remaining based on consumption rate
+/**
+ * Calculates human-readable days of stock remaining based on daily consumption rate.
+ *
+ * @param current - Current unit quantity in stock.
+ * @param dailyConsumption - Estimated daily consumption rate.
+ * @returns Formatted remaining supply string.
+ */
 export const getDaysRemaining = (current: number, dailyConsumption: number): string => {
   if (!dailyConsumption || dailyConsumption === 0) return 'Unknown';
   const days = Math.floor(current / dailyConsumption);

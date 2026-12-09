@@ -4,6 +4,16 @@
  * Adheres to WHO Emergency Triage Assessment and Treatment (ETAT) and NHM Protocols.
  */
 
+import {
+  TRIAGE_AGE_MODIFIERS,
+  TRIAGE_DURATION_MODIFIERS,
+  TRIAGE_HIGH_RISK_CONDITIONS,
+  TRIAGE_MATERNAL_TRIGGER_SYMPTOMS,
+  TRIAGE_SCORE_THRESHOLDS,
+  TRIAGE_STORAGE_KEYS,
+  TRIAGE_VITAL_THRESHOLDS,
+} from '../config/constants';
+
 export type TriageLevelKey = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN';
 export type SymptomCategoryKey = 'critical' | 'urgent' | 'semiUrgent' | 'nonUrgent';
 
@@ -163,28 +173,39 @@ export interface TriageResult {
   };
 }
 
+/**
+ * Computes the clinical risk multiplier for a patient's age.
+ *
+ * @param age - Patient age in years.
+ * @returns Age-based multiplier applied to the raw triage score.
+ */
 export const getAgeModifier = (age: number): number => {
-  if (age < 1) return 2.0;
-  if (age < 5) return 1.7;
-  if (age >= 65) return 1.5;
-  if (age >= 50) return 1.2;
-  return 1.0;
+  if (age < TRIAGE_AGE_MODIFIERS.INFANT_AGE_LIMIT) return TRIAGE_AGE_MODIFIERS.INFANT_MULTIPLIER;
+  if (age < TRIAGE_AGE_MODIFIERS.CHILD_AGE_LIMIT) return TRIAGE_AGE_MODIFIERS.CHILD_MULTIPLIER;
+  if (age >= TRIAGE_AGE_MODIFIERS.SENIOR_AGE) return TRIAGE_AGE_MODIFIERS.SENIOR_MULTIPLIER;
+  if (age >= TRIAGE_AGE_MODIFIERS.OLDER_ADULT_AGE) return TRIAGE_AGE_MODIFIERS.OLDER_ADULT_MULTIPLIER;
+  return TRIAGE_AGE_MODIFIERS.DEFAULT_MULTIPLIER;
 };
 
+/**
+ * Returns the onset-duration risk multiplier for triage scoring.
+ *
+ * @param duration - Symptom onset duration key.
+ * @returns Duration-based multiplier.
+ */
 export const getDurationModifier = (duration: string): number => {
-  switch (duration) {
-    case 'sudden': return 1.5;
-    case 'hours': return 1.3;
-    case 'day': return 1.1;
-    case 'days': return 1.0;
-    case 'week': return 0.9;
-    case 'weeks': return 0.8;
-    default: return 1.0;
-  }
+  return TRIAGE_DURATION_MODIFIERS[duration] ?? TRIAGE_AGE_MODIFIERS.DEFAULT_MULTIPLIER;
 };
 
+/**
+ * Evaluates patient symptoms, vital signs, demographics, and comorbidities
+ * to produce a prioritized triage classification and care guidance.
+ *
+ * @param formData - Structured clinical intake data.
+ * @returns Calculated triage result with priority level, flags, and recommendations.
+ */
 export const calculateTriage = (formData: TriageFormData): TriageResult => {
-  const ageNum = Number(formData.age) || 30;
+  const ageNum = Number(formData.age) || TRIAGE_AGE_MODIFIERS.DEFAULT_AGE_FALLBACK;
   const ageMod = getAgeModifier(ageNum);
   const durMod = getDurationModifier(formData.duration);
 
@@ -215,30 +236,34 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
 
   if (formData.vitalSigns) {
     const spo2 = Number(formData.vitalSigns.spo2);
-    if (spo2 && spo2 < 90) {
-      vitalScore += 10;
+    if (spo2 && spo2 < TRIAGE_VITAL_THRESHOLDS.SPO2_CRITICAL_BELOW) {
+      vitalScore += TRIAGE_VITAL_THRESHOLDS.SPO2_CRITICAL_SCORE;
       hasCritical = true;
-      vitalFlags.push(`Critical SpO2: ${spo2}% (<90%)`);
-    } else if (spo2 && spo2 < 94) {
-      vitalScore += 6;
+      vitalFlags.push(`Critical SpO2: ${spo2}% (<${TRIAGE_VITAL_THRESHOLDS.SPO2_CRITICAL_BELOW}%)`);
+    } else if (spo2 && spo2 < TRIAGE_VITAL_THRESHOLDS.SPO2_LOW_BELOW) {
+      vitalScore += TRIAGE_VITAL_THRESHOLDS.SPO2_LOW_SCORE;
       hasUrgent = true;
-      vitalFlags.push(`Low SpO2: ${spo2}% (<94%)`);
+      vitalFlags.push(`Low SpO2: ${spo2}% (<${TRIAGE_VITAL_THRESHOLDS.SPO2_LOW_BELOW}%)`);
     }
 
     const hr = Number(formData.vitalSigns.heartRate);
-    if (hr && (hr > 150 || hr < 40)) {
-      vitalScore += 8;
+    if (
+      hr &&
+      (hr > TRIAGE_VITAL_THRESHOLDS.HEART_RATE_HIGH_ABOVE ||
+        hr < TRIAGE_VITAL_THRESHOLDS.HEART_RATE_LOW_BELOW)
+    ) {
+      vitalScore += TRIAGE_VITAL_THRESHOLDS.HEART_RATE_ABNORMAL_SCORE;
       hasUrgent = true;
       vitalFlags.push(`Abnormal Pulse: ${hr} bpm`);
     }
 
     const temp = Number(formData.vitalSigns.temperature);
-    if (temp && temp >= 104) {
-      vitalScore += 7;
+    if (temp && temp >= TRIAGE_VITAL_THRESHOLDS.TEMP_EXTREME_F) {
+      vitalScore += TRIAGE_VITAL_THRESHOLDS.TEMP_EXTREME_SCORE;
       hasUrgent = true;
       vitalFlags.push(`Extreme High Temp: ${temp}°F`);
-    } else if (temp && temp >= 102) {
-      vitalScore += 4;
+    } else if (temp && temp >= TRIAGE_VITAL_THRESHOLDS.TEMP_ELEVATED_F) {
+      vitalScore += TRIAGE_VITAL_THRESHOLDS.TEMP_ELEVATED_SCORE;
       vitalFlags.push(`Elevated Temp: ${temp}°F`);
     }
 
@@ -246,12 +271,16 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
       const parts = formData.vitalSigns.bloodPressure.split('/').map(p => Number(p.trim()));
       const sys = parts[0];
       const dia = parts[1];
-      if (sys && (sys >= 180 || sys <= 80)) {
-        vitalScore += 8;
+      if (
+        sys &&
+        (sys >= TRIAGE_VITAL_THRESHOLDS.BP_SYSTOLIC_HIGH_CRISIS ||
+          sys <= TRIAGE_VITAL_THRESHOLDS.BP_SYSTOLIC_LOW_CRISIS)
+      ) {
+        vitalScore += TRIAGE_VITAL_THRESHOLDS.BP_CRISIS_SCORE;
         hasUrgent = true;
         vitalFlags.push(`Hypertensive Crisis / Severe Hypotension: ${sys}/${dia || ''} mmHg`);
-      } else if (sys && sys >= 140) {
-        vitalScore += 4;
+      } else if (sys && sys >= TRIAGE_VITAL_THRESHOLDS.BP_SYSTOLIC_ELEVATED) {
+        vitalScore += TRIAGE_VITAL_THRESHOLDS.BP_ELEVATED_SCORE;
         vitalFlags.push(`Elevated BP: ${sys}/${dia || ''} mmHg`);
       }
     }
@@ -259,28 +288,30 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
 
   let totalScore = (rawScore + vitalScore) * ageMod * durMod;
 
-  const highRiskConditions = ['diabetes', 'heart_disease', 'copd', 'cancer', 'kidney_disease', 'immunocompromised'];
-  const hasHighRisk = formData.existingConditions?.some(c => highRiskConditions.includes(c));
+  const hasHighRisk = formData.existingConditions?.some(c =>
+    (TRIAGE_HIGH_RISK_CONDITIONS as readonly string[]).includes(c)
+  );
   if (hasHighRisk) {
-    totalScore *= 1.25;
+    totalScore *= TRIAGE_VITAL_THRESHOLDS.HIGH_RISK_CONDITION_MULTIPLIER;
   }
 
   if (formData.isPregnant) {
-    totalScore *= 1.2;
-    const maternalTriggers = ['pregnancy_emergency', 'severe_abdominal', 'headache', 'high_fever', 'heavy_bleeding'];
-    const hasMaternalRisk = formData.symptoms.some(s => maternalTriggers.includes(s));
+    totalScore *= TRIAGE_VITAL_THRESHOLDS.PREGNANCY_MULTIPLIER;
+    const hasMaternalRisk = formData.symptoms.some(s =>
+      (TRIAGE_MATERNAL_TRIGGER_SYMPTOMS as readonly string[]).includes(s)
+    );
     if (hasMaternalRisk) {
       hasUrgent = true;
-      totalScore += 5;
+      totalScore += TRIAGE_VITAL_THRESHOLDS.MATERNAL_TRIGGER_BONUS;
     }
   }
 
   let levelKey: TriageLevelKey;
-  if (hasCritical || totalScore >= 15) {
+  if (hasCritical || totalScore >= TRIAGE_SCORE_THRESHOLDS.RED) {
     levelKey = 'RED';
-  } else if (hasUrgent || totalScore >= 8) {
+  } else if (hasUrgent || totalScore >= TRIAGE_SCORE_THRESHOLDS.ORANGE) {
     levelKey = 'ORANGE';
-  } else if (totalScore >= 4) {
+  } else if (totalScore >= TRIAGE_SCORE_THRESHOLDS.YELLOW) {
     levelKey = 'YELLOW';
   } else {
     levelKey = 'GREEN';
@@ -365,9 +396,14 @@ export interface TriageQueueEntry {
   assignedFacility?: string;
 }
 
-const TRIAGE_QUEUE_KEY = 'hw_triage_queue_v1';
-const TRIAGE_CHANNEL_NAME = 'hw_triage_sync_channel';
+const TRIAGE_QUEUE_KEY = TRIAGE_STORAGE_KEYS.QUEUE;
+const TRIAGE_CHANNEL_NAME = TRIAGE_STORAGE_KEYS.CHANNEL;
 
+/**
+ * Retrieves the persisted triage queue from localStorage, seeding sample cases if empty.
+ *
+ * @returns Ordered list of triage queue entries.
+ */
 export const getTriageQueue = (): TriageQueueEntry[] => {
   try {
     const raw = localStorage.getItem(TRIAGE_QUEUE_KEY);
@@ -434,6 +470,14 @@ export const getTriageQueue = (): TriageQueueEntry[] => {
   }
 };
 
+/**
+ * Persists a newly calculated triage result into the prioritized triage queue
+ * and broadcasts the update across open tabs.
+ *
+ * @param result - Computed triage result.
+ * @param assignedFacility - Target facility name.
+ * @returns Newly created triage queue entry.
+ */
 export const saveTriageEntry = (result: TriageResult, assignedFacility = 'PHC Shirur'): TriageQueueEntry => {
   const queue = getTriageQueue();
   const topSymptom = result.symptomDetails[0];
@@ -468,16 +512,24 @@ export const saveTriageEntry = (result: TriageResult, assignedFacility = 'PHC Sh
 
   try {
     localStorage.setItem(TRIAGE_QUEUE_KEY, JSON.stringify(queue));
-    const channel = new BroadcastChannel(TRIAGE_CHANNEL_NAME);
-    channel.postMessage({ type: 'NEW_TRIAGE', entry });
-    channel.close();
-  } catch {
-    // ignore
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel(TRIAGE_CHANNEL_NAME);
+      channel.postMessage({ type: 'NEW_TRIAGE', entry });
+      channel.close();
+    }
+  } catch (err) {
+    console.warn('[TriageEngine] Failed to persist or broadcast new triage entry:', err);
   }
 
   return entry;
 };
 
+/**
+ * Updates the workflow status of an existing triage queue entry and notifies listeners.
+ *
+ * @param id - Triage queue entry identifier.
+ * @param status - Updated queue workflow status.
+ */
 export const updateTriageEntryStatus = (id: string, status: TriageQueueEntry['status']): void => {
   const queue = getTriageQueue();
   const idx = queue.findIndex(q => q.id === id);
@@ -485,11 +537,13 @@ export const updateTriageEntryStatus = (id: string, status: TriageQueueEntry['st
     queue[idx].status = status;
     try {
       localStorage.setItem(TRIAGE_QUEUE_KEY, JSON.stringify(queue));
-      const channel = new BroadcastChannel(TRIAGE_CHANNEL_NAME);
-      channel.postMessage({ type: 'STATUS_UPDATE', id, status });
-      channel.close();
-    } catch {
-      // ignore
+      if (typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel(TRIAGE_CHANNEL_NAME);
+        channel.postMessage({ type: 'STATUS_UPDATE', id, status });
+        channel.close();
+      }
+    } catch (err) {
+      console.warn('[TriageEngine] Failed to update or broadcast triage status:', err);
     }
   }
 };

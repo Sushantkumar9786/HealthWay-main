@@ -4,9 +4,11 @@
  * Strictly zero unicode emojis.
  */
 
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const config = require('./config/env');
+const requestLogger = require('./middleware/requestLogger');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 // Import routes
 const authRoutes = require('./routes/auth').router;
@@ -20,31 +22,42 @@ const emergencyRoutes = require('./routes/emergency');
 const abdmRoutes = require('./routes/abdm');
 const fhirRoutes = require('./routes/fhir');
 const interopRoutes = require('./routes/interop');
+const docsRoutes = require('./routes/docs');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = config.port;
 
-// CORS configuration - allow development and deployed clients
+// CORS configuration - allow development and configured clients
 const corsOptions = {
-  origin: '*',
+  origin: config.corsOrigin,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
   credentials: true
 };
 
 app.use(cors(corsOptions));
+app.use(requestLogger);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health check endpoint
+// Health check endpoint (preserves existing keys + adds operational diagnostics)
 app.get('/api/health', (req, res) => {
+  const mem = process.memoryUsage();
   res.json({
     status: 'OK',
     service: 'HealthWay Backend API Services',
     state: 'HealthWay Telemedicine Network',
     version: '1.0.0',
+    environment: config.nodeEnv,
     uptimeSeconds: Math.floor(process.uptime()),
+    memoryUsageMb: Math.round((mem.rss / (1024 * 1024)) * 100) / 100,
     timestamp: new Date().toISOString(),
+    checks: {
+      api: 'UP',
+      auth: 'UP',
+      abdmBridge: config.abdm.sandboxMode ? 'SANDBOX' : 'UP',
+      fhirEngine: 'UP'
+    },
     supportedModules: [
       'auth',
       'referrals',
@@ -56,7 +69,8 @@ app.get('/api/health', (req, res) => {
       'emergency',
       'abdm',
       'fhir',
-      'interop'
+      'interop',
+      'docs'
     ]
   });
 });
@@ -65,6 +79,9 @@ app.get('/api/health', (req, res) => {
 app.all('/api/ping', (req, res) => {
   res.status(200).json({ status: 'pong', timestamp: Date.now() });
 });
+
+// Interactive OpenAPI 3.0.3 API Documentation (mounted before /api/* 404 handler)
+app.use('/api/docs', docsRoutes);
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -80,27 +97,17 @@ app.use('/api/fhir', fhirRoutes);
 app.use('/api/interop', interopRoutes);
 
 // 404 Route Handler
-app.use('/api/*', (req, res) => {
-  res.status(404).json({
-    success: false,
-    error: `HealthWay API route not found: [${req.method}] ${req.originalUrl}`
-  });
-});
+app.use('/api/*', notFoundHandler);
 
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error('[HealthWay Server Error]:', err.stack || err.message);
-  res.status(err.status || 500).json({
-    success: false,
-    error: err.message || 'Internal Server Error'
-  });
-});
+// Global Error Handler (never leaks stack traces)
+app.use(errorHandler);
 
-// Only listen if not imported by test runner
-if (process.env.NODE_ENV !== 'test') {
+// Only listen if executed directly or outside test runner
+if (!config.isTest && require.main === module) {
   app.listen(PORT, () => {
     console.log(`[HealthWay Backend] Server active and listening on port ${PORT}`);
     console.log(`[HealthWay Backend] Health Check available at http://localhost:${PORT}/api/health`);
+    console.log(`[HealthWay Backend] API Explorer available at http://localhost:${PORT}/api/docs`);
   });
 }
 

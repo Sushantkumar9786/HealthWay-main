@@ -40,9 +40,9 @@ function request(method, path, body = null, headers = {}) {
         res.on('end', () => {
           try {
             const parsed = JSON.parse(rawData);
-            resolve({ statusCode: res.statusCode, data: parsed });
+            resolve({ statusCode: res.statusCode, headers: res.headers, data: parsed });
           } catch (e) {
-            resolve({ statusCode: res.statusCode, data: rawData });
+            resolve({ statusCode: res.statusCode, headers: res.headers, data: rawData });
           }
         });
       }
@@ -374,6 +374,201 @@ async function runTests() {
       assert(
         genBundleRes.statusCode === 200 && !JSON.stringify(genBundleRes.data).includes('MMC-'),
         'POST /api/fhir/generate/OPConsultation - Contains zero MMC- legacy registration strings'
+      );
+
+      // 24. M1 & R4 API Explorer, Health Diagnostics, Pagination, CSV Export, and Canonical Error Shape checks
+      const docsHtmlRes = await request('GET', '/api/docs');
+      assert(
+        docsHtmlRes.statusCode === 200 &&
+          typeof docsHtmlRes.data === 'string' &&
+          docsHtmlRes.data.includes('HealthWay API Explorer'),
+        'GET /api/docs - Serves self-contained HTML OpenAPI Explorer'
+      );
+
+      const docsSpecRes = await request('GET', '/api/docs/openapi.json');
+      assert(
+        docsSpecRes.statusCode === 200 &&
+          docsSpecRes.data.openapi === '3.0.3' &&
+          docsSpecRes.data.paths &&
+          Object.keys(docsSpecRes.data.paths).length > 0,
+        'GET /api/docs/openapi.json - Serves valid OpenAPI 3.0.3 specification'
+      );
+
+      assert(
+        typeof healthRes.headers['x-request-id'] === 'string' &&
+          healthRes.headers['x-request-id'].length > 0 &&
+          typeof healthRes.data.environment === 'string' &&
+          typeof healthRes.data.memoryUsageMb === 'number' &&
+          healthRes.data.checks &&
+          healthRes.data.checks.api === 'UP',
+        'GET /api/health - Includes X-Request-Id header, environment, memoryUsageMb, and checks'
+      );
+
+      const pagedRefRes = await request('GET', '/api/referrals?page=1&limit=2');
+      assert(
+        pagedRefRes.statusCode === 200 &&
+          pagedRefRes.data.pagination &&
+          pagedRefRes.data.pagination.page === 1 &&
+          pagedRefRes.data.pagination.limit === 2 &&
+          pagedRefRes.data.data.length <= 2,
+        'GET /api/referrals?page=1&limit=2 - Returns pagination metadata and bounded items'
+      );
+
+      const badRefPageRes = await request('GET', '/api/referrals?page=0&limit=999');
+      assert(
+        badRefPageRes.statusCode === 400 &&
+          badRefPageRes.data.success === false &&
+          badRefPageRes.data.code === 'VALIDATION_ERROR' &&
+          badRefPageRes.data.stack === undefined,
+        'GET /api/referrals?page=0&limit=999 - Rejects invalid pagination with 400 VALIDATION_ERROR'
+      );
+
+      const pagedMedRes = await request('GET', '/api/medicines?page=1&limit=3&search=tablet');
+      assert(
+        pagedMedRes.statusCode === 200 &&
+          pagedMedRes.data.pagination &&
+          pagedMedRes.data.pagination.page === 1 &&
+          pagedMedRes.data.pagination.limit === 3 &&
+          pagedMedRes.data.medicines.length <= 3,
+        'GET /api/medicines?page=1&limit=3&search=tablet - Returns filtered paginated EDL items'
+      );
+
+      const badMedPageRes = await request('GET', '/api/medicines?page=-1&limit=101');
+      assert(
+        badMedPageRes.statusCode === 400 &&
+          badMedPageRes.data.success === false &&
+          badMedPageRes.data.code === 'VALIDATION_ERROR',
+        'GET /api/medicines?page=-1&limit=101 - Rejects invalid pagination with 400 VALIDATION_ERROR'
+      );
+
+      const refExportCsv = await request('GET', '/api/referrals/export?format=csv');
+      assert(
+        refExportCsv.statusCode === 200 &&
+          String(refExportCsv.headers['content-type'] || '').includes('text/csv') &&
+          String(refExportCsv.headers['content-disposition'] || '').includes('attachment') &&
+          typeof refExportCsv.data === 'string' &&
+          refExportCsv.data.includes('Referral ID'),
+        'GET /api/referrals/export?format=csv - Returns CSV attachment before /:id route'
+      );
+
+      const refExportBad = await request('GET', '/api/referrals/export?format=xml');
+      assert(
+        refExportBad.statusCode === 400 && refExportBad.data.code === 'VALIDATION_ERROR',
+        'GET /api/referrals/export?format=xml - Rejects unsupported format (400 VALIDATION_ERROR)'
+      );
+
+      const medExportCsv = await request('GET', '/api/medicines/export?format=csv');
+      assert(
+        medExportCsv.statusCode === 200 &&
+          String(medExportCsv.headers['content-type'] || '').includes('text/csv') &&
+          typeof medExportCsv.data === 'string' &&
+          medExportCsv.data.includes('Medicine ID'),
+        'GET /api/medicines/export?format=csv - Returns CSV attachment before /:id route'
+      );
+
+      const medExportBad = await request('GET', '/api/medicines/export?format=xml');
+      assert(
+        medExportBad.statusCode === 400 && medExportBad.data.code === 'VALIDATION_ERROR',
+        'GET /api/medicines/export?format=xml - Rejects unsupported format (400 VALIDATION_ERROR)'
+      );
+
+      const badRefStageRes = await request('PATCH', '/api/referrals/REF-DOES-NOT-EXIST/stage', {
+        stage: 'BOGUS_STAGE'
+      });
+      assert(
+        badRefStageRes.statusCode === 400 &&
+          badRefStageRes.data.code === 'VALIDATION_ERROR' &&
+          badRefStageRes.data.stack === undefined,
+        'PATCH /api/referrals/:id/stage - Rejects invalid stage enum (400 VALIDATION_ERROR)'
+      );
+
+      const missingRefStageRes = await request('PATCH', '/api/referrals/REF-DOES-NOT-EXIST/stage', {
+        stage: 'ACCEPTED'
+      });
+      assert(
+        missingRefStageRes.statusCode === 404 &&
+          missingRefStageRes.data.code === 'NOT_FOUND' &&
+          missingRefStageRes.data.stack === undefined,
+        'PATCH /api/referrals/:id/stage - Returns 404 NOT_FOUND for missing referral'
+      );
+
+      const missingOrderResultsRes = await request('POST', '/api/diagnostics/orders/ORD-MISSING/results', {
+        results: { hemoglobin: '11.5 g/dL' }
+      });
+      assert(
+        missingOrderResultsRes.statusCode === 404 &&
+          missingOrderResultsRes.data.code === 'NOT_FOUND' &&
+          missingOrderResultsRes.data.stack === undefined,
+        'POST /api/diagnostics/orders/:id/results - Returns 404 NOT_FOUND for missing order'
+      );
+
+      const badOrderStatusRes = await request('PATCH', '/api/diagnostics/orders/ORD-001/status', {
+        status: 'INVALID_STATUS'
+      });
+      assert(
+        badOrderStatusRes.statusCode === 400 && badOrderStatusRes.data.code === 'VALIDATION_ERROR',
+        'PATCH /api/diagnostics/orders/:id/status - Rejects invalid order status (400 VALIDATION_ERROR)'
+      );
+
+      const badIndentRes = await request('POST', '/api/medicines/indent', {
+        facilityId: 'FAC001',
+        urgency: 'SUPER_URGENT',
+        items: []
+      });
+      assert(
+        badIndentRes.statusCode === 400 && badIndentRes.data.code === 'VALIDATION_ERROR',
+        'POST /api/medicines/indent - Rejects invalid urgency or empty items (400 VALIDATION_ERROR)'
+      );
+
+      const missingConsentGrantRes = await request('POST', '/api/abdm/consents/CONSENT-MISSING/grant', {});
+      assert(
+        missingConsentGrantRes.statusCode === 404 && missingConsentGrantRes.data.code === 'NOT_FOUND',
+        'POST /api/abdm/consents/:id/grant - Returns 404 NOT_FOUND for missing consent'
+      );
+
+      const badSyncBatchRes = await request('POST', '/api/sync/batch', {});
+      assert(
+        badSyncBatchRes.statusCode === 400 && badSyncBatchRes.data.code === 'VALIDATION_ERROR',
+        'POST /api/sync/batch - Rejects missing items array (400 VALIDATION_ERROR)'
+      );
+
+      const badInteropExportRes = await request('GET', '/api/interop/export/xml');
+      assert(
+        badInteropExportRes.statusCode === 400 && badInteropExportRes.data.code === 'VALIDATION_ERROR',
+        'GET /api/interop/export/xml - Rejects unsupported format (400 VALIDATION_ERROR)'
+      );
+
+      const unknownRouteRes = await request('GET', '/api/route-that-does-not-exist');
+      assert(
+        unknownRouteRes.statusCode === 404 &&
+          unknownRouteRes.data.success === false &&
+          unknownRouteRes.data.code === 'NOT_FOUND' &&
+          unknownRouteRes.data.stack === undefined,
+        'GET /api/unknown - Returns 404 NOT_FOUND canonical JSON without stack trace'
+      );
+
+      const catalogMinStockRes = await request('POST', '/api/medicines/stock/update', {
+        facilityId: 'FAC001',
+        medicineId: 'MED-001',
+        quantity: 250
+      });
+      assert(
+        catalogMinStockRes.statusCode === 200 &&
+          catalogMinStockRes.data.updatedStock &&
+          catalogMinStockRes.data.updatedStock.minimumStock === 500,
+        'POST /api/medicines/stock/update - Uses EDL catalog minimumStockDefault for MED-001'
+      );
+
+      const adhocMinStockRes = await request('POST', '/api/medicines/stock/update', {
+        facilityId: 'FAC001',
+        medicineId: 'MED-ADHOC-999',
+        quantity: 120
+      });
+      assert(
+        adhocMinStockRes.statusCode === 200 &&
+          adhocMinStockRes.data.updatedStock &&
+          adhocMinStockRes.data.updatedStock.minimumStock === 100,
+        'POST /api/medicines/stock/update - Falls back to 100 for ad-hoc medicineId'
       );
 
       console.log(`\n========================================`);

@@ -9,6 +9,18 @@ export type ReferralStage =
   | 'OVERDUE'
   | 'CANCELLED';
 
+export type ReferralFilterType = 'ALL' | 'ACTIVE' | 'OVERDUE' | 'COMPLETED';
+
+/**
+ * Aggregated referral pipeline KPI counts.
+ */
+export interface ReferralSummaryStats {
+  total: number;
+  active: number;
+  overdue: number;
+  completed: number;
+}
+
 export type UrgencyLevel = 'EMERGENCY' | 'URGENT' | 'ROUTINE' | 'ELECTIVE';
 
 export interface UrgencyConfig {
@@ -265,10 +277,66 @@ export const STAGE_CONFIGS: Record<ReferralStage, { labelEn: string; stepNumber:
   CANCELLED: { labelEn: 'Cancelled', stepNumber: -1 },
 };
 
+/**
+ * Generates a unique referral token formatted as `REF-YYYYMMDD-XXXX`.
+ *
+ * @returns Generated referral token identifier.
+ */
 export function generateReferralToken(): string {
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
   return `REF-${dateStr}-${randomSuffix}`;
+}
+
+/**
+ * Filters a list of referrals by pipeline stage bucket and free-text search query.
+ *
+ * @param referrals - Source list of referrals.
+ * @param filter - Stage bucket filter (`ALL` | `ACTIVE` | `OVERDUE` | `COMPLETED`).
+ * @param searchQuery - Optional case-insensitive search string matching patient, token, ABHA ID, or hospital.
+ * @returns Filtered referral items.
+ */
+export function filterReferrals(
+  referrals: ReferralItem[],
+  filter: ReferralFilterType,
+  searchQuery: string = ''
+): ReferralItem[] {
+  const q = searchQuery.toLowerCase().trim();
+
+  return referrals.filter((r) => {
+    const matchesFilter =
+      filter === 'ALL'
+        ? true
+        : filter === 'ACTIVE'
+          ? r.stage !== 'COMPLETED' && r.stage !== 'CANCELLED' && !r.isOverdue
+          : filter === 'OVERDUE'
+            ? r.isOverdue && r.stage !== 'COMPLETED'
+            : r.stage === 'COMPLETED';
+
+    const matchesSearch =
+      q === '' ||
+      r.patientNameEn.toLowerCase().includes(q) ||
+      r.id.toLowerCase().includes(q) ||
+      r.abhaId.toLowerCase().includes(q) ||
+      r.targetHospitalNameEn.toLowerCase().includes(q);
+
+    return matchesFilter && matchesSearch;
+  });
+}
+
+/**
+ * Computes summary pipeline KPI counts across a list of referrals.
+ *
+ * @param referrals - Source list of referrals.
+ * @returns Counts for total, active, overdue, and completed referrals.
+ */
+export function getSummaryStats(referrals: ReferralItem[]): ReferralSummaryStats {
+  return {
+    total: referrals.length,
+    active: referrals.filter((r) => r.stage !== 'COMPLETED' && r.stage !== 'CANCELLED').length,
+    overdue: referrals.filter((r) => r.isOverdue && r.stage !== 'COMPLETED').length,
+    completed: referrals.filter((r) => r.stage === 'COMPLETED').length,
+  };
 }
 
 const STORAGE_KEY = 'hw_referrals_v1';
@@ -635,6 +703,10 @@ const INITIAL_REFERRALS: ReferralItem[] = [
   },
 ];
 
+/**
+ * Service managing inter-facility patient referrals, 7-stage lifecycle transitions,
+ * SLA overdue monitoring, reminders, and specialist counter-referral feedback.
+ */
 class ReferralService {
   private referrals: ReferralItem[] = [];
 
@@ -665,6 +737,9 @@ class ReferralService {
     }
   }
 
+  /**
+   * Evaluates all open referrals against their urgency SLA windows and updates overdue flags.
+   */
   public runOverdueCheck(): void {
     const now = Date.now();
     let updated = false;
@@ -704,26 +779,59 @@ class ReferralService {
     }
   }
 
+  /**
+   * Returns all referrals after refreshing overdue SLA status.
+   */
   public getAllReferrals(): ReferralItem[] {
     this.runOverdueCheck();
     return [...this.referrals];
   }
 
+  /**
+   * Filters referrals by pipeline category and search query.
+   */
+  public filterReferrals(
+    referrals: ReferralItem[],
+    filter: ReferralFilterType,
+    searchQuery: string = ''
+  ): ReferralItem[] {
+    return filterReferrals(referrals, filter, searchQuery);
+  }
+
+  /**
+   * Computes summary pipeline KPI counts for a set of referrals.
+   */
+  public getSummaryStats(referrals: ReferralItem[]): ReferralSummaryStats {
+    return getSummaryStats(referrals);
+  }
+
+  /**
+   * Finds a referral by token or ID (case-insensitive).
+   */
   public getReferralById(id: string): ReferralItem | undefined {
     this.runOverdueCheck();
     const cleanId = id.trim().toUpperCase();
     return this.referrals.find((r) => r.id.toUpperCase() === cleanId);
   }
 
+  /**
+   * Finds a referral by its unique referral token (case-insensitive).
+   */
   public getReferralByToken(token: string): ReferralItem | undefined {
     return this.getReferralById(token);
   }
 
+  /**
+   * Returns all referrals associated with a given patient ID after refreshing overdue status.
+   */
   public getReferralsByPatientId(patientId: string): ReferralItem[] {
     this.runOverdueCheck();
     return this.referrals.filter((r) => r.patientId === patientId);
   }
 
+  /**
+   * Creates a new referral slip with initial stage history and patient notification log.
+   */
   public createReferral(data: Omit<ReferralItem, 'id' | 'createdAt' | 'updatedAt' | 'stageHistory' | 'isOverdue' | 'reminders'>): ReferralItem {
     const token = generateReferralToken();
     const nowIso = new Date().toISOString();
@@ -761,6 +869,9 @@ class ReferralService {
     return newRef;
   }
 
+  /**
+   * Transitions a referral to a new stage and appends an audit history entry.
+   */
   public updateStage(
     referralId: string,
     newStage: ReferralStage,
@@ -788,6 +899,9 @@ class ReferralService {
     return ref;
   }
 
+  /**
+   * Records receiving-specialist counter-referral feedback and marks the referral COMPLETED.
+   */
   public addDoctorFeedback(referralId: string, feedback: Omit<DoctorFeedbackData, 'id' | 'date'>): ReferralItem | null {
     const ref = this.referrals.find((r) => r.id === referralId);
     if (!ref) return null;
@@ -812,6 +926,9 @@ class ReferralService {
     return ref;
   }
 
+  /**
+   * Logs an automated SMS/app reminder for a patient, ASHA worker, or receiving hospital.
+   */
   public triggerReminder(referralId: string, recipient: 'PATIENT' | 'ASHA' | 'HOSPITAL', customMsgEn?: string): ReminderEntry | null {
     const ref = this.referrals.find((r) => r.id === referralId);
     if (!ref) return null;
@@ -833,6 +950,9 @@ class ReferralService {
     return reminder;
   }
 
+  /**
+   * Resets the referral store to initial seed fixtures.
+   */
   public resetToDefaults(): void {
     this.referrals = INITIAL_REFERRALS;
     this.saveToStorage();

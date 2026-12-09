@@ -1,6 +1,12 @@
 // Risk Engine & High-Risk Patient Tracking Service — Rural Health Surveillance
 // Implements clinical protocols for Maternal ANC, Neonates, NCDs, TB DOTS, Malnutrition, and Mental Health
 
+import {
+  ESCALATION_OVERDUE_DAY_THRESHOLDS,
+  HIGH_RISK_STORAGE_KEY,
+  RISK_URGENCY_DAY_THRESHOLDS,
+} from '../config/constants';
+
 export type ClinicalRiskCategory =
   | 'PREGNANT'
   | 'NEWBORN'
@@ -76,11 +82,30 @@ export interface HighRiskPatient {
   escalationNotes?: string;
 }
 
+/**
+ * Evaluates follow-up urgency tier and overdue day count against the current local date.
+ * Supports both `YYYY-MM-DD` date strings and ISO timestamps.
+ *
+ * @param nextFollowUpDateStr - Scheduled follow-up date string.
+ * @returns Computed urgency tier and number of overdue days.
+ */
 export function evaluateUrgencyTier(nextFollowUpDateStr: string): { urgency: RiskUrgencyTier; daysOverdue: number } {
-  const [year, month, day] = nextFollowUpDateStr.split('-').map(Number);
-  if (!year || !month) return { urgency: 'ON_TRACK', daysOverdue: 0 };
+  if (!nextFollowUpDateStr) return { urgency: 'ON_TRACK', daysOverdue: 0 };
 
-  const targetDate = new Date(year, month - 1, day || 1);
+  let targetDate: Date;
+  const isoDateOnlyMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(nextFollowUpDateStr.trim());
+  if (isoDateOnlyMatch) {
+    const year = Number(isoDateOnlyMatch[1]);
+    const month = Number(isoDateOnlyMatch[2]);
+    const day = Number(isoDateOnlyMatch[3]);
+    if (!year || !month) return { urgency: 'ON_TRACK', daysOverdue: 0 };
+    targetDate = new Date(year, month - 1, day || 1);
+  } else {
+    targetDate = new Date(nextFollowUpDateStr);
+    if (Number.isNaN(targetDate.getTime())) {
+      return { urgency: 'ON_TRACK', daysOverdue: 0 };
+    }
+  }
   targetDate.setHours(0, 0, 0, 0);
 
   const today = new Date();
@@ -93,19 +118,30 @@ export function evaluateUrgencyTier(nextFollowUpDateStr: string): { urgency: Ris
     return { urgency: 'OVERDUE', daysOverdue: Math.abs(diffDays) };
   } else if (diffDays === 0) {
     return { urgency: 'DUE_TODAY', daysOverdue: 0 };
-  } else if (diffDays <= 3) {
+  } else if (diffDays <= RISK_URGENCY_DAY_THRESHOLDS.DUE_SOON_MAX_DAYS) {
     return { urgency: 'DUE_SOON', daysOverdue: 0 };
-  } else if (diffDays <= 7) {
+  } else if (diffDays <= RISK_URGENCY_DAY_THRESHOLDS.DUE_WEEK_MAX_DAYS) {
     return { urgency: 'DUE_WEEK', daysOverdue: 0 };
   } else {
     return { urgency: 'ON_TRACK', daysOverdue: 0 };
   }
 }
 
+/**
+ * Determines the required escalation tier based on overdue days and clinical severity.
+ *
+ * @param daysOverdue - Number of days past the scheduled follow-up date.
+ * @param severity - Baseline patient risk severity.
+ * @returns Target clinical escalation level.
+ */
 export function evaluateEscalationLevel(daysOverdue: number, severity: 'MODERATE' | 'HIGH' | 'CRITICAL'): EscalationLevel {
   if (daysOverdue <= 0) return 'NONE';
-  if (severity === 'CRITICAL' || daysOverdue >= 7) return 'DHO_CRITICAL';
-  if (daysOverdue >= 3) return 'MO_ALERT';
+  if (severity === 'CRITICAL' || daysOverdue >= ESCALATION_OVERDUE_DAY_THRESHOLDS.DHO_CRITICAL_MIN_DAYS) {
+    return 'DHO_CRITICAL';
+  }
+  if (daysOverdue >= ESCALATION_OVERDUE_DAY_THRESHOLDS.MO_ALERT_MIN_DAYS) {
+    return 'MO_ALERT';
+  }
   return 'ASHA_ALERT';
 }
 
@@ -530,9 +566,13 @@ export const INITIAL_HIGH_RISK_REGISTRY: HighRiskPatient[] = [
   }
 ];
 
-const HIGH_RISK_STORAGE_KEY = 'healthway_highrisk_patients_v2';
-
+/**
+ * Service for managing the high-risk patient surveillance registry, home visit logs, and escalations.
+ */
 export const RiskEngineService = {
+  /**
+   * Returns all high-risk patients with dynamically recomputed urgency and escalation tiers.
+   */
   getPatients(): HighRiskPatient[] {
     try {
       const stored = localStorage.getItem(HIGH_RISK_STORAGE_KEY);
@@ -561,6 +601,9 @@ export const RiskEngineService = {
     return fresh;
   },
 
+  /**
+   * Persists the high-risk patient registry to localStorage.
+   */
   savePatients(patients: HighRiskPatient[]) {
     try {
       localStorage.setItem(HIGH_RISK_STORAGE_KEY, JSON.stringify(patients));
@@ -569,10 +612,16 @@ export const RiskEngineService = {
     }
   },
 
+  /**
+   * Finds a patient in the high-risk registry by internal ID or ABHA ID.
+   */
   getPatientById(id: string): HighRiskPatient | undefined {
     return this.getPatients().find(p => p.id === id || p.abhaId === id);
   },
 
+  /**
+   * Logs an ASHA/ANM/MO home visit, updates adherence and vitals snapshot, and recalculates urgency.
+   */
   logHomeVisit(
     patientId: string,
     visitData: {
@@ -631,6 +680,9 @@ export const RiskEngineService = {
     return target;
   },
 
+  /**
+   * Registers a new high-risk patient into the surveillance cohort.
+   */
   flagNewPatient(newPatientData: Omit<HighRiskPatient, 'id' | 'daysOverdue' | 'urgency' | 'escalationLevel' | 'visitsHistory'>): HighRiskPatient {
     const patients = this.getPatients();
     const newId = `HRP-${(patients.length + 1).toString().padStart(3, '0')}`;
@@ -651,6 +703,9 @@ export const RiskEngineService = {
     return fullPatient;
   },
 
+  /**
+   * Updates the clinical escalation level and notes for a patient.
+   */
   escalatePatient(patientId: string, level: EscalationLevel, notes: string): HighRiskPatient | null {
     const patients = this.getPatients();
     const index = patients.findIndex(p => p.id === patientId);
@@ -662,6 +717,9 @@ export const RiskEngineService = {
     return patients[index];
   },
 
+  /**
+   * Computes cohort-wide surveillance KPIs and category breakdown counts.
+   */
   getAnalytics() {
     const patients = this.getPatients();
     const total = patients.length;

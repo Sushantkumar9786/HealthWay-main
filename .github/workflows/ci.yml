@@ -1,0 +1,50 @@
+name: HealthWay CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    name: Type-check, Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Type-check TypeScript
+        run: npx tsc --noEmit
+
+      - name: Build frontend bundle
+        run: npm run build
+
+      - name: Run frontend test suite
+        run: npm test
+
+      - name: Run backend test suite
+        working-directory: backend
+        run: npm test
+
+      - name: Verify zero unicode emojis in frontend source
+        run: node scripts/check_emojis.cjs

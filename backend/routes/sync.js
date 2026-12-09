@@ -1,58 +1,30 @@
 /**
- * Sync & Offline Replication API Routes (Express Router Spec)
- * Zero unicode emojis.
+ * Sync & Offline Replication API Routes
+ * HealthWay - Integrated Rural Health Platform
+ * Strictly zero unicode emojis.
  */
 
 const express = require('express');
 const router = express.Router();
+const syncController = require('../controllers/syncController');
+const { asyncHandler } = require('../middleware/errorHandler');
+const {
+  ensurePlainBody,
+  assertOptionalStrings,
+  validateRequest
+} = require('../middleware/validate');
+const { ValidationError } = require('../errors/AppError');
 
-// GET /api/ping - Fast connectivity probe
-router.all('/ping', (req, res) => {
-  res.status(200).json({ status: 'pong', timestamp: Date.now() });
-});
-
-// GET /api/sync/status - Server sync gateway health
-router.get('/status', (req, res) => {
-  res.json({
-    success: true,
-    service: 'HealthWay State Sync Gateway',
-    version: '1.0.0',
-    serverTime: new Date().toISOString(),
-    status: 'OPERATIONAL',
-    supportedProtocols: ['REST-JSON', 'IndexedDB-Replication']
-  });
-});
-
-// POST /api/sync/batch - Batch ingestion of client offline queue
-router.post('/batch', (req, res) => {
-  const { clientId, items } = req.body;
-
-  if (!items || !Array.isArray(items)) {
-    return res.status(400).json({
-      success: false,
-      error: 'Invalid batch submission: items array required'
-    });
+const validateSyncBatch = validateRequest((req) => {
+  const body = ensurePlainBody(req.body, false);
+  if (!Array.isArray(body.items) || body.items.length === 0) {
+    throw new ValidationError('Invalid batch submission: non-empty items array required');
   }
-
-  const results = items.map((item, idx) => {
-    // Simulated idempotent processing
-    return {
-      itemId: item.id || idx,
-      type: item.type,
-      status: 'SUCCESS',
-      serverAck: `ACK-${Date.now()}-${idx}`,
-      timestamp: new Date().toISOString()
-    };
-  });
-
-  res.json({
-    success: true,
-    batchId: `BATCH-${Date.now()}`,
-    clientId: clientId || 'ANONYMOUS-CLIENT',
-    totalReceived: items.length,
-    processedCount: results.length,
-    results
-  });
+  assertOptionalStrings(body, ['clientId']);
 });
+
+router.all('/ping', syncController.ping);
+router.get('/status', asyncHandler(syncController.getStatus));
+router.post('/batch', validateSyncBatch, asyncHandler(syncController.processBatch));
 
 module.exports = router;

@@ -3,20 +3,20 @@ import {
   Hospital, 
   Search, 
   Plus, 
-  Filter, 
   AlertTriangle, 
   CheckCircle2, 
-  Clock, 
-  FileText, 
-  Truck, 
   PhoneCall, 
-  ArrowLeft, 
   RefreshCw, 
   ShieldAlert, 
   Send,
   X 
 } from 'lucide-react';
-import { referralService, ReferralItem, ReferralStage } from '../../services/referralService';
+import {
+  referralService,
+  ReferralFilterType,
+  ReferralItem,
+  ReferralStage
+} from '../../services/referralService';
 import { reminderService } from '../../services/reminderService';
 import ReferralCard from './ReferralCard';
 import StatusTimeline from '../shared/StatusTimeline';
@@ -25,7 +25,7 @@ import DoctorFeedback from './DoctorFeedback';
 
 export default function ReferralTracker() {
   const [referrals, setReferrals] = useState<ReferralItem[]>(() => referralService.getAllReferrals());
-  const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'OVERDUE' | 'COMPLETED'>('ALL');
+  const [filter, setFilter] = useState<ReferralFilterType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   
@@ -70,28 +70,13 @@ export default function ReferralTracker() {
     showToast(`Escalated to Regional Health Admin. Ticket: ${ticket.ticketId}`);
   };
 
-  // Filter logic
-  const filteredReferrals = referrals.filter(r => {
-    const matchesFilter = 
-      filter === 'ALL' ? true :
-      filter === 'ACTIVE' ? (r.stage !== 'COMPLETED' && r.stage !== 'CANCELLED' && !r.isOverdue) :
-      filter === 'OVERDUE' ? (r.isOverdue && r.stage !== 'COMPLETED') :
-      (r.stage === 'COMPLETED');
-
-    const q = searchQuery.toLowerCase().trim();
-    const matchesSearch = 
-      q === '' ||
-      r.patientNameEn.toLowerCase().includes(q) ||
-      r.id.toLowerCase().includes(q) ||
-      r.abhaId.toLowerCase().includes(q) ||
-      r.targetHospitalNameEn.toLowerCase().includes(q);
-
-    return matchesFilter && matchesSearch;
-  });
-
-  const overdueCount = referrals.filter(r => r.isOverdue && r.stage !== 'COMPLETED').length;
-  const activeCount = referrals.filter(r => r.stage !== 'COMPLETED' && r.stage !== 'CANCELLED').length;
-  const completedCount = referrals.filter(r => r.stage === 'COMPLETED').length;
+  // Delegate filtering and KPI aggregation to referralService
+  const filteredReferrals = referralService.filterReferrals(referrals, filter, searchQuery);
+  const {
+    active: activeCount,
+    overdue: overdueCount,
+    completed: completedCount,
+  } = referralService.getSummaryStats(referrals);
 
   return (
     <div className="space-y-6">

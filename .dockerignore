@@ -1,0 +1,40 @@
+# Dependencies
+node_modules
+*/node_modules
+backend/node_modules
+mobile/node_modules
+
+# Build & runtime outputs
+dist
+build
+web-build
+coverage
+.vite
+tmp
+*.log
+*.tsbuildinfo
+
+# Git & CI metadata
+.git
+.github
+.agent
+.agents
+.claude
+
+# Environment & secrets
+.env
+.env.*
+backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
+*.pem
+
+# Mobile app (not part of web/API containers)
+mobile
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+.vscode
+.idea

@@ -1,6 +1,12 @@
 // Medicine Engine & Inventory Service — Rural Health Medicine Availability Tracking
 // Fully complies with HealthWay Essential Drug List (EDL) and JSSK/PMSMA/NPCDCS programs
 
+import {
+  MEDICINE_STORAGE_KEYS,
+  STOCK_FACILITY_TYPE_MULTIPLIERS,
+  STOCK_THRESHOLDS,
+} from '../config/constants';
+
 export type StockStatusTier = 'ADEQUATE' | 'LOW' | 'CRITICAL' | 'OUT_OF_STOCK' | 'EXPIRING_SOON';
 
 export type MedicineCategory =
@@ -391,28 +397,88 @@ export const NETWORK_FACILITIES: FacilityMetadata[] = [
   }
 ];
 
+/**
+ * Optional parameterization for stock status calculation across service and UI utility callers.
+ */
+export interface StockStatusOptions {
+  criticalPercent?: number;
+  lowPercent?: number;
+  expiredAsOutOfStock?: boolean;
+}
+
+/**
+ * Calculates whole days remaining until a batch expiry date.
+ * Supports both `YYYY-MM-DD` calendar strings and full ISO timestamps.
+ *
+ * @param expiryDateStr - Expiry date string.
+ * @returns Days remaining until expiry (negative if already expired).
+ */
 export function getDaysUntilExpiry(expiryDateStr: string): number {
-  const [year, month, day] = expiryDateStr.split('-').map(Number);
-  if (!year || !month) return 999;
-  const expiry = new Date(year, month - 1, day || 28);
+  if (!expiryDateStr) return 999;
+
+  const dateOnlyMatch = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(expiryDateStr.trim());
+  let expiry: Date;
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]);
+    const day = Number(dateOnlyMatch[3] || 28);
+    if (!year || !month) return 999;
+    expiry = new Date(year, month - 1, day);
+  } else {
+    expiry = new Date(expiryDateStr);
+    if (Number.isNaN(expiry.getTime())) return 999;
+  }
+
   const now = new Date();
   const diffTime = expiry.getTime() - now.getTime();
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }
 
+/**
+ * Evaluates the stock status tier from current stock quantity, minimum threshold, and expiry date.
+ *
+ * @param currentStock - Available unit count.
+ * @param minThreshold - Minimum recommended buffer threshold.
+ * @param expiryDateStr - Expiry date string.
+ * @param options - Optional percentage cutoffs and expired-stock handling flags.
+ * @returns Computed stock status tier.
+ */
 export function calculateStockStatus(
   currentStock: number,
   minThreshold: number,
-  expiryDateStr: string
+  expiryDateStr: string,
+  options?: StockStatusOptions
 ): StockStatusTier {
   if (currentStock <= 0) {
     return 'OUT_OF_STOCK';
   }
-  const daysToExpire = getDaysUntilExpiry(expiryDateStr);
-  if (daysToExpire <= 30 && daysToExpire > 0) {
-    return 'EXPIRING_SOON';
+  if (expiryDateStr) {
+    const daysToExpire = getDaysUntilExpiry(expiryDateStr);
+    if (daysToExpire <= STOCK_THRESHOLDS.EXPIRING_SOON_DAYS && daysToExpire > 0) {
+      return 'EXPIRING_SOON';
+    }
+    if (options?.expiredAsOutOfStock && daysToExpire <= 0) {
+      return 'OUT_OF_STOCK';
+    }
   }
-  if (currentStock < Math.floor(minThreshold * 0.3)) {
+
+  if (options?.criticalPercent !== undefined || options?.lowPercent !== undefined) {
+    const denominator = minThreshold || STOCK_THRESHOLDS.DEFAULT_MIN_THRESHOLD;
+    const percentage = (currentStock / denominator) * 100;
+    const criticalPct =
+      options.criticalPercent ?? STOCK_THRESHOLDS.CRITICAL_MIN_THRESHOLD_RATIO * 100;
+    const lowPct = options.lowPercent ?? 100;
+
+    if (percentage <= criticalPct) {
+      return 'CRITICAL';
+    }
+    if (percentage <= lowPct) {
+      return 'LOW';
+    }
+    return 'ADEQUATE';
+  }
+
+  if (currentStock < Math.floor(minThreshold * STOCK_THRESHOLDS.CRITICAL_MIN_THRESHOLD_RATIO)) {
     return 'CRITICAL';
   }
   if (currentStock < minThreshold) {
@@ -421,15 +487,17 @@ export function calculateStockStatus(
   return 'ADEQUATE';
 }
 
+/**
+ * Generates initial facility-level stock records across the HealthWay facility network.
+ *
+ * @returns Seeded list of facility stock items.
+ */
 export function generateInitialStock(): FacilityStockItem[] {
   const stockList: FacilityStockItem[] = [];
 
   NETWORK_FACILITIES.forEach(fac => {
     ESSENTIAL_MEDICINES_CATALOG.forEach((med, medIdx) => {
-      let multiplier = 1.0;
-      if (fac.type === 'District Hospital') multiplier = 3.5;
-      else if (fac.type === 'Rural Hospital') multiplier = 2.0;
-      else if (fac.type === 'Sub-Centre') multiplier = 0.4;
+      const multiplier = STOCK_FACILITY_TYPE_MULTIPLIERS[fac.type] ?? 1.0;
 
       const baseThreshold = Math.round(med.minBufferThreshold * multiplier);
       let initialQty = Math.round(baseThreshold * 1.3);
@@ -487,11 +555,17 @@ export function generateInitialStock(): FacilityStockItem[] {
   return stockList;
 }
 
-const STOCK_STORAGE_KEY = 'healthway_facility_medicines_v2';
-const INDENT_STORAGE_KEY = 'healthway_stock_indents_v2';
-const NOTIFICATION_SUBS_KEY = 'healthway_medicine_notify_subs_v2';
+const STOCK_STORAGE_KEY = MEDICINE_STORAGE_KEYS.STOCK;
+const INDENT_STORAGE_KEY = MEDICINE_STORAGE_KEYS.INDENT;
+const NOTIFICATION_SUBS_KEY = MEDICINE_STORAGE_KEYS.NOTIFICATION_SUBS;
 
+/**
+ * Service managing facility medicine inventory, dispensing, emergency indents, and stock alerts.
+ */
 export const MedicineEngineService = {
+  /**
+   * Retrieves all facility stock records, seeding defaults on first load.
+   */
   getAllStock(): FacilityStockItem[] {
     try {
       const stored = localStorage.getItem(STOCK_STORAGE_KEY);
@@ -506,6 +580,9 @@ export const MedicineEngineService = {
     return fresh;
   },
 
+  /**
+   * Persists the full facility stock list to localStorage.
+   */
   saveStock(items: FacilityStockItem[]) {
     try {
       localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(items));
@@ -514,14 +591,23 @@ export const MedicineEngineService = {
     }
   },
 
+  /**
+   * Returns the master Essential Drug List (EDL) catalog.
+   */
   getMedicinesCatalog(): MedicineMaster[] {
     return ESSENTIAL_MEDICINES_CATALOG;
   },
 
+  /**
+   * Returns metadata for all registered network health facilities.
+   */
   getFacilities(): FacilityMetadata[] {
     return NETWORK_FACILITIES;
   },
 
+  /**
+   * Updates stock quantity, batch number, and expiry date for a facility-medicine pair.
+   */
   updateStockLevel(
     facilityId: string,
     medicineId: string,
@@ -534,7 +620,7 @@ export const MedicineEngineService = {
     if (index === -1) return null;
 
     const med = ESSENTIAL_MEDICINES_CATALOG.find(m => m.id === medicineId);
-    const minThreshold = med ? med.minBufferThreshold : 100;
+    const minThreshold = med ? med.minBufferThreshold : STOCK_THRESHOLDS.DEFAULT_MIN_THRESHOLD;
     const finalExpiry = expiryDate || all[index].expiryDate;
     const finalBatch = batchNumber || all[index].batchNumber;
 
@@ -558,6 +644,9 @@ export const MedicineEngineService = {
     return all[index];
   },
 
+  /**
+   * Deducts dispensed medicine units from a facility's stock balance.
+   */
   dispenseMedicine(facilityId: string, medicineId: string, quantityToDeduct: number): boolean {
     const all = this.getAllStock();
     const item = all.find(i => i.facilityId === facilityId && i.medicineId === medicineId);
@@ -567,6 +656,9 @@ export const MedicineEngineService = {
     return true;
   },
 
+  /**
+   * Retrieves all persisted warehouse replenishment indents.
+   */
   getIndents(): StockIndentRequest[] {
     try {
       const stored = localStorage.getItem(INDENT_STORAGE_KEY);
@@ -610,6 +702,20 @@ export const MedicineEngineService = {
     return sampleIndents;
   },
 
+  /**
+   * Persists replenishment indents to localStorage.
+   */
+  saveIndents(indents: StockIndentRequest[]): void {
+    try {
+      localStorage.setItem(INDENT_STORAGE_KEY, JSON.stringify(indents));
+    } catch {
+      // ignore
+    }
+  },
+
+  /**
+   * Creates and persists a new stock replenishment indent request.
+   */
   createIndent(
     facilityId: string,
     urgency: 'ROUTINE' | 'URGENT' | 'CRITICAL_EMERGENCY',
@@ -646,14 +752,79 @@ export const MedicineEngineService = {
     };
 
     indents.unshift(newIndent);
-    try {
-      localStorage.setItem(INDENT_STORAGE_KEY, JSON.stringify(indents));
-    } catch {
-      // ignore
-    }
+    this.saveIndents(indents);
     return newIndent;
   },
 
+  /**
+   * Generates a critical emergency indent for all CRITICAL or OUT_OF_STOCK medicines at a facility.
+   *
+   * @param facilityId - Target facility identifier.
+   * @returns Created emergency indent, or null if no critical stockouts exist.
+   */
+  generateEmergencyIndentForFacility(facilityId: string): StockIndentRequest | null {
+    const allStock = this.getAllStock();
+    const facCritical = allStock.filter(
+      s => s.facilityId === facilityId && (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK')
+    );
+    if (facCritical.length === 0) {
+      return null;
+    }
+
+    const itemsToOrder = facCritical.map(item => {
+      const med = ESSENTIAL_MEDICINES_CATALOG.find(m => m.id === item.medicineId);
+      const targetBuffer =
+        (med?.minBufferThreshold || STOCK_THRESHOLDS.DEFAULT_MIN_THRESHOLD) *
+        STOCK_THRESHOLDS.EMERGENCY_INDENT_BUFFER_MULTIPLIER;
+      return {
+        medicineId: item.medicineId,
+        requestedQuantity: targetBuffer,
+        reason:
+          item.status === 'OUT_OF_STOCK'
+            ? 'Zero stock emergency'
+            : 'Buffer stock below critical threshold'
+      };
+    });
+
+    return this.createIndent(facilityId, 'CRITICAL_EMERGENCY', itemsToOrder);
+  },
+
+  /**
+   * Marks a replenishment indent as delivered and replenishes facility stock quantities.
+   *
+   * @param indentId - Identifier of the indent to confirm as delivered.
+   * @returns Updated indent, indents list, and stock list, or null if indent not found.
+   */
+  markIndentDelivered(
+    indentId: string
+  ): { indent: StockIndentRequest; indents: StockIndentRequest[]; stock: FacilityStockItem[] } | null {
+    const allIndents = this.getIndents();
+    const ind = allIndents.find(i => i.id === indentId);
+    if (!ind) return null;
+
+    if (ind.status !== 'DELIVERED') {
+      ind.status = 'DELIVERED';
+      ind.items.forEach(req => {
+        const allStock = this.getAllStock();
+        const current = allStock.find(
+          s => s.facilityId === ind.facilityId && s.medicineId === req.medicineId
+        );
+        const newStockVal = (current ? current.currentStock : 0) + req.requestedQuantity;
+        this.updateStockLevel(ind.facilityId, req.medicineId, newStockVal);
+      });
+      this.saveIndents(allIndents);
+    }
+
+    return {
+      indent: ind,
+      indents: this.getIndents(),
+      stock: this.getAllStock()
+    };
+  },
+
+  /**
+   * Subscribes a patient phone number to restock alerts for a medicine at a facility.
+   */
   subscribeStockNotification(patientPhone: string, medicineId: string, facilityId: string): boolean {
     try {
       const subs = JSON.parse(localStorage.getItem(NOTIFICATION_SUBS_KEY) || '[]');
@@ -670,6 +841,9 @@ export const MedicineEngineService = {
     }
   },
 
+  /**
+   * Checks whether a notification subscription exists for a medicine and facility.
+   */
   isSubscribed(_patientPhone: string, medicineId: string, facilityId: string): boolean {
     try {
       const subs = JSON.parse(localStorage.getItem(NOTIFICATION_SUBS_KEY) || '[]');

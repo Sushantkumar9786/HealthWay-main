@@ -91,7 +91,13 @@ const DEFAULT_AMBULANCE_108: AmbulanceDispatchUnit = {
   initialEtaMinutes: 14,
 };
 
+/**
+ * Service managing 1-tap SOS dispatch, GPS geolocation capture, and pre-arrival hospital alerts.
+ */
 export class EmergencyService {
+  /**
+   * Captures the device GPS coordinates via browser geolocation, falling back to rural defaults.
+   */
   public static async captureCurrentLocation(): Promise<GpsCoordinates> {
     if (typeof window === 'undefined' || !navigator.geolocation) {
       return DEFAULT_RURAL_GPS;
@@ -118,6 +124,9 @@ export class EmergencyService {
     });
   }
 
+  /**
+   * Initiates a full 108 SOS dispatch session and reserves a receiving casualty bed alert.
+   */
   public static async triggerSosDispatch(params?: {
     patientName?: string;
     abhaId?: string;
@@ -166,6 +175,9 @@ export class EmergencyService {
     return session;
   }
 
+  /**
+   * Retrieves the currently active persisted SOS dispatch session, if any.
+   */
   public static getActiveSosSession(): EmergencySosSession | null {
     if (typeof window === 'undefined') return null;
     try {
@@ -176,6 +188,9 @@ export class EmergencyService {
     }
   }
 
+  /**
+   * Clears the persisted active SOS dispatch session from localStorage.
+   */
   public static cancelSosSession(): void {
     if (typeof window !== 'undefined') {
       try {
@@ -250,6 +265,9 @@ export const NEARBY_HOSPITALS: NearbyHospital[] = [
   }
 ];
 
+/**
+ * Computes great-circle distance in kilometers between two GPS coordinates using the Haversine formula.
+ */
 export const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -261,6 +279,9 @@ export const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2
   return Math.round(R * c * 10) / 10;
 };
 
+/**
+ * Returns the nearest emergency-capable hospital for the supplied coordinates.
+ */
 export const findNearestHospital = (userLocation?: { lat: number; lng: number }): NearbyHospital => {
   if (!userLocation) return NEARBY_HOSPITALS[0];
 
@@ -271,6 +292,9 @@ export const findNearestHospital = (userLocation?: { lat: number; lng: number })
   })[0];
 };
 
+/**
+ * Captures the user's current coordinates and returns a normalized location payload with timestamp.
+ */
 export const getUserLocation = async (): Promise<{ lat: number; lng: number; accuracy: number; timestamp: string }> => {
   const gps = await EmergencyService.captureCurrentLocation();
   return {
@@ -281,6 +305,9 @@ export const getUserLocation = async (): Promise<{ lat: number; lng: number; acc
   };
 };
 
+/**
+ * Formats coordinates into a shareable Google Maps URL, falling back to default rural coordinates.
+ */
 export const formatLocationForSharing = (location?: { lat: number; lng: number; latitude?: number; longitude?: number }): string => {
   const lat = location?.lat ?? location?.latitude ?? 18.5614;
   const lng = location?.lng ?? location?.longitude ?? 73.9838;
@@ -298,6 +325,9 @@ export interface EmergencyDispatchResult {
   fallback?: { number: string; instruction: string };
 }
 
+/**
+ * Triggers an emergency ambulance dispatch workflow with API notification and offline fallback.
+ */
 export const triggerEmergency = async (
   patientData?: any,
   emergencyType: string = 'GENERAL'
@@ -373,6 +403,9 @@ export const triggerEmergency = async (
   }
 };
 
+/**
+ * Polls live ambulance tracking status for an active emergency dispatch.
+ */
 export const trackEmergency = async (emergencyId: string) => {
   try {
     const res = await fetch(`/api/emergency/track/${emergencyId}`);
@@ -394,6 +427,9 @@ export const trackEmergency = async (emergencyId: string) => {
   }
 };
 
+/**
+ * Cancels an active emergency dispatch via the backend API and clears local SOS state.
+ */
 export const cancelEmergency = async (emergencyId: string, reason: string = 'User requested') => {
   try {
     await fetch(`/api/emergency/cancel/${emergencyId}`, {
@@ -401,7 +437,9 @@ export const cancelEmergency = async (emergencyId: string, reason: string = 'Use
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason })
     });
-  } catch {}
+  } catch (err) {
+    console.warn('[EmergencyService] Backend emergency cancellation fallback:', err);
+  }
   EmergencyService.cancelSosSession();
   return { success: true, emergencyId, message: 'Emergency cancelled' };
 };

@@ -7,13 +7,20 @@
  */
 
 const crypto = require('crypto');
+const config = require('../config/env');
 
+/**
+ * ABDM Gateway bridge service for ABHA authentication, care context linking,
+ * consent orchestration, and encrypted health information exchange.
+ */
 class AbdmGateway {
   constructor() {
-    this.clientId = process.env.ABDM_CLIENT_ID || 'HW_HEALTHWAY_PROD_001';
-    this.clientSecret = process.env.ABDM_CLIENT_SECRET || 'MOCK_SECRET_KEY';
-    this.gatewayUrl = process.env.ABDM_GATEWAY_URL || 'https://dev.abdm.gov.in/gateway';
-    
+    this.clientId = config.abdm.clientId;
+    this.clientSecret = config.abdm.clientSecret;
+    this.gatewayUrl = config.abdm.gatewayUrl;
+    this.demoOtp = config.abdm.demoOtp;
+    this.sandboxMode = config.abdm.sandboxMode;
+
     // In-memory store for simulation & active sessions
     this.activeTokens = new Map();
     this.otpStore = new Map(); // txnId -> { otp, identifier, expiresAt, abhaProfile }
@@ -62,7 +69,7 @@ class AbdmGateway {
    */
   async generateAbhaOtp(authMethod = 'AADHAAR', identifier) {
     const txnId = `TXN-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-    const otp = '789123'; // Deterministic sandbox demo OTP, or Math.floor(100000 + Math.random() * 900000).toString()
+    const otp = this.demoOtp;
     const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
 
     this.otpStore.set(txnId, {
@@ -93,8 +100,8 @@ class AbdmGateway {
     if (record.expiresAt < Date.now()) {
       return { success: false, error: 'OTP has expired. Please request a new one.' };
     }
-    // Check OTP (accept either 789123 or valid match)
-    if (otpEntered !== '789123' && otpEntered !== record.otp && otpEntered !== '123456') {
+    // Check OTP (accept configured sandbox OTP or stored transaction OTP)
+    if (otpEntered !== record.otp && (!this.sandboxMode || (otpEntered !== this.demoOtp && otpEntered !== '123456'))) {
       return { success: false, error: 'Incorrect OTP. Please enter the 6-digit code received.' };
     }
 

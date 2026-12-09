@@ -24,11 +24,87 @@ function getApiBaseUrl(): string {
 
 const API_BASE_URL = getApiBaseUrl();
 
+function generateSalt(length: number = 16): string {
+  const chars = '0123456789abcdef';
+  if (typeof globalThis !== 'undefined' && globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(Math.ceil(length / 2));
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, length);
+  }
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+/**
+ * Deterministically computes a salted synchronous password hash (`$hw1$<salt>$<hex>`)
+ * that works across browser HTTP/HTTPS contexts and Node.js runtimes without WebCrypto async delays.
+ *
+ * @param password - Raw password string.
+ * @param salt - Optional salt; when omitted, a random 16-char hex salt is generated.
+ * @returns Salted hash string.
+ */
+export function hashPasswordSync(password: string, salt?: string): string {
+  const resolvedSalt = salt || generateSalt();
+  const input = `${resolvedSalt}:${password}`;
+  const lanes = [0x811c9dc5, 0x9e3779b1, 0x85ebca6b, 0xc2b2ae35];
+
+  for (let round = 0; round < 3; round++) {
+    for (let i = 0; i < input.length; i++) {
+      const code = input.charCodeAt(i) ^ (round * 31 + i);
+      for (let lane = 0; lane < lanes.length; lane++) {
+        let h = lanes[lane] ^ (code + lane * 17);
+        h = Math.imul(h, 0x01000193);
+        h ^= h >>> 15;
+        h = Math.imul(h, 0x85ebca6b);
+        lanes[lane] = (h ^ (h >>> 13)) >>> 0;
+      }
+    }
+  }
+
+  const digest = lanes.map((v) => v.toString(16).padStart(8, '0')).join('');
+  return `$hw1$${resolvedSalt}$${digest}`;
+}
+
+/**
+ * Verifies a plaintext password against a stored UserRecord, checking `passwordHash`
+ * first and supporting legacy cached records that only carry `password`.
+ */
+export function verifyPasswordSync(password: string, user: UserRecord): boolean {
+  if (user.passwordHash && user.passwordHash.startsWith('$hw1$')) {
+    const parts = user.passwordHash.split('$');
+    if (parts.length === 4 && parts[2]) {
+      return hashPasswordSync(password, parts[2]) === user.passwordHash;
+    }
+  }
+  if (typeof user.password === 'string' && user.password.length > 0) {
+    return user.password === password;
+  }
+  return false;
+}
+
+/**
+ * Strips plaintext `password` and ensures `passwordHash` is populated before local persistence.
+ */
+function sanitizeUserForStorage(user: UserRecord, plainPassword?: string): UserRecord {
+  const { password: legacyPlain, ...rest } = user;
+  const rawSecret = plainPassword ?? legacyPlain;
+  const passwordHash =
+    rest.passwordHash || (rawSecret ? hashPasswordSync(rawSecret) : undefined);
+
+  return {
+    ...rest,
+    ...(passwordHash ? { passwordHash } : {})
+  };
+}
+
 export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-asha-prachi',
     username: 'prachi-ashaworker',
-    password: 'Asha@Prachi2026',
+    passwordHash: hashPasswordSync('Asha@Prachi2026', 'hwseed01prachi01'),
     role: 'asha',
     name: 'Prachi Patil',
     phone: '9822101001',
@@ -42,7 +118,7 @@ export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-asha-rohit',
     username: 'rohit-ashaworker',
-    password: 'Asha@Rohit2026',
+    passwordHash: hashPasswordSync('Asha@Rohit2026', 'hwseed02rohit002'),
     role: 'asha',
     name: 'Rohit Kamble',
     phone: '9822101002',
@@ -56,7 +132,7 @@ export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-asha-anjali',
     username: 'anjali-ashaworker',
-    password: 'Asha@Anjali2026',
+    passwordHash: hashPasswordSync('Asha@Anjali2026', 'hwseed03anjali03'),
     role: 'asha',
     name: 'Anjali Shinde',
     phone: '9822101003',
@@ -70,7 +146,7 @@ export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-asha-jaya',
     username: 'jaya-ashaworker',
-    password: 'Asha@Jaya2026',
+    passwordHash: hashPasswordSync('Asha@Jaya2026', 'hwseed04jaya0004'),
     role: 'asha',
     name: 'Jaya Deshmukh',
     phone: '9822101004',
@@ -84,7 +160,7 @@ export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-doc-shinde',
     username: 'dr.shinde',
-    password: 'Doctor@123',
+    passwordHash: hashPasswordSync('Doctor@123', 'hwseed05doctor05'),
     role: 'doctor',
     name: 'Dr. Anand Shinde',
     phone: '9822202001',
@@ -97,7 +173,7 @@ export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-pat-sunita',
     username: 'sunita.patil',
-    password: 'Patient@123',
+    passwordHash: hashPasswordSync('Patient@123', 'hwseed06sunita06'),
     role: 'patient',
     name: 'Sunita Patil',
     phone: '9822304912',
@@ -111,7 +187,7 @@ export const DEFAULT_USERS: UserRecord[] = [
   {
     id: 'user-adm-dho',
     username: 'dho.pune',
-    password: 'Admin@123',
+    passwordHash: hashPasswordSync('Admin@123', 'hwseed07admin007'),
     role: 'admin',
     name: 'Dr. R. K. Chavan',
     phone: '9822404001',
@@ -150,6 +226,10 @@ export interface DemoAccount {
   permissions?: string[];
 }
 
+/**
+ * Authentication and session management service supporting live backend REST auth
+ * with salted offline IndexedDB/localStorage fallback.
+ */
 class AuthService {
   private isInitialized = false;
 
@@ -286,14 +366,11 @@ class AuthService {
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.user && data.session) {
-          const userWithPass: UserRecord = {
-            ...data.user,
-            password: cleanPassword
-          };
+          const sanitizedUser = sanitizeUserForStorage(data.user, cleanPassword);
 
-          // Synchronize local database with server profile
+          // Synchronize local database with sanitized server profile (no plaintext password)
           try {
-            await offlineDB.saveUser(userWithPass);
+            await offlineDB.saveUser(sanitizedUser);
           } catch {
             // non-fatal
           }
@@ -306,9 +383,9 @@ class AuthService {
               u.username.toLowerCase() === resolvedUsername
           );
           if (existingIdx >= 0) {
-            localUsers[existingIdx] = userWithPass;
+            localUsers[existingIdx] = sanitizedUser;
           } else {
-            localUsers.push(userWithPass);
+            localUsers.push(sanitizedUser);
           }
           this.saveLocalStorageUsers(localUsers);
 
@@ -316,7 +393,7 @@ class AuthService {
 
           return {
             success: true,
-            user: userWithPass,
+            user: sanitizedUser,
             session: data.session
           };
         }
@@ -353,8 +430,8 @@ class AuthService {
       };
     }
 
-    // Verify password
-    if (user.password !== cleanPassword) {
+    // Verify password against salted hash (with legacy plaintext record support)
+    if (!verifyPasswordSync(cleanPassword, user)) {
       return {
         success: false,
         error: 'Invalid password. Please verify your credentials.'
@@ -379,9 +456,11 @@ class AuthService {
 
     await this.persistSession(session);
 
+    const { password: _legacyPassword, ...sanitizedUser } = user;
+
     return {
       success: true,
-      user,
+      user: sanitizedUser,
       session
     };
   }
@@ -432,26 +511,23 @@ class AuthService {
       if (res.ok) {
         const resData = await res.json();
         if (resData.success && resData.user && resData.session) {
-          const userWithPass: UserRecord = {
-            ...resData.user,
-            password: data.password.trim()
-          };
+          const sanitizedUser = sanitizeUserForStorage(resData.user, data.password.trim());
 
           try {
-            await offlineDB.saveUser(userWithPass);
+            await offlineDB.saveUser(sanitizedUser);
           } catch {
             // non-fatal
           }
 
           const currentUsers = this.getLocalStorageUsers();
-          currentUsers.push(userWithPass);
+          currentUsers.push(sanitizedUser);
           this.saveLocalStorageUsers(currentUsers);
 
           await this.persistSession(resData.session);
 
           return {
             success: true,
-            user: userWithPass,
+            user: sanitizedUser,
             session: resData.session
           };
         }
@@ -494,11 +570,11 @@ class AuthService {
       .slice(0, 2)
       .join('') || 'HW';
 
-    // Create user record
+    // Create user record with salted password hash (no plaintext password persisted)
     const newUser: UserRecord = {
       id: `user-${data.role}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       username: cleanUsername,
-      password: data.password.trim(),
+      passwordHash: hashPasswordSync(data.password.trim()),
       role: data.role,
       name: data.name.trim(),
       phone: data.phone.trim(),

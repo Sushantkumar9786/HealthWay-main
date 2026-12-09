@@ -3,22 +3,13 @@ import {
   Pill, 
   Search, 
   Truck, 
-  Hospital, 
   Clock, 
   CheckCircle2, 
   AlertTriangle, 
   AlertCircle, 
   XCircle, 
-  Filter, 
   Plus, 
-  RefreshCw, 
   FileText, 
-  ArrowUpDown, 
-  Building2, 
-  Calendar,
-  Layers,
-  ChevronRight,
-  Send,
   Package,
   Check,
   X
@@ -28,6 +19,7 @@ import {
   FacilityStockItem, 
   StockIndentRequest 
 } from '../../services/medicineEngine';
+import { STOCK_THRESHOLDS } from '../../config/constants';
 
 export default function StockDashboard() {
   const [stockList, setStockList] = useState<FacilityStockItem[]>(() => MedicineEngineService.getAllStock());
@@ -47,11 +39,6 @@ export default function StockDashboard() {
   const [newExpiry, setNewExpiry] = useState('');
   const [reasonOption, setReasonOption] = useState('received');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Indent creation state
-  const [showNewIndentModal, setShowNewIndentModal] = useState(false);
-  const [selectedIndentFacility, setSelectedIndentFacility] = useState<string>('FAC-01');
-  const [indentUrgency, setIndentUrgency] = useState<'ROUTINE' | 'URGENT' | 'CRITICAL_EMERGENCY'>('URGENT');
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -134,23 +121,12 @@ export default function StockDashboard() {
 
   // Auto-generate Emergency Indent for all critical items in selected facility
   const handleGenerateEmergencyIndent = (facilityId: string) => {
-    const facCrit = stockList.filter(s => s.facilityId === facilityId && (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK'));
-    if (facCrit.length === 0) {
+    const newInd = MedicineEngineService.generateEmergencyIndentForFacility(facilityId);
+    if (!newInd) {
       showToast('No critical stockouts found in this facility.');
       return;
     }
 
-    const itemsToOrder = facCrit.map(item => {
-      const med = catalog.find(m => m.id === item.medicineId);
-      const targetBuffer = (med?.minBufferThreshold || 100) * 2;
-      return {
-        medicineId: item.medicineId,
-        requestedQuantity: targetBuffer,
-        reason: item.status === 'OUT_OF_STOCK' ? 'Zero stock emergency' : 'Buffer stock below critical threshold'
-      };
-    });
-
-    const newInd = MedicineEngineService.createIndent(facilityId, 'CRITICAL_EMERGENCY', itemsToOrder);
     setIndents(MedicineEngineService.getIndents());
     setActiveTab('indents');
     showToast(`Emergency Indent ${newInd.indentNumber} dispatched to Central Warehouse!`);
@@ -158,26 +134,11 @@ export default function StockDashboard() {
 
   // Mark Indent as Delivered
   const handleMarkIndentDelivered = (indentId: string) => {
-    const allIndents = MedicineEngineService.getIndents();
-    const ind = allIndents.find(i => i.id === indentId);
-    if (!ind) return;
+    const result = MedicineEngineService.markIndentDelivered(indentId);
+    if (!result) return;
 
-    ind.status = 'DELIVERED';
-    // Replenish stock items in that facility
-    ind.items.forEach(req => {
-      const allStock = MedicineEngineService.getAllStock();
-      const current = allStock.find(s => s.facilityId === ind.facilityId && s.medicineId === req.medicineId);
-      const newStockVal = (current ? current.currentStock : 0) + req.requestedQuantity;
-      MedicineEngineService.updateStockLevel(ind.facilityId, req.medicineId, newStockVal);
-    });
-
-    try {
-      localStorage.setItem('healthway_stock_indents_v2', JSON.stringify(allIndents));
-    } catch {
-      // ignore
-    }
-    setIndents(MedicineEngineService.getIndents());
-    setStockList(MedicineEngineService.getAllStock());
+    setIndents(result.indents);
+    setStockList(result.stock);
     showToast('Stock shipment received and replenished into local inventory!');
   };
 
@@ -385,7 +346,10 @@ export default function StockDashboard() {
                     if (!med) return null;
 
                     const daysBuffer = item.daysOfSupplyRemaining;
-                    const bufferPercent = Math.min(100, Math.round((daysBuffer / 45) * 100));
+                    const bufferPercent = Math.min(
+                      100,
+                      Math.round((daysBuffer / STOCK_THRESHOLDS.SUPPLY_BUFFER_TARGET_DAYS) * 100)
+                    );
 
                     return (
                       <tr key={`${item.facilityId}-${item.medicineId}`} className="hover:bg-slate-50/80 transition">
@@ -406,7 +370,7 @@ export default function StockDashboard() {
                         <td className="py-3 px-4 font-mono text-[11px]">
                           <div className="text-[#1C2B3A] font-bold">{item.batchNumber}</div>
                           <div className={`text-[10px] ${
-                            item.daysUntilExpiry <= 30 ? 'text-purple-700 font-bold' : 'text-[#78909C]'
+                            item.daysUntilExpiry <= STOCK_THRESHOLDS.EXPIRING_SOON_DAYS ? 'text-purple-700 font-bold' : 'text-[#78909C]'
                           }`}>
                             Exp: {item.expiryDate} ({item.daysUntilExpiry}d)
                           </div>

@@ -4,6 +4,12 @@
  * Strictly zero unicode emojis - Lucide icons and clean CSS only.
  */
 
+import {
+  FACILITY_SCORE_WEIGHTS,
+  MEDICINE_STOCKOUT_PENALTY_PER_ITEM,
+  PERFORMANCE_GRADE_THRESHOLDS,
+} from '../config/constants';
+
 export type FacilityTypeKey = 'SC' | 'PHC' | 'CHC' | 'SDH' | 'DH';
 
 export interface FacilityTypeConfig {
@@ -70,7 +76,7 @@ export const PERFORMANCE_GRADES: Record<GradeKey, PerformanceGradeConfig> = {
     color: '#16A34A',
     bgColor: '#D1FAE5',
     borderColor: '#86EFAC',
-    minScore: 85
+    minScore: PERFORMANCE_GRADE_THRESHOLDS.A
   },
   B: {
     grade: 'B',
@@ -78,7 +84,7 @@ export const PERFORMANCE_GRADES: Record<GradeKey, PerformanceGradeConfig> = {
     color: '#1A4B8C',
     bgColor: '#DBEAFE',
     borderColor: '#93C5FD',
-    minScore: 70
+    minScore: PERFORMANCE_GRADE_THRESHOLDS.B
   },
   C: {
     grade: 'C',
@@ -86,7 +92,7 @@ export const PERFORMANCE_GRADES: Record<GradeKey, PerformanceGradeConfig> = {
     color: '#D97706',
     bgColor: '#FEF3C7',
     borderColor: '#FDE68A',
-    minScore: 55
+    minScore: PERFORMANCE_GRADE_THRESHOLDS.C
   },
   D: {
     grade: 'D',
@@ -94,7 +100,7 @@ export const PERFORMANCE_GRADES: Record<GradeKey, PerformanceGradeConfig> = {
     color: '#EA580C',
     bgColor: '#FFF7ED',
     borderColor: '#FED7AA',
-    minScore: 40
+    minScore: PERFORMANCE_GRADE_THRESHOLDS.D
   },
   F: {
     grade: 'F',
@@ -102,10 +108,16 @@ export const PERFORMANCE_GRADES: Record<GradeKey, PerformanceGradeConfig> = {
     color: '#DC2626',
     bgColor: '#FEE2E2',
     borderColor: '#FCA5A5',
-    minScore: 0
+    minScore: PERFORMANCE_GRADE_THRESHOLDS.F
   }
 };
 
+/**
+ * Maps a numerical facility score (0-100) to its corresponding letter grade configuration.
+ *
+ * @param score - Composite facility performance score.
+ * @returns Matching performance grade metadata.
+ */
 export function getPerformanceGrade(score: number): PerformanceGradeConfig {
   if (score >= PERFORMANCE_GRADES.A.minScore) return PERFORMANCE_GRADES.A;
   if (score >= PERFORMANCE_GRADES.B.minScore) return PERFORMANCE_GRADES.B;
@@ -212,26 +224,25 @@ export interface DistrictData {
   };
 }
 
+/**
+ * Computes a weighted 0-100 composite performance score for a health facility.
+ *
+ * @param facility - Facility metrics and staffing record.
+ * @returns Rounded composite score clamped between 0 and 100.
+ */
 export function calculateFacilityScore(facility: Facility): number {
   const m = facility.metrics;
 
   const consultationsScore = Math.min((m.consultationsToday / (m.consultationsTarget || 1)) * 100, 100);
   const staffAttendanceScore = facility.staffTotal > 0 ? (facility.staffPresent / facility.staffTotal) * 100 : 100;
-  const medicineStockScore = Math.max(0, 100 - (m.medicinesOutOfStock * 10));
+  const medicineStockScore = Math.max(0, 100 - (m.medicinesOutOfStock * MEDICINE_STOCKOUT_PENALTY_PER_ITEM));
   const referralCompletionScore = m.referralsSent > 0 ? (m.referralsCompleted / m.referralsSent) * 100 : 100;
   const followUpComplianceScore = m.highRiskPatients > 0
     ? Math.max(0, 100 - (m.overdueFollowUps / m.highRiskPatients) * 100)
     : 100;
   const tbComplianceScore = m.tbCompliance ?? 100;
 
-  const weights = {
-    consultations: 0.20,
-    staffAttendance: 0.20,
-    medicineStock: 0.20,
-    referralCompletion: 0.15,
-    followUpCompliance: 0.15,
-    tbCompliance: 0.10
-  };
+  const weights = FACILITY_SCORE_WEIGHTS;
 
   const total =
     (consultationsScore * weights.consultations) +
@@ -631,6 +642,11 @@ export const MOCK_DISTRICT_DATA: DistrictData = {
   }
 };
 
+/**
+ * Fetches regional district operational metrics from the API, falling back to mock data offline.
+ *
+ * @returns Enriched district metrics with calculated facility scores and grades.
+ */
 export async function fetchDistrictData(): Promise<DistrictData> {
   try {
     const res = await fetch('/api/dashboard/district');
@@ -646,6 +662,12 @@ export async function fetchDistrictData(): Promise<DistrictData> {
   return enrichDistrictData(MOCK_DISTRICT_DATA);
 }
 
+/**
+ * Fetches detailed metrics for a single facility, falling back to cached district fixtures.
+ *
+ * @param facilityId - Unique facility identifier.
+ * @returns Enriched facility record or null when not found.
+ */
 export async function fetchFacilityMetrics(facilityId: string): Promise<Facility | null> {
   try {
     const res = await fetch(`/api/dashboard/facility/${facilityId}`);
@@ -675,6 +697,14 @@ export async function fetchFacilityMetrics(facilityId: string): Promise<Facility
   };
 }
 
+/**
+ * Dispatches an administrative action (stock indent, notice, inspection, or escalation) for a facility.
+ *
+ * @param facilityId - Target facility identifier.
+ * @param actionType - Type of administrative intervention.
+ * @param notes - Optional supervisor notes.
+ * @returns Action confirmation payload with tracking identifier.
+ */
 export async function dispatchFacilityAction(
   facilityId: string,
   actionType: 'DISPATCH_STOCK' | 'SEND_NOTICE' | 'DISPATCH_INSPECTOR' | 'EMERGENCY_ESCALATION',
@@ -709,6 +739,12 @@ export async function dispatchFacilityAction(
   };
 }
 
+/**
+ * Computes and attaches calculated scores and performance grades to all facilities in a district payload.
+ *
+ * @param raw - Raw district payload.
+ * @returns District payload with scored and graded facility entries.
+ */
 export function enrichDistrictData(raw: DistrictData): DistrictData {
   const facilities = raw.facilities.map(f => {
     const score = calculateFacilityScore(f);

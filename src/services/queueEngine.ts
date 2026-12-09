@@ -493,6 +493,10 @@ const SEED_APPOINTMENTS: AppointmentModel[] = [
 // =============================================================
 // QUEUE ENGINE IMPLEMENTATION
 // =============================================================
+/**
+ * Service managing clinic appointment booking, prioritized OPD queues,
+ * AI wait-time estimation, and cross-tab BroadcastChannel synchronization.
+ */
 class QueueEngineService {
   private channel: BroadcastChannel | null = null;
   private listeners: Set<(queue: ClientQueueData) => void> = new Set();
@@ -567,6 +571,11 @@ class QueueEngineService {
     this.notifyListeners(q);
   }
 
+  /**
+   * Subscribes a listener callback to live queue status updates.
+   *
+   * @returns Unsubscribe cleanup function.
+   */
   public subscribe(callback: (queue: ClientQueueData) => void): () => void {
     this.listeners.add(callback);
     return () => {
@@ -574,6 +583,9 @@ class QueueEngineService {
     };
   }
 
+  /**
+   * Builds the cache key for a health center, department, and optional ISO date string.
+   */
   public getCacheKey(centerId: string, department: string, dateStr?: string) {
     const d = (dateStr ? new Date(dateStr) : new Date()).toISOString().split('T')[0];
     return `${centerId}_${department}_${d}`;
@@ -582,6 +594,9 @@ class QueueEngineService {
   // ============================================
   // INITIALIZE QUEUE FOR A DAY
   // ============================================
+  /**
+   * Initializes or retrieves the daily OPD queue for a health center and department.
+   */
   public initializeDailyQueue(centerId: string, department: string, dateStr: string): QueueModel {
     const key = this.getCacheKey(centerId, department, dateStr);
     let queue = this.activeQueues.get(key);
@@ -648,6 +663,9 @@ class QueueEngineService {
   // ============================================
   // BOOK APPOINTMENT
   // ============================================
+  /**
+   * Books a new appointment and persists it to local storage.
+   */
   public bookAppointment(data: Omit<AppointmentModel, 'appointmentId' | 'status'>): AppointmentModel {
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const random = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -669,6 +687,9 @@ class QueueEngineService {
   // ============================================
   // CHECK-IN PATIENT
   // ============================================
+  /**
+   * Checks in a booked patient, issues a token number, and calculates queue position and wait time.
+   */
   public checkInPatient(appointmentId: string, centerId: string, department: string) {
     const apt = this.appointments.find(a => a.appointmentId === appointmentId);
     if (!apt) throw new Error('Appointment not found');
@@ -726,7 +747,10 @@ class QueueEngineService {
   // ============================================
   // CALL NEXT PATIENT
   // ============================================
-  public callNextPatient(centerId: string, department: string, doctorId?: string) {
+  /**
+   * Advances the queue by completing the active consultation and calling the highest-priority waiting patient.
+   */
+  public callNextPatient(centerId: string, department: string, _doctorId?: string) {
     const queue = this.initializeDailyQueue(centerId, department, new Date().toISOString());
 
     // Priority Order: Emergency -> Urgent -> Normal
@@ -796,6 +820,9 @@ class QueueEngineService {
   // ============================================
   // COMPLETE CONSULTATION
   // ============================================
+  /**
+   * Marks the currently in-consultation patient as completed and recalculates queue positions.
+   */
   public completeConsultation(centerId: string, department: string) {
     const queue = this.initializeDailyQueue(centerId, department, new Date().toISOString());
     const current = queue.entries.find(e => e.status === 'in-consultation');
@@ -825,6 +852,9 @@ class QueueEngineService {
   // ============================================
   // SKIP PATIENT (No show)
   // ============================================
+  /**
+   * Marks a patient token as skipped (no-show) and updates queue statistics.
+   */
   public skipPatient(tokenNumber: number, centerId: string, department: string, reason = 'No show') {
     const queue = this.initializeDailyQueue(centerId, department, new Date().toISOString());
     const entry = queue.entries.find(e => e.tokenNumber === tokenNumber);
@@ -849,6 +879,9 @@ class QueueEngineService {
   // ============================================
   // PAUSE / RESUME QUEUE
   // ============================================
+  /**
+   * Pauses an active daily OPD queue with an optional reason and broadcasts the update.
+   */
   public pauseQueue(centerId: string, department: string, reason: string) {
     const queue = this.initializeDailyQueue(centerId, department, new Date().toISOString());
     queue.pausedAt = new Date().toISOString();
@@ -857,6 +890,9 @@ class QueueEngineService {
     return { success: true };
   }
 
+  /**
+   * Resumes a paused daily OPD queue and broadcasts the updated state.
+   */
   public resumeQueue(centerId: string, department: string) {
     const queue = this.initializeDailyQueue(centerId, department, new Date().toISOString());
     queue.pausedAt = undefined;
@@ -868,6 +904,9 @@ class QueueEngineService {
   // ============================================
   // ADD WALK-IN PATIENT
   // ============================================
+  /**
+   * Registers a walk-in patient and immediately checks them into the priority queue.
+   */
   public addWalkInPatient(centerId: string, department: string, data: { name: string; phone: string; priority: 'normal' | 'urgent' | 'emergency'; age?: number; gender?: 'male' | 'female' | 'other' }) {
     const appointment = this.bookAppointment({
       patient: {
@@ -896,6 +935,9 @@ class QueueEngineService {
   // ============================================
   // CALCULATE WAIT TIME (AI & Statistical Logic)
   // ============================================
+  /**
+   * Estimates wait time in minutes accounting for queue position and emergency cases ahead.
+   */
   public calculateWaitTime(queue: QueueModel, position: number): number {
     const avgConsult = queue.stats.avgConsultationTime || 10;
     const emergencyAhead = queue.entries.filter(
@@ -935,11 +977,17 @@ class QueueEngineService {
   // ============================================
   // GET LIVE QUEUE STATUS
   // ============================================
+  /**
+   * Returns a client-ready live queue snapshot for a health center and department.
+   */
   public getLiveQueueStatus(centerId: string, department: string): ClientQueueData {
     const queue = this.initializeDailyQueue(centerId, department, new Date().toISOString());
     return this.formatQueueForClient(queue);
   }
 
+  /**
+   * Formats an internal QueueModel into a client-ready ClientQueueData snapshot.
+   */
   public formatQueueForClient(queue: QueueModel): ClientQueueData {
     const waiting = queue.entries
       .filter(e => e.status === 'waiting')
@@ -977,6 +1025,9 @@ class QueueEngineService {
   // ============================================
   // GET APPOINTMENTS LIST
   // ============================================
+  /**
+   * Returns appointments optionally filtered by health center and patient search query.
+   */
   public getAppointments(centerId?: string, phoneOrId?: string): AppointmentModel[] {
     let list = [...this.appointments];
     if (centerId) {

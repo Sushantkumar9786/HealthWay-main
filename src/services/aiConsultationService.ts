@@ -85,18 +85,21 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'en', name: 'English', locale: 'en-IN' },
 ];
 
+/**
+ * Clinical intelligence layer for HealthWay Assisted Teleconsultation.
+ */
 class AIConsultationService {
-  // ============================================
-  // 1. CLINICAL COMMUNICATION PHRASE NORMALIZATION
-  // ============================================
+  /**
+   * Normalizes clinical communication phrases in English.
+   */
   async translateText(text: string, _fromLang: string, _toLang: string): Promise<string> {
     if (!text) return '';
     return text.trim();
   }
 
-  // ============================================
-  // 2. AI SYMPTOM PRE-ASSESSMENT
-  // ============================================
+  /**
+   * Evaluates reported symptoms to produce an urgency pre-assessment and immediate actions.
+   */
   async preAssessSymptoms(
     symptoms: string[],
     _patientAge: number | string = 35,
@@ -144,9 +147,9 @@ class AIConsultationService {
     };
   }
 
-  // ============================================
-  // 3. PRESCRIPTION SIMPLIFIER
-  // ============================================
+  /**
+   * Generates simplified patient-friendly prescription schedules with timing cues.
+   */
   async simplifyPrescription(_prescriptionText: string, _targetLanguage: string = 'en'): Promise<SimplifiedPrescriptionResult> {
     const medicines: SimplifiedMedicine[] = [
       {
@@ -201,9 +204,9 @@ class AIConsultationService {
     };
   }
 
-  // ============================================
-  // 4. VITALS ANALYSIS AI
-  // ============================================
+  /**
+   * Analyzes patient vital signs against clinical reference ranges and returns risk alerts.
+   */
   analyzeVitals(vitals: VitalsData, _patientAge: number | string = 28, _patientGender: string = 'female'): VitalsAnalysisResult {
     const alerts: string[] = [];
     let overallStatus: 'normal' | 'concerning' | 'critical' = 'normal';
@@ -266,9 +269,9 @@ class AIConsultationService {
     };
   }
 
-  // ============================================
-  // 5. AI CONSULTATION SUMMARY GENERATOR
-  // ============================================
+  /**
+   * Generates a structured consultation summary from transcript, patient info, and vitals.
+   */
   generateConsultationSummary(
     _transcript: string,
     _patientInfo: { name: string; age?: string | number; gender?: string; abhaId?: string },
@@ -323,9 +326,9 @@ class AIConsultationService {
     };
   }
 
-  // ============================================
-  // 6. TEXT-TO-SPEECH (SPEECH SYNTHESIS)
-  // ============================================
+  /**
+   * Speaks clinical text aloud using the browser Web Speech Synthesis API.
+   */
   textToSpeech(text: string, _langCode: string = 'en'): void {
     if (!('speechSynthesis' in window)) {
       console.warn('SpeechSynthesis not supported on this device');
@@ -346,15 +349,18 @@ class AIConsultationService {
     window.speechSynthesis.speak(utterance);
   }
 
+  /**
+   * Stops any active speech synthesis utterance.
+   */
   stopSpeech(): void {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
   }
 
-  // ============================================
-  // 7. SPEECH-TO-TEXT (SPEECH RECOGNITION)
-  // ============================================
+  /**
+   * Starts continuous browser speech recognition and streams interim/final transcripts.
+   */
   startSpeechRecognition(
     onResult: (transcript: string, isFinal: boolean) => void,
     onEnd?: () => void,
@@ -403,7 +409,9 @@ class AIConsultationService {
         stop: () => {
           try {
             recognition.stop();
-          } catch {}
+          } catch (err) {
+            console.warn('[AIConsultationService] Failed to stop speech recognition:', err);
+          }
         }
       };
     } catch (e) {

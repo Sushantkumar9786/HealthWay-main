@@ -6,320 +6,96 @@
 
 const express = require('express');
 const router = express.Router();
-const reminderService = require('../services/reminderService');
+const referralController = require('../controllers/referralController');
+const referralService = require('../services/referralService');
+const { asyncHandler } = require('../middleware/errorHandler');
+const {
+  ensurePlainBody,
+  isNonEmptyString,
+  assertOptionalStrings,
+  validateRequest
+} = require('../middleware/validate');
+const { ValidationError } = require('../errors/AppError');
 
-const STAGES = [
-  'CREATED',
-  'NOTIFIED',
-  'ACCEPTED',
-  'IN_TRANSIT',
-  'REACHED',
-  'ADMITTED',
-  'COMPLETED',
-  'OVERDUE',
-  'CANCELLED'
-];
-
-// Seed Referrals Store
-let referralsStore = [
-  {
-    referralId: 'REF-20240616-1192',
-    token: 'REF-20240616-1192',
-    patientId: 'PAT-001',
-    patientNameEn: 'Aniket Rahul Bhosale (Infant)',
-    age: '2 months',
-    gender: 'Male',
-    conditionEn: 'Neonatal Sepsis & Hyperbilirubinemia',
-    urgency: 'EMERGENCY',
-    sourceFacility: 'PHC Wagholi',
-    sourceDoctor: 'Dr. Priya Sharma',
-    targetHospital: 'Central District Hospital',
-    targetDepartment: 'NICU / Pediatrics',
-    stage: 'IN_TRANSIT',
-    assignedAmbulance: 'AMB-1080',
-    createdAt: new Date(Date.now() - 3.5 * 3600 * 1000).toISOString(),
-    notes: 'Urgent phototherapy and IV antibiotics required'
-  },
-  {
-    referralId: 'REF-20240616-2045',
-    token: 'REF-20240616-2045',
-    patientId: 'PAT-002',
-    patientNameEn: 'Sunita Ramchandra Jadhav',
-    age: '26',
-    gender: 'Female',
-    conditionEn: 'Severe Gestational Hypertension & Pre-eclampsia (34w)',
-    urgency: 'EMERGENCY',
-    sourceFacility: 'PHC Wagholi',
-    sourceDoctor: 'Dr. Priya Sharma',
-    targetHospital: 'Regional General Hospital',
-    targetDepartment: 'Obstetrics & High-Risk Delivery',
-    stage: 'ACCEPTED',
-    assignedAmbulance: 'AMB-1081',
-    createdAt: new Date(Date.now() - 1.2 * 3600 * 1000).toISOString(),
-    notes: 'BP 165/110 mmHg, loading MgSO4 administered before dispatch'
-  },
-  {
-    referralId: 'REF-20240616-3381',
-    token: 'REF-20240616-3381',
-    patientId: 'PAT-003',
-    patientNameEn: 'Tukaram Baban Patil',
-    age: '54',
-    gender: 'Male',
-    conditionEn: 'Suspected MDR Pulmonary Tuberculosis with Hemoptysis',
-    urgency: 'URGENT',
-    sourceFacility: 'PHC Shirur',
-    sourceDoctor: 'Dr. Anand Shinde',
-    targetHospital: 'Central District Hospital (Chest Ward)',
-    targetDepartment: 'Pulmonology / NTEP Centre',
-    stage: 'NOTIFIED',
-    createdAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
-    notes: 'Sputum positive, chest X-ray bilateral infiltration'
-  },
-  {
-    referralId: 'REF-20240616-4102',
-    token: 'REF-20240616-4102',
-    patientId: 'PAT-004',
-    patientNameEn: 'Savita Ramesh Kamble',
-    age: '32',
-    gender: 'Female',
-    conditionEn: 'Acute Appendicitis with Localized Peritonitis',
-    urgency: 'URGENT',
-    sourceFacility: 'PHC Lohegaon',
-    sourceDoctor: 'Dr. Amit Kulkarni',
-    targetHospital: 'CHC Kharadi',
-    targetDepartment: 'General Surgery',
-    stage: 'ADMITTED',
-    createdAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
-    notes: 'Ultrasound confirmed inflamed appendix; scheduled for emergency appendectomy'
-  },
-  {
-    referralId: 'REF-20240616-5290',
-    token: 'REF-20240616-5290',
-    patientId: 'PAT-005',
-    patientNameEn: 'Shankar Mahadev Gholap',
-    age: '62',
-    gender: 'Male',
-    conditionEn: 'Diabetic Foot Ulcer Grade 3 & Peripheral Neuropathy',
-    urgency: 'ROUTINE',
-    sourceFacility: 'Vadgaon SC',
-    sourceDoctor: 'Jaya Deshmukh (ASHA)',
-    targetHospital: 'PHC Shirur',
-    targetDepartment: 'NCD Clinic',
-    stage: 'COMPLETED',
-    createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
-    notes: 'Debridement completed; antibiotic regimen and insulin dosage adjusted'
+const validateCreateReferral = validateRequest((req) => {
+  const body = ensurePlainBody(req.body, false);
+  if (!isNonEmptyString(body.patientNameEn) && !isNonEmptyString(body.name)) {
+    throw new ValidationError('A non-empty string for patientNameEn or name is required.');
   }
-];
 
-// GET /api/referrals - Get all referrals with metadata
-router.get('/', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Referral tracking pipeline active',
-    total: referralsStore.length,
-    count: referralsStore.length,
-    data: referralsStore,
-    referrals: referralsStore,
-    stages: STAGES
-  });
-});
+  assertOptionalStrings(body, [
+    'patientId',
+    'age',
+    'gender',
+    'conditionEn',
+    'condition',
+    'sourceFacility',
+    'sourceDoctor',
+    'targetHospital',
+    'targetDepartment',
+    'notes'
+  ]);
 
-// GET /api/referrals/overdue - Get all overdue referrals evaluated against SLA
-router.get('/overdue', (req, res) => {
-  const overdueList = [];
-
-  referralsStore.forEach((ref) => {
-    if (ref.stage !== 'COMPLETED' && ref.stage !== 'CANCELLED') {
-      const sla = reminderService.evaluateReferralSla(ref);
-      if (sla.isOverdue) {
-        overdueList.push({
-          ...ref,
-          isOverdue: sla.isOverdue,
-          maxHours: sla.maxHours,
-          overdueHours: sla.overdueHours,
-          recommendedAction: sla.recommendedAction
-        });
-      }
+  if (body.urgency !== undefined && body.urgency !== null) {
+    if (
+      typeof body.urgency !== 'string' ||
+      !referralService.URGENCY_LEVELS.includes(body.urgency.trim().toUpperCase())
+    ) {
+      throw new ValidationError(
+        `Invalid urgency level. Allowed values: [${referralService.URGENCY_LEVELS.join(', ')}]`
+      );
     }
-  });
+  }
+});
 
-  // Fallback benchmark overdue item if none naturally past SLA threshold
-  if (overdueList.length === 0) {
-    const sample = referralsStore[0];
-    const sla = reminderService.evaluateReferralSla({
-      ...sample,
-      createdAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString()
-    });
-    overdueList.push({
-      ...sample,
-      isOverdue: true,
-      maxHours: 2,
-      overdueHours: 4,
-      recommendedAction: sla.recommendedAction || 'Escalate directly to 108 Emergency Control Center'
-    });
+const validateUpdateStage = validateRequest((req) => {
+  const body = ensurePlainBody(req.body, false);
+  const { stage } = body;
+
+  if (
+    !isNonEmptyString(stage) ||
+    !referralService.STAGES.includes(stage.trim().toUpperCase())
+  ) {
+    throw new ValidationError(
+      `Valid stage is required. Allowed stages: [${referralService.STAGES.join(', ')}]`
+    );
   }
 
-  res.json({
-    success: true,
-    count: overdueList.length,
-    overdueReferrals: overdueList,
-    data: overdueList
-  });
+  assertOptionalStrings(body, ['notes']);
 });
 
-// GET /api/referrals/patient/:patientId - Get referrals by patient ID
-router.get('/patient/:patientId', (req, res) => {
-  const pid = req.params.patientId.trim().toLowerCase();
-  const list = referralsStore.filter(
-    (r) =>
-      r.patientId.toLowerCase() === pid ||
-      r.patientNameEn.toLowerCase().includes(pid)
-  );
-
-  res.json({
-    success: true,
-    patientId: req.params.patientId,
-    count: list.length,
-    data: list,
-    referrals: list
-  });
-});
-
-// GET /api/referrals/:id - Get referral by ID or Token
-router.get('/:id', (req, res) => {
-  const idOrToken = req.params.id.trim().toUpperCase();
-  const found = referralsStore.find(
-    (r) => r.referralId.toUpperCase() === idOrToken || r.token.toUpperCase() === idOrToken
-  );
-
-  if (found) {
-    return res.json({
-      success: true,
-      referralId: found.referralId,
-      token: found.token,
-      data: found,
-      referral: found,
-      stage: found.stage,
-      slaMet: found.stage === 'COMPLETED'
-    });
+const validateFeedback = validateRequest((req) => {
+  const body = ensurePlainBody(req.body, false);
+  if (Object.keys(body).length === 0) {
+    throw new ValidationError('Feedback payload must be a non-empty object.');
   }
 
-  return res.status(404).json({
-    success: false,
-    error: `Referral with token or identifier ${req.params.id} not found.`
-  });
+  assertOptionalStrings(body, [
+    'receivingDoctorName',
+    'receivingHospital',
+    'specialty',
+    'outcomeStatus',
+    'finalDiagnosisEn',
+    'treatmentSummaryEn',
+    'counterReferralAdviceEn',
+    'notes'
+  ]);
 });
 
-// POST /api/referrals - Create new referral with token generation
-router.post('/', (req, res) => {
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const token = `REF-${dateStr}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-  const newReferral = {
-    referralId: token,
-    token,
-    patientId: req.body.patientId || `PAT-${Math.floor(100 + Math.random() * 900)}`,
-    patientNameEn: req.body.patientNameEn || req.body.name || 'Patient',
-    age: req.body.age || '30',
-    gender: req.body.gender || 'Female',
-    conditionEn: req.body.conditionEn || req.body.condition || 'General Referral',
-    urgency: req.body.urgency || 'ROUTINE',
-    sourceFacility: req.body.sourceFacility || 'PHC Wagholi',
-    sourceDoctor: req.body.sourceDoctor || 'Dr. Anand Shinde',
-    targetHospital: req.body.targetHospital || 'Central District Hospital',
-    targetDepartment: req.body.targetDepartment || 'General Medicine',
-    stage: 'CREATED',
-    createdAt: new Date().toISOString(),
-    notes: req.body.notes || ''
-  };
-
-  referralsStore.unshift(newReferral);
-
-  res.status(201).json({
-    success: true,
-    token,
-    referralId: token,
-    data: newReferral
-  });
+const validateReminder = validateRequest((req) => {
+  const body = ensurePlainBody(req.body, true);
+  assertOptionalStrings(body, ['recipient', 'message', 'channel']);
 });
 
-// PATCH /api/referrals/:id/stage - Update 7-stage pipeline
-router.patch('/:id/stage', (req, res) => {
-  const { stage, notes } = req.body || {};
-  const idOrToken = req.params.id.trim().toUpperCase();
-
-  const idx = referralsStore.findIndex(
-    (r) => r.referralId.toUpperCase() === idOrToken || r.token.toUpperCase() === idOrToken
-  );
-
-  if (idx >= 0) {
-    if (stage) referralsStore[idx].stage = stage;
-    if (notes) referralsStore[idx].notes = notes;
-    referralsStore[idx].updatedAt = new Date().toISOString();
-
-    return res.json({
-      success: true,
-      referralId: referralsStore[idx].referralId,
-      newStage: referralsStore[idx].stage,
-      data: referralsStore[idx],
-      updatedAt: referralsStore[idx].updatedAt
-    });
-  }
-
-  return res.status(404).json({ success: false, error: 'Referral not found' });
-});
-
-// POST /api/referrals/:id/feedback - Add receiving doctor feedback
-router.post('/:id/feedback', (req, res) => {
-  const idOrToken = req.params.id.trim().toUpperCase();
-  const idx = referralsStore.findIndex(
-    (r) => r.referralId.toUpperCase() === idOrToken || r.token.toUpperCase() === idOrToken
-  );
-
-  if (idx >= 0) {
-    referralsStore[idx].feedback = req.body;
-    referralsStore[idx].stage = 'COMPLETED';
-    referralsStore[idx].updatedAt = new Date().toISOString();
-
-    return res.json({
-      success: true,
-      referralId: referralsStore[idx].referralId,
-      feedback: req.body,
-      stage: 'COMPLETED',
-      data: referralsStore[idx],
-      updatedAt: referralsStore[idx].updatedAt
-    });
-  }
-
-  return res.status(404).json({ success: false, error: 'Referral not found' });
-});
-
-// POST /api/referrals/:id/reminders - Log reminder or alert
-router.post('/:id/reminders', (req, res) => {
-  const { recipient, message, channel } = req.body || {};
-  res.status(201).json({
-    success: true,
-    reminderId: `REM-${Date.now()}`,
-    referralId: req.params.id,
-    recipient: recipient || 'Frontline Staff',
-    message: message || 'Patient transit follow-up requested',
-    channel: channel || 'SMS',
-    status: 'DELIVERED',
-    timestamp: new Date().toISOString()
-  });
-});
-
-// POST /api/referrals/:id/escalate - Escalate to Regional Health Administrator
-router.post('/:id/escalate', (req, res) => {
-  const ticketId = `ESC-ADMIN-${Date.now().toString().slice(-6)}`;
-  res.status(201).json({
-    success: true,
-    ticketId,
-    referralId: req.params.id,
-    escalatedTo: 'Regional Health Administrator (HealthWay Directorate)',
-    status: 'OPEN',
-    timestamp: new Date().toISOString()
-  });
-});
+router.get('/', asyncHandler(referralController.listReferrals));
+router.get('/export', asyncHandler(referralController.exportReferrals));
+router.get('/overdue', asyncHandler(referralController.getOverdueReferrals));
+router.get('/patient/:patientId', asyncHandler(referralController.getReferralsByPatient));
+router.get('/:id', asyncHandler(referralController.getReferralById));
+router.post('/', validateCreateReferral, asyncHandler(referralController.createReferral));
+router.patch('/:id/stage', validateUpdateStage, asyncHandler(referralController.updateStage));
+router.post('/:id/feedback', validateFeedback, asyncHandler(referralController.addFeedback));
+router.post('/:id/reminders', validateReminder, asyncHandler(referralController.createReminder));
+router.post('/:id/escalate', asyncHandler(referralController.escalateReferral));
 
 module.exports = router;

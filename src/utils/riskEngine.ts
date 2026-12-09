@@ -1,6 +1,8 @@
 // Risk Engine & High-Risk Patient Tracking Utility — Rural Healthcare Access Platform
 // Zero unicode emojis: pure Lucide icon identifiers and HealthWay clinical rules
 
+import { evaluateUrgencyTier } from '../services/riskEngine';
+
 export interface RiskCategoryConfig {
   id: string;
   label: string;
@@ -141,25 +143,17 @@ export const ESCALATION_RULES = [
   }
 ];
 
+/**
+ * Evaluates follow-up urgency UI configuration for a scheduled follow-up date
+ * by delegating date-diff computation to the core risk engine service.
+ *
+ * @param nextFollowUpDateStr - Target follow-up date string.
+ * @returns Display urgency config and overdue day count.
+ */
 export const getFollowUpUrgency = (nextFollowUpDateStr: string): { level: UrgencyLevelConfig; daysOverdue: number } => {
-  const targetDate = new Date(nextFollowUpDateStr);
-  targetDate.setHours(0, 0, 0, 0);
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const diffTime = targetDate.getTime() - today.getTime();
-  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-
-  if (diffDays < 0) {
-    return { level: URGENCY_LEVELS.OVERDUE, daysOverdue: Math.abs(diffDays) };
-  } else if (diffDays === 0) {
-    return { level: URGENCY_LEVELS.DUE_TODAY, daysOverdue: 0 };
-  } else if (diffDays <= 3) {
-    return { level: URGENCY_LEVELS.DUE_SOON, daysOverdue: 0 };
-  } else if (diffDays <= 7) {
-    return { level: URGENCY_LEVELS.DUE_WEEK, daysOverdue: 0 };
-  } else {
-    return { level: URGENCY_LEVELS.ON_TRACK, daysOverdue: 0 };
-  }
+  const { urgency, daysOverdue } = evaluateUrgencyTier(nextFollowUpDateStr);
+  return {
+    level: URGENCY_LEVELS[urgency] || URGENCY_LEVELS.ON_TRACK,
+    daysOverdue,
+  };
 };

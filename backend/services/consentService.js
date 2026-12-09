@@ -5,8 +5,12 @@
  */
 
 const crypto = require('crypto');
+const { NotFoundError } = require('../errors/AppError');
 const { ConsentPurposeEnum, ConsentStatusEnum, FHIRDataTypesEnum } = require('../models/ConsentArtifact.js');
 
+/**
+ * ABDM Electronic Consent Management Service.
+ */
 class ConsentService {
   constructor() {
     this.consents = new Map();
@@ -167,12 +171,14 @@ class ConsentService {
   }
 
   /**
-   * Grant consent
+   * Grants an existing consent request and creates a cryptographic digital signature.
+   * @param {string} consentId
+   * @returns {object}
    */
   grantConsent(consentId) {
     const consent = this.consents.get(consentId);
     if (!consent) {
-      throw new Error(`Consent not found: ${consentId}`);
+      throw new NotFoundError(`Consent not found: ${consentId}`);
     }
 
     const signature = crypto.createHash('sha256').update(`${consentId}-${consent.patientAbhaId}-${Date.now()}`).digest('hex');
@@ -184,12 +190,14 @@ class ConsentService {
   }
 
   /**
-   * Revoke consent
+   * Revokes an active or requested consent artifact.
+   * @param {string} consentId
+   * @returns {object}
    */
   revokeConsent(consentId) {
     const consent = this.consents.get(consentId);
     if (!consent) {
-      throw new Error(`Consent not found: ${consentId}`);
+      throw new NotFoundError(`Consent not found: ${consentId}`);
     }
     consent.status = 'REVOKED';
     consent.revokedAt = new Date().toISOString();
@@ -211,6 +219,13 @@ class ConsentService {
     return consent.dataTypes.includes(docType);
   }
 
+  /**
+   * Append an audit entry for a consent lifecycle action.
+   * @param {string} consentId
+   * @param {string} action
+   * @param {string} notes
+   * @returns {void}
+   */
   logAudit(consentId, action, notes) {
     this.auditLogs.push({
       logId: `AUDIT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -221,6 +236,11 @@ class ConsentService {
     });
   }
 
+  /**
+   * Retrieve consent audit logs, optionally filtered by consent ID.
+   * @param {string} [consentId]
+   * @returns {Array<object>}
+   */
   getAuditLogs(consentId) {
     if (!consentId) return this.auditLogs;
     return this.auditLogs.filter(l => l.consentId === consentId);

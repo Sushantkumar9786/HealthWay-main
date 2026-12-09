@@ -3,10 +3,15 @@ node_modules/
 */node_modules/
 mobile/node_modules/
 
-# Production build artifacts
+# Production build & bundler artifacts
 dist/
 build/
 web-build/
+.vite/
+
+# Test & coverage artifacts
+coverage/
+tmp/
 
 # Expo & Mobile artifacts
 .expo/
@@ -20,8 +25,11 @@ expo-env.d.ts
 
 # Environment variables & credentials
 .env
-.env.local
-.env.*.local
+.env.*
+backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
 *.pem
 
 # Logs & diagnostics

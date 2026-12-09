@@ -18,6 +18,10 @@ export interface PeerMessage {
   timestamp: string;
 }
 
+/**
+ * WebRTC teleconsultation handler supporting adaptive low-bandwidth media,
+ * ICE signaling via BroadcastChannel, bandwidth telemetry, and audio-only fallback.
+ */
 export class WebRTCHandler {
   public localVideoEl: HTMLVideoElement | null = null;
   public remoteVideoEl: HTMLVideoElement | null = null;
@@ -99,7 +103,9 @@ export class WebRTCHandler {
               if (this.peerConnection && msg.payload) {
                 try {
                   await this.peerConnection.addIceCandidate(new RTCIceCandidate(msg.payload));
-                } catch (e) {}
+                } catch (e) {
+                  console.warn('[WebRTCHandler] Failed to add remote ICE candidate:', e);
+                }
               }
               break;
 
@@ -150,6 +156,9 @@ export class WebRTCHandler {
   // ============================================
   // 2. ACQUIRE MEDIA (ADAPTIVE CONSTRAINTS)
   // ============================================
+  /**
+   * Acquires local audio/video media stream with automatic fallback to audio-only.
+   */
   async getUserMedia(audioOnly: boolean = false): Promise<MediaStream | null> {
     this.isAudioOnly = audioOnly;
 
@@ -200,6 +209,9 @@ export class WebRTCHandler {
   // ============================================
   // 3. CREATE PEER CONNECTION & CODECS
   // ============================================
+  /**
+   * Creates and configures the RTCPeerConnection with track, ICE, and negotiation handlers.
+   */
   createPeerConnection(): RTCPeerConnection {
     if (this.peerConnection) return this.peerConnection;
 
@@ -260,6 +272,9 @@ export class WebRTCHandler {
   // ============================================
   // 4. LOW-BANDWIDTH CODEC ENCODING CONTROL
   // ============================================
+  /**
+   * Applies low-bandwidth bitrate and resolution scaling constraints to active RTP senders.
+   */
   async setLowBandwidthCodecs(): Promise<void> {
     if (!this.peerConnection) return;
 
@@ -302,6 +317,9 @@ export class WebRTCHandler {
   // ============================================
   // 5. BANDWIDTH TELEMETRY MONITOR
   // ============================================
+  /**
+   * Starts periodic WebRTC stats polling and triggers audio-only fallback on severe packet loss.
+   */
   startBandwidthMonitor(): void {
     if (this.bandwidthInterval) clearInterval(this.bandwidthInterval);
 
@@ -338,7 +356,9 @@ export class WebRTCHandler {
         if (quality === 'poor' && !this.isAudioOnly) {
           this.switchToAudioOnly('Auto-detected poor rural cellular bandwidth (<60kbps)');
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('[WebRTCHandler] Bandwidth stats polling error:', e);
+      }
     }, 3000);
   }
 
@@ -527,6 +547,9 @@ export class WebRTCHandler {
     });
   }
 
+  /**
+   * Terminates the active call, stops all media tracks, and closes signaling channels.
+   */
   hangup(): void {
     if (this.bandwidthInterval) clearInterval(this.bandwidthInterval);
 
