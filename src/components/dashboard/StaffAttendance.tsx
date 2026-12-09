@@ -15,12 +15,10 @@ import {
   ShieldCheck,
   Award
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { MOCK_DISTRICT_DATA } from '../../services/dashboardService';
 
 export interface StaffCadreRecord {
   cadre: string;
-  cadreMr: string;
   total: number;
   present: number;
   onLeave: number;
@@ -46,18 +44,17 @@ export interface FacilityStaffDetail {
 }
 
 export default function StaffAttendance() {
-  const { lang } = useLanguage();
   const [selectedBlock, setSelectedBlock] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [noticeSentId, setNoticeSentId] = useState<string | null>(null);
 
   // Cadre-level aggregated summary
   const cadreSummary: StaffCadreRecord[] = [
-    { cadre: 'Medical Officers (MBBS/MD)', cadreMr: 'वैद्यकीय अधिकारी (MBBS/MD)', total: 420, present: 392, onLeave: 28, attendancePct: 93.3 },
-    { cadre: 'Staff Nurses (GNM/B.Sc)', cadreMr: 'परिचारिका (स्टाफ नर्स)', total: 890, present: 828, onLeave: 62, attendancePct: 93.0 },
-    { cadre: 'ANM Health Assistants', cadreMr: 'ए.एन.एम. आरोग्य सहायिका', total: 1150, present: 1048, onLeave: 102, attendancePct: 91.1 },
-    { cadre: 'Pharmacists', cadreMr: 'औषध निर्माण अधिकारी', total: 340, present: 312, onLeave: 28, attendancePct: 91.8 },
-    { cadre: 'Laboratory Technicians', cadreMr: 'प्रयोगशाळा तंत्रज्ञ', total: 320, present: 267, onLeave: 53, attendancePct: 83.4 },
+    { cadre: 'Medical Officers (MBBS/MD)', total: 420, present: 392, onLeave: 28, attendancePct: 93.3 },
+    { cadre: 'Staff Nurses (GNM/B.Sc)', total: 890, present: 828, onLeave: 62, attendancePct: 93.0 },
+    { cadre: 'ANM Health Assistants', total: 1150, present: 1048, onLeave: 102, attendancePct: 91.1 },
+    { cadre: 'Pharmacists', total: 340, present: 312, onLeave: 28, attendancePct: 91.8 },
+    { cadre: 'Laboratory Technicians', total: 320, present: 267, onLeave: 53, attendancePct: 83.4 },
   ];
 
   // Facility-level details
@@ -132,9 +129,9 @@ export default function StaffAttendance() {
     },
     {
       facilityId: 'FAC005',
-      facilityName: 'District Hospital Pune',
+      facilityName: 'Central District Hospital',
       type: 'DH',
-      block: 'Pune City',
+      block: 'Central Zone',
       inCharge: 'Dr. Sunita Patel',
       phone: '020-26059999',
       staffTotal: 312,
@@ -149,7 +146,7 @@ export default function StaffAttendance() {
     },
   ];
 
-  const blocks = ['ALL', 'Haveli', 'Pimpri-Chinchwad', 'Pune City', 'Shirur', 'Khed'];
+  const blocks = ['ALL', 'Haveli', 'Pimpri-Chinchwad', 'Central Zone', 'Shirur', 'Khed'];
 
   const filteredFacilities = facilityStaffList.filter((f) => {
     if (selectedBlock !== 'ALL' && f.block !== selectedBlock) return false;
@@ -174,16 +171,16 @@ export default function StaffAttendance() {
       
       {/* Top Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-[#CFD8DC] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-2xl border border-[#CFD8DC] shadow-sm space-y-2">
           <div className="flex items-center justify-between text-[#546E7A] text-xs font-semibold">
-            <span>{lang === 'mr' ? 'एकूण उपस्थित कर्मचारी' : 'Total Staff Present Today'}</span>
+            <span>Total Staff Present Today</span>
             <UserCheck className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-3xl font-black font-mono text-[#1C2B3A]">
             {totalPresent.toLocaleString('en-IN')} <span className="text-sm font-bold text-[#546E7A]">/ {totalStaff.toLocaleString('en-IN')}</span>
           </div>
           <div className="flex items-center justify-between text-xs pt-1">
-            <span className="text-slate-500">{lang === 'mr' ? 'उपस्थिती दर:' : 'Attendance Rate:'}</span>
+            <span className="text-slate-500">Attendance Rate:</span>
             <span className="font-mono font-bold text-emerald-700">{overallRate}%</span>
           </div>
           <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
@@ -191,45 +188,45 @@ export default function StaffAttendance() {
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-[#CFD8DC] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-2xl border border-[#CFD8DC] shadow-sm space-y-2">
           <div className="flex items-center justify-between text-[#546E7A] text-xs font-semibold">
-            <span>{lang === 'mr' ? 'रजेवर असलेले कर्मचारी' : 'Approved Leave / Deputation'}</span>
+            <span>Approved Leave / Deputation</span>
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-3xl font-black font-mono text-amber-700">
             {totalStaff - totalPresent}
           </div>
           <p className="text-[11px] text-[#546E7A]">
-            {lang === 'mr' ? 'पूर्वपरवानगीने रजा किंवा शासकीय प्रशिक्षणावर' : 'Authorized medical, maternity or training leave'}
+            Authorized medical, maternity or training leave
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-[#CFD8DC] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-2xl border border-[#CFD8DC] shadow-sm space-y-2">
           <div className="flex items-center justify-between text-[#546E7A] text-xs font-semibold">
-            <span>{lang === 'mr' ? 'अल्प उपस्थिती केंद्रे' : 'Critically Low Staffing (<70%)'}</span>
+            <span>Critically Low Staffing (&lt;70%)</span>
             <AlertTriangle className="w-4 h-4 text-red-600" />
           </div>
           <div className="text-3xl font-black font-mono text-red-600">
             2 <span className="text-xs font-bold text-slate-500">facilities</span>
           </div>
           <p className="text-[11px] text-red-700 font-semibold">
-            {lang === 'mr' ? 'SC भोसरी (३३%) व CHC खराडी (६८%)' : 'SC Bhosari (33%) & CHC Kharadi (68%)'}
+            SC Bhosari (33%) & CHC Kharadi (68%)
           </p>
         </div>
       </div>
 
       {/* Cadre-Based Attendance Breakdown */}
-      <div className="bg-white p-6 rounded-3xl border border-[#CFD8DC] shadow-xs space-y-4">
+      <div className="bg-white p-6 rounded-2xl border border-[#CFD8DC] shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-[#1C2B3A] uppercase tracking-wider flex items-center gap-2">
           <Users className="w-4 h-4 text-[#1A4B8C]" />
-          <span>{lang === 'mr' ? 'संवर्गनिहाय उपस्थिती अहवाल (Cadre Breakdown)' : 'Staff Attendance by Professional Cadre'}</span>
+          <span>Staff Attendance by Professional Cadre</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           {cadreSummary.map((item, idx) => (
-            <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="text-xs font-bold text-[#1C2B3A] leading-tight line-clamp-2 h-8">
-                {lang === 'mr' ? item.cadreMr : item.cadre}
+                {item.cadre}
               </div>
               <div className="text-xl font-black font-mono text-[#1A4B8C]">
                 {item.present} <span className="text-xs font-bold text-slate-500">/ {item.total}</span>
@@ -252,14 +249,14 @@ export default function StaffAttendance() {
       </div>
 
       {/* Facility List Filter & Table */}
-      <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-xs overflow-hidden space-y-4">
+      <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-sm overflow-hidden space-y-4">
         <div className="p-5 border-b border-[#CFD8DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-extrabold text-base text-[#1C2B3A]">
-              {lang === 'mr' ? 'आरोग्य केंद्रनिहाय प्रत्यक्ष उपस्थिती' : 'Facility-Level Staff Attendance Records'}
+              Facility-Level Staff Attendance Records
             </h3>
             <p className="text-xs text-[#546E7A]">
-              {lang === 'mr' ? 'वैद्यकीय अधिकारी, परिचारिका व प्रयोगशाळा तंत्रज्ञांची थेट बायोमेट्रिक हजेरी' : 'Live biometric and duty roster status'}
+              Live biometric and duty roster status
             </p>
           </div>
 
@@ -270,7 +267,7 @@ export default function StaffAttendance() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={lang === 'mr' ? 'केंद्र किंवा डॉक्टर शोधा...' : 'Search facility or MO...'}
+                placeholder="Search facility or MO..."
                 className="pl-8 pr-3 py-1.5 text-xs rounded-full border border-[#CFD8DC] focus:outline-none focus:border-[#1A4B8C]"
               />
             </div>
@@ -310,7 +307,7 @@ export default function StaffAttendance() {
                   <tr key={f.facilityId} className="hover:bg-slate-50 transition">
                     <td className="py-3 px-4 font-bold text-[#1C2B3A]">
                       <div>{f.facilityName}</div>
-                      <span className="text-[10px] font-bold uppercase text-[#1A4B8C] bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                      <span className="text-[10px] font-bold uppercase text-[#1A4B8C] bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
                         {f.type}
                       </span>
                     </td>

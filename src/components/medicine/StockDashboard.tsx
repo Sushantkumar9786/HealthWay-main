@@ -23,18 +23,13 @@ import {
   Check,
   X
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { 
   MedicineEngineService, 
   FacilityStockItem, 
-  MedicineMaster, 
-  StockStatusTier,
   StockIndentRequest 
 } from '../../services/medicineEngine';
 
 export default function StockDashboard() {
-  const { lang } = useLanguage();
-
   const [stockList, setStockList] = useState<FacilityStockItem[]>(() => MedicineEngineService.getAllStock());
   const [indents, setIndents] = useState<StockIndentRequest[]>(() => MedicineEngineService.getIndents());
   const catalog = useMemo(() => MedicineEngineService.getMedicinesCatalog(), []);
@@ -79,10 +74,10 @@ export default function StockDashboard() {
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const matchName = medMeta.nameEn.toLowerCase().includes(q) || medMeta.nameMr.toLowerCase().includes(q);
+        const matchName = medMeta.nameEn.toLowerCase().includes(q);
         const matchGeneric = medMeta.genericName.toLowerCase().includes(q);
         const matchBatch = item.batchNumber.toLowerCase().includes(q);
-        const matchFac = item.facilityName.toLowerCase().includes(q) || item.facilityNameMr.toLowerCase().includes(q);
+        const matchFac = item.facilityName.toLowerCase().includes(q);
         if (!matchName && !matchGeneric && !matchBatch && !matchFac) {
           return false;
         }
@@ -132,7 +127,7 @@ export default function StockDashboard() {
 
     if (updated) {
       setStockList(MedicineEngineService.getAllStock());
-      showToast(lang === 'mr' ? 'औषध साठा यशस्वीरित्या अद्ययावत केला!' : 'Stock inventory updated successfully!');
+      showToast('Stock inventory updated successfully!');
       setEditingItem(null);
     }
   };
@@ -141,7 +136,7 @@ export default function StockDashboard() {
   const handleGenerateEmergencyIndent = (facilityId: string) => {
     const facCrit = stockList.filter(s => s.facilityId === facilityId && (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK'));
     if (facCrit.length === 0) {
-      showToast(lang === 'mr' ? 'या केंद्रात तातडीची औषध टंचाई नाही.' : 'No critical stockouts found in this facility.');
+      showToast('No critical stockouts found in this facility.');
       return;
     }
 
@@ -158,11 +153,7 @@ export default function StockDashboard() {
     const newInd = MedicineEngineService.createIndent(facilityId, 'CRITICAL_EMERGENCY', itemsToOrder);
     setIndents(MedicineEngineService.getIndents());
     setActiveTab('indents');
-    showToast(
-      lang === 'mr'
-        ? `तातडीचे मागणीपत्रक ${newInd.indentNumber} राज्य वखार केंद्राकडे पाठवले गेले!`
-        : `Emergency Indent ${newInd.indentNumber} dispatched to State Central Warehouse!`
-    );
+    showToast(`Emergency Indent ${newInd.indentNumber} dispatched to Central Warehouse!`);
   };
 
   // Mark Indent as Delivered
@@ -187,11 +178,7 @@ export default function StockDashboard() {
     }
     setIndents(MedicineEngineService.getIndents());
     setStockList(MedicineEngineService.getAllStock());
-    showToast(
-      lang === 'mr'
-        ? 'साठा केंद्रावर प्राप्त झाला व इन्व्हेंटरीमध्ये समाविष्ट केला गेला!'
-        : 'Stock shipment received and replenished into local inventory!'
-    );
+    showToast('Stock shipment received and replenished into local inventory!');
   };
 
   return (
@@ -199,7 +186,7 @@ export default function StockDashboard() {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-2xl flex items-center justify-between text-xs text-green-800 shadow-sm animate-in fade-in">
+        <div className="p-4 bg-green-50 border border-green-200 rounded-2xl flex items-center justify-between text-xs text-green-800 shadow-sm animate-fadeIn">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
             <span>{toastMessage}</span>
@@ -208,7 +195,7 @@ export default function StockDashboard() {
             onClick={() => setToastMessage(null)}
             className="font-bold underline text-green-900"
           >
-            {lang === 'mr' ? 'बंद करा' : 'Dismiss'}
+            Dismiss
           </button>
         </div>
       )}
@@ -222,14 +209,10 @@ export default function StockDashboard() {
             </div>
             <div>
               <h4 className="text-xs font-bold text-red-900">
-                {lang === 'mr' 
-                  ? `तातडीचा इशारा: ${criticalItems.length} औषधांचा साठा संपला किंवा अति-कमी आहे!` 
-                  : `Urgent Alert: ${criticalItems.length} essential medicines are at critical levels or out of stock!`}
+                {`Urgent Alert: ${criticalItems.length} essential medicines are at critical levels or out of stock!`}
               </h4>
               <p className="text-[11px] text-red-700 mt-0.5">
-                {lang === 'mr'
-                  ? 'शिरूर व टाकळी उपकेंद्रात रुग्णांची गैरसोय टाळण्यासाठी तातडीने राज्य मध्यवर्ती वखारीकडून पुरवठा मागवा.'
-                  : 'Replenishment indents should be dispatched immediately to prevent rural patient hardship.'}
+                Replenishment indents should be dispatched immediately to prevent patient hardship.
               </p>
             </div>
           </div>
@@ -240,9 +223,7 @@ export default function StockDashboard() {
           >
             <Truck className="w-4 h-4" />
             <span>
-              {lang === 'mr' 
-                ? 'मध्यवर्ती वखारीला तातडीचे मागणीपत्रक पाठवा' 
-                : 'Dispatch Auto Indent to Central Warehouse'}
+              Dispatch Auto Indent to Central Warehouse
             </span>
           </button>
         </div>
@@ -252,7 +233,7 @@ export default function StockDashboard() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="bg-white rounded-xl border border-[#CFD8DC] p-3.5 shadow-sm space-y-1">
           <span className="text-[10px] font-bold uppercase text-[#546E7A] block">
-            {lang === 'mr' ? 'एकूण औषध फॉर्म्युला' : 'Total Formulations'}
+            Total Formulations
           </span>
           <div className="text-2xl font-black text-[#1C2B3A] font-mono">{catalog.length}</div>
           <span className="text-[10px] text-[#78909C]">EDL / PMSMA / NCD</span>
@@ -260,49 +241,49 @@ export default function StockDashboard() {
 
         <div className="bg-white rounded-xl border border-green-200 bg-green-50/20 p-3.5 shadow-sm space-y-1">
           <span className="text-[10px] font-bold uppercase text-green-700 block">
-            {lang === 'mr' ? 'पूर्ण साठा (Adequate)' : 'Adequate (>30d)'}
+            Adequate (&gt;30d)
           </span>
           <div className="text-2xl font-black text-green-700 font-mono">{kpiStats.adequate}</div>
-          <span className="text-[10px] text-green-800 font-medium">सुरक्षित पातळी</span>
+          <span className="text-[10px] text-green-800 font-medium">Optimal buffer</span>
         </div>
 
         <div className="bg-white rounded-xl border border-amber-200 bg-amber-50/20 p-3.5 shadow-sm space-y-1">
           <span className="text-[10px] font-bold uppercase text-amber-700 block">
-            {lang === 'mr' ? 'मर्यादित साठा (Low)' : 'Low Stock (7-29d)'}
+            Low Stock (7-29d)
           </span>
           <div className="text-2xl font-black text-amber-700 font-mono">{kpiStats.low}</div>
-          <span className="text-[10px] text-amber-800 font-medium">पुनर्नोंदणी आवश्यक</span>
+          <span className="text-[10px] text-amber-800 font-medium">Reorder advised</span>
         </div>
 
         <div className="bg-white rounded-xl border border-red-200 bg-red-50/20 p-3.5 shadow-sm space-y-1">
           <span className="text-[10px] font-bold uppercase text-red-700 block">
-            {lang === 'mr' ? 'टंचाई / संपलेला' : 'Critical / Stockout'}
+            Critical / Stockout
           </span>
           <div className="text-2xl font-black text-red-700 font-mono">{kpiStats.critical + kpiStats.stockout}</div>
-          <span className="text-[10px] text-red-800 font-medium">तातडीची कृती</span>
+          <span className="text-[10px] text-red-800 font-medium">Immediate action</span>
         </div>
 
         <div className="bg-white rounded-xl border border-purple-200 bg-purple-50/20 p-3.5 shadow-sm space-y-1 col-span-2 sm:col-span-1">
           <span className="text-[10px] font-bold uppercase text-purple-700 block">
-            {lang === 'mr' ? 'कालबाह्य जवळ (Expiry)' : 'Expiring <30 Days'}
+            Expiring &lt;30 Days
           </span>
           <div className="text-2xl font-black text-purple-700 font-mono">{kpiStats.expiring}</div>
-          <span className="text-[10px] text-purple-800 font-medium">प्रथम वापर प्राधान्य</span>
+          <span className="text-[10px] text-purple-800 font-medium">FEFO priority</span>
         </div>
       </div>
 
       {/* Main Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-[#CFD8DC]">
+      <div className="flex items-center gap-2 border-b border-[#CFD8DC] overflow-x-auto">
         <button
           onClick={() => setActiveTab('inventory')}
-          className={`pb-3 px-4 text-xs font-bold transition border-b-2 flex items-center gap-2 ${
+          className={`pb-3 px-4 text-xs font-bold transition border-b-2 flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'inventory'
               ? 'border-[#1A4B8C] text-[#1A4B8C]'
               : 'border-transparent text-[#546E7A] hover:text-[#1C2B3A]'
           }`}
         >
           <Pill className="w-4 h-4" />
-          <span>{lang === 'mr' ? 'थेट साठा नोंदवही (Live Inventory)' : 'Facility Stock Registry'}</span>
+          <span>Facility Stock Registry</span>
           <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] text-[#546E7A]">
             {filteredStock.length}
           </span>
@@ -310,14 +291,14 @@ export default function StockDashboard() {
 
         <button
           onClick={() => setActiveTab('indents')}
-          className={`pb-3 px-4 text-xs font-bold transition border-b-2 flex items-center gap-2 ${
+          className={`pb-3 px-4 text-xs font-bold transition border-b-2 flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'indents'
               ? 'border-[#1A4B8C] text-[#1A4B8C]'
               : 'border-transparent text-[#546E7A] hover:text-[#1C2B3A]'
           }`}
         >
           <Truck className="w-4 h-4" />
-          <span>{lang === 'mr' ? 'पुरवठा मागणीपत्रके (Requisition Indents)' : 'Reorder Indents & Supply Chain'}</span>
+          <span>Reorder Indents &amp; Supply Chain</span>
           <span className="px-2 py-0.5 rounded-full bg-blue-100 text-[10px] text-[#1A4B8C] font-mono">
             {indents.length}
           </span>
@@ -334,7 +315,7 @@ export default function StockDashboard() {
               <Search className="w-4 h-4 text-[#546E7A] absolute left-3.5 top-2.5" />
               <input
                 type="text"
-                placeholder={lang === 'mr' ? 'औषधाचे नाव किंवा बॅच नंबर शोधा...' : 'Search by medicine, salt, or batch...'}
+                placeholder="Search by medicine, salt, or batch..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C] bg-[#F8FAFC]"
@@ -348,10 +329,10 @@ export default function StockDashboard() {
                   onChange={(e) => setSelectedFacilityId(e.target.value)}
                   className="w-full sm:w-60 px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl text-[#1C2B3A] bg-white focus:outline-none focus:border-[#1A4B8C]"
                 >
-                  <option value="ALL">{lang === 'mr' ? 'सर्व आरोग्य केंद्रे (All)' : 'All Network Facilities'}</option>
+                  <option value="ALL">All Network Facilities</option>
                   {facilities.map(f => (
                     <option key={f.id} value={f.id}>
-                      {lang === 'mr' ? f.nameMr : f.nameEn}
+                      {f.nameEn}
                     </option>
                   ))}
                 </select>
@@ -359,12 +340,12 @@ export default function StockDashboard() {
 
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto">
                 {[
-                  { id: 'ALL', mr: 'सर्व', en: 'All' },
-                  { id: 'ADEQUATE', mr: 'उपलब्ध', en: 'Adequate' },
-                  { id: 'LOW', mr: 'मर्यादित', en: 'Low' },
-                  { id: 'CRITICAL', mr: 'अति-कमी', en: 'Critical' },
-                  { id: 'OUT_OF_STOCK', mr: 'संपलेला', en: 'Out' },
-                  { id: 'EXPIRING_SOON', mr: 'कालबाह्य', en: 'Expiring' }
+                  { id: 'ALL', en: 'All' },
+                  { id: 'ADEQUATE', en: 'Adequate' },
+                  { id: 'LOW', en: 'Low' },
+                  { id: 'CRITICAL', en: 'Critical' },
+                  { id: 'OUT_OF_STOCK', en: 'Out' },
+                  { id: 'EXPIRING_SOON', en: 'Expiring' }
                 ].map(s => (
                   <button
                     key={s.id}
@@ -375,7 +356,7 @@ export default function StockDashboard() {
                         : 'bg-slate-50 text-[#546E7A] hover:bg-slate-100 border border-[#CFD8DC]'
                     }`}
                   >
-                    {lang === 'mr' ? s.mr : s.en}
+                    {s.en}
                   </button>
                 ))}
               </div>
@@ -389,13 +370,13 @@ export default function StockDashboard() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-[#CFD8DC] text-[#546E7A] font-bold uppercase tracking-wider text-[10px]">
                   <tr>
-                    <th className="py-3 px-4">{lang === 'mr' ? 'औषध व घटक' : 'Medicine & Generic Salt'}</th>
-                    <th className="py-3 px-4">{lang === 'mr' ? 'आरोग्य केंद्र' : 'Facility'}</th>
-                    <th className="py-3 px-4">{lang === 'mr' ? 'बॅच व कालबाह्यता' : 'Batch / Expiry'}</th>
-                    <th className="py-3 px-4">{lang === 'mr' ? 'शिल्लक साठा' : 'Current Stock'}</th>
-                    <th className="py-3 px-4">{lang === 'mr' ? 'दैनिक वापर / दिवस शिल्लक' : 'Daily Rate & Days Buffer'}</th>
-                    <th className="py-3 px-4">{lang === 'mr' ? 'स्थिती' : 'Stock Tier'}</th>
-                    <th className="py-3 px-4 text-right">{lang === 'mr' ? 'कृती' : 'Action'}</th>
+                    <th className="py-3 px-4">Medicine &amp; Generic Salt</th>
+                    <th className="py-3 px-4">Facility</th>
+                    <th className="py-3 px-4">Batch / Expiry</th>
+                    <th className="py-3 px-4">Current Stock</th>
+                    <th className="py-3 px-4">Daily Rate &amp; Days Buffer</th>
+                    <th className="py-3 px-4">Stock Tier</th>
+                    <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#CFD8DC] text-[#1C2B3A]">
@@ -410,7 +391,7 @@ export default function StockDashboard() {
                       <tr key={`${item.facilityId}-${item.medicineId}`} className="hover:bg-slate-50/80 transition">
                         <td className="py-3 px-4">
                           <div className="font-bold text-[#1C2B3A]">
-                            {lang === 'mr' ? med.nameMr : med.nameEn}
+                            {med.nameEn}
                           </div>
                           <div className="text-[11px] text-[#546E7A] mt-0.5">
                             {med.genericName} · <span className="font-semibold text-[#1A4B8C]">{med.program}</span>
@@ -418,7 +399,7 @@ export default function StockDashboard() {
                         </td>
 
                         <td className="py-3 px-4 font-medium text-[#546E7A]">
-                          <div>{lang === 'mr' ? item.facilityNameMr : item.facilityName}</div>
+                          <div>{item.facilityName}</div>
                           <span className="text-[10px] text-[#78909C] uppercase">{item.facilityType}</span>
                         </td>
 
@@ -433,7 +414,7 @@ export default function StockDashboard() {
 
                         <td className="py-3 px-4 font-mono font-bold">
                           <div className="text-sm">
-                            {item.currentStock} <span className="text-xs font-normal text-[#546E7A]">{lang === 'mr' ? item.unitMr : item.unit}</span>
+                            {item.currentStock} <span className="text-xs font-normal text-[#546E7A]">{item.unit}</span>
                           </div>
                           <div className="text-[10px] text-[#78909C] font-normal">
                             Min Buffer: {med.minBufferThreshold}
@@ -446,7 +427,7 @@ export default function StockDashboard() {
                             <span className={`font-mono font-bold ${
                               daysBuffer < 7 ? 'text-red-700' : daysBuffer < 30 ? 'text-amber-700' : 'text-green-700'
                             }`}>
-                              {daysBuffer} {lang === 'mr' ? 'दिवस' : 'days'}
+                              {daysBuffer} days
                             </span>
                           </div>
                           <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
@@ -486,13 +467,13 @@ export default function StockDashboard() {
                               onClick={() => openEditModal(item)}
                               className="px-2.5 py-1 bg-[#E8F0FE] hover:bg-blue-100 text-[#1A4B8C] font-bold rounded-lg text-xs transition"
                             >
-                              {lang === 'mr' ? 'साठा नोंदवा' : 'Update'}
+                              Update
                             </button>
                             {(item.status === 'CRITICAL' || item.status === 'OUT_OF_STOCK' || item.status === 'LOW') && (
                               <button
                                 onClick={() => handleGenerateEmergencyIndent(item.facilityId)}
                                 className="p-1 text-amber-700 hover:bg-amber-50 rounded-lg transition"
-                                title={lang === 'mr' ? 'मागणी करा' : 'Reorder Indent'}
+                                title="Reorder Indent"
                               >
                                 <Truck className="w-4 h-4" />
                               </button>
@@ -510,7 +491,7 @@ export default function StockDashboard() {
               <div className="p-8 text-center text-[#546E7A] space-y-1">
                 <Pill className="w-8 h-8 mx-auto text-slate-300" />
                 <p className="font-bold text-xs text-[#1C2B3A]">
-                  {lang === 'mr' ? 'निवडलेल्या फिल्टरनुसार कोणताही साठा आढळला नाही.' : 'No medicine records match current filters.'}
+                  No medicine records match current filters.
                 </p>
               </div>
             )}
@@ -526,12 +507,10 @@ export default function StockDashboard() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#CFD8DC]">
             <div>
               <h3 className="text-sm font-bold text-[#1C2B3A]">
-                {lang === 'mr' ? 'राज्य वखार मध्यवर्ती पुरवठा मागणीपत्रके' : 'Central Warehouse Replenishment Pipeline'}
+                Central Warehouse Replenishment Pipeline
               </h3>
               <p className="text-xs text-[#546E7A] mt-0.5">
-                {lang === 'mr' 
-                  ? 'जिल्हा मध्यवर्ती औषध भांडार (औंध, पुणे) कडून थेट औषध पुरवठा ट्रॅकिंग' 
-                  : 'Direct dispatch tracking from District Central Medical Store (Aundh, Pune)'}
+                Direct dispatch tracking from Central Medical Store
               </p>
             </div>
 
@@ -540,7 +519,7 @@ export default function StockDashboard() {
               className="px-4 py-2 bg-[#1A4B8C] hover:bg-[#0D3470] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
-              <span>{lang === 'mr' ? 'नवीन मागणीपत्रक तयार करा' : 'Create New Indent'}</span>
+              <span>Create New Indent</span>
             </button>
           </div>
 
@@ -588,7 +567,7 @@ export default function StockDashboard() {
                         className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        <span>{lang === 'mr' ? 'साठा प्राप्त झाला (Replenish)' : 'Confirm Receipt'}</span>
+                        <span>Confirm Receipt</span>
                       </button>
                     )}
                   </div>
@@ -598,13 +577,13 @@ export default function StockDashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-[#CFD8DC]/60">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-[#78909C] block">
-                      {lang === 'mr' ? 'पुरवठादार वखार केंद्र' : 'Origin Warehouse'}
+                      Origin Warehouse
                     </span>
                     <strong className="text-[#1C2B3A]">{indent.warehouseDestination}</strong>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-bold text-[#78909C] block">
-                      {lang === 'mr' ? 'वाहतूक व ट्रॅकिंग क्र.' : 'Transit & Tracking ID'}
+                      Transit &amp; Tracking ID
                     </span>
                     <span className="font-mono text-[#1A4B8C] font-bold">{indent.trackingNumber || 'PENDING DISPATCH'}</span>
                   </div>
@@ -613,7 +592,7 @@ export default function StockDashboard() {
                 {/* Requested Items List */}
                 <div className="space-y-2">
                   <h5 className="text-[11px] font-bold uppercase text-[#546E7A]">
-                    {lang === 'mr' ? 'मागणी केलेली औषधे' : 'Requisitioned Items'}
+                    Requisitioned Items
                   </h5>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {indent.items.map((it, idx) => (
@@ -621,7 +600,7 @@ export default function StockDashboard() {
                         <div>
                           <strong className="text-[#1C2B3A] block">{it.medicineName}</strong>
                           <span className="text-[10px] text-[#78909C]">
-                            {lang === 'mr' ? 'सध्या शिल्लक:' : 'Current Stock:'} {it.currentStock} {it.unit}
+                            Current Stock: {it.currentStock} {it.unit}
                           </span>
                         </div>
                         <div className="text-right">
@@ -645,11 +624,11 @@ export default function StockDashboard() {
       {/* Stock Update Modal */}
       {editingItem && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#CFD8DC] space-y-4 animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#CFD8DC] space-y-4 max-h-[90vh] overflow-y-auto animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-[#CFD8DC]">
               <div>
                 <h3 className="font-bold text-sm text-[#1C2B3A]">
-                  {lang === 'mr' ? 'औषध साठा नोंद व अद्यतन' : 'Update Stock & Batch Registry'}
+                  Update Stock &amp; Batch Registry
                 </h3>
                 <p className="text-xs text-[#546E7A] mt-0.5">
                   {editingItem.facilityName} · {editingItem.medicineId}
@@ -667,7 +646,7 @@ export default function StockDashboard() {
               
               <div className="p-3 bg-blue-50/50 rounded-xl border border-blue-200 text-xs">
                 <span className="text-[10px] uppercase font-bold text-[#1A4B8C] block">
-                  {lang === 'mr' ? 'औषध:' : 'Medicine:'}
+                  Medicine:
                 </span>
                 <strong className="text-sm text-[#1C2B3A]">
                   {catalog.find(m => m.id === editingItem.medicineId)?.nameEn}
@@ -680,7 +659,7 @@ export default function StockDashboard() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                    {lang === 'mr' ? 'नवीन साठा प्रमाण (Quantity)' : 'New Current Stock'}
+                    New Current Stock
                   </label>
                   <div className="flex items-center">
                     <input
@@ -697,7 +676,7 @@ export default function StockDashboard() {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                    {lang === 'mr' ? 'बॅच नंबर (Batch No)' : 'Batch Number'}
+                    Batch Number
                   </label>
                   <input
                     type="text"
@@ -712,7 +691,7 @@ export default function StockDashboard() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                    {lang === 'mr' ? 'कालबाह्य दिनांक (Expiry Date)' : 'Expiry Date'}
+                    Expiry Date
                   </label>
                   <input
                     type="date"
@@ -725,17 +704,17 @@ export default function StockDashboard() {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                    {lang === 'mr' ? 'अद्यतनाचा प्रकार' : 'Adjustment Reason'}
+                    Adjustment Reason
                   </label>
                   <select
                     value={reasonOption}
                     onChange={(e) => setReasonOption(e.target.value)}
                     className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl text-[#1C2B3A] bg-white focus:outline-none focus:border-[#1A4B8C]"
                   >
-                    <option value="received">{lang === 'mr' ? 'नवीन साठा प्राप्त झाला (Receipt)' : 'Received New Batch'}</option>
-                    <option value="dispensed">{lang === 'mr' ? 'रुग्णांना वाटप झाले (Dispensed)' : 'Prescription Dispensed'}</option>
-                    <option value="audit">{lang === 'mr' ? 'प्रत्यक्ष साठा तपासणी (Reconciliation)' : 'Physical Inventory Count'}</option>
-                    <option value="discard">{lang === 'mr' ? 'खराब / कालबाह्य नष्ट केले (Discard)' : 'Damaged / Discarded'}</option>
+                    <option value="received">Received New Batch</option>
+                    <option value="dispensed">Prescription Dispensed</option>
+                    <option value="audit">Physical Inventory Count</option>
+                    <option value="discard">Damaged / Discarded</option>
                   </select>
                 </div>
               </div>
@@ -746,14 +725,14 @@ export default function StockDashboard() {
                   onClick={() => setEditingItem(null)}
                   className="px-4 py-2 border border-[#CFD8DC] text-xs font-bold text-[#546E7A] hover:bg-slate-50 rounded-xl transition"
                 >
-                  {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  {lang === 'mr' ? 'नोंद साठवा' : 'Save Changes'}
+                  <span>Save Changes</span>
                 </button>
               </div>
 

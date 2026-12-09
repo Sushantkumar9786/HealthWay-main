@@ -32,7 +32,6 @@ const HighRiskPatientSchemaDefinition = {
   patientId: { type: String, required: true, unique: true, index: true },
   abhaId: { type: String, required: true, index: true },
   nameEn: { type: String, required: true },
-  nameMr: { type: String, required: true },
   age: { type: Number, required: true },
   gender: { type: String, enum: ['Female', 'Male', 'Other'], required: true },
   phone: { type: String, required: true },

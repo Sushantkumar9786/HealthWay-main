@@ -57,8 +57,8 @@ class BackendReminderService {
     const sla = this.evaluateReferralSla(referral);
     if (!sla.isOverdue) return null;
 
-    const patientMsg = `महाराष्ट्र आरोग्य विभाग: आपला रेफरल टोकन ${referral.id || referral.token} नियोजित वेळेत पूर्ण झालेला नाही. मदतीसाठी १०८ वर संपर्क करा.`;
-    const ashaMsg = `तातडीचा इशारा: रुग्ण ${referral.patientNameMr || referral.patientNameEn} यांचा रेफरल वेळ (${sla.overdueHours} तास) ओलांडला आहे. कृपया तातडीने पाठपुरावा करा.`;
+    const patientMsg = `HealthWay Care Alert: Your referral token ${referral.id || referral.token} has exceeded its expected timeframe. Please contact 108 for urgent assistance.`;
+    const ashaMsg = `URGENT FOLLOW-UP: Referral for ${referral.patientNameEn} is overdue by ${sla.overdueHours} hours. Please coordinate immediate follow-up.`;
 
     const tasks = [];
     if (referral.patientPhone) {

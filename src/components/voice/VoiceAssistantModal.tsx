@@ -1,22 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Mic, 
-  MicOff, 
-  Volume2, 
-  VolumeX, 
-  X, 
-  ArrowRight, 
-  Activity, 
-  Hospital, 
-  Pill, 
-  PhoneCall, 
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle
+import {
+  Mic,
+  Volume2,
+  X,
+  Activity,
+  Hospital,
+  Pill,
+  PhoneCall
 } from 'lucide-react';
-import { voiceService, VoiceLanguage } from '../../services/voiceService';
-import { useLanguage } from '../../context/LanguageContext';
+import { voiceService } from '../../services/voiceService';
 
 interface VoiceAssistantModalProps {
   isOpen: boolean;
@@ -27,14 +20,13 @@ interface VoiceAssistantModalProps {
 export default function VoiceAssistantModal({
   isOpen,
   onClose,
-  onTranscriptCaptured,
+  onTranscriptCaptured
 }: VoiceAssistantModalProps) {
   const navigate = useNavigate();
-  const { lang, setLang } = useLanguage();
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [assistantReply, setAssistantReply] = useState<{ mr: string; en: string } | null>(null);
+  const [assistantReply, setAssistantReply] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
 
   useEffect(() => {
@@ -49,133 +41,99 @@ export default function VoiceAssistantModal({
     if (isOpen) {
       setTranscript('');
       setAssistantReply(null);
-      // Greet the user in chosen language
-      voiceService.playWelcomePrompt(lang as VoiceLanguage);
-      setStatusMessage(
-        lang === 'mr' 
-          ? 'माईक बटण दाबून तुमची अडचण किंवा प्रश्न सांगा' 
-          : 'Tap the microphone to speak your question or health condition'
-      );
+      voiceService.playWelcomePrompt('en');
+      setStatusMessage('Tap the microphone to speak your question or health condition');
     } else {
       voiceService.stopSpeaking();
       voiceService.stopListening();
     }
-  }, [isOpen, lang]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleStartListening = () => {
     setTranscript('');
     setAssistantReply(null);
-    setStatusMessage(lang === 'mr' ? 'ऐकत आहे... कृपया बोला' : 'Listening... please speak now');
+    setStatusMessage('Listening... please speak now');
 
     voiceService.startListening(
       (captured) => {
         setTranscript(captured);
         handleProcessVoiceInput(captured);
       },
-      (error) => {
-        setStatusMessage(
-          lang === 'mr' 
-            ? 'आवाज समजला नाही. कृपया पुन्हा प्रयत्न करा.' 
-            : 'Could not capture voice. Please try again.'
-        );
+      () => {
+        setStatusMessage('Could not capture voice. Please try again.');
       },
-      lang as VoiceLanguage
+      'en'
     );
   };
 
   const handleProcessVoiceInput = (input: string) => {
     const lower = input.toLowerCase();
 
-    // Intent routing logic
-    if (lower.includes('ताप') || lower.includes('खोकला') || lower.includes('fever') || lower.includes('cough') || lower.includes('तपासणी') || lower.includes('triage')) {
-      const reply = {
-        mr: 'तुमची लक्षणे नोंदवली गेली आहेत. डिजिटल ट्रायज प्रणालीकडे जात आहोत.',
-        en: 'Symptom noted. Transferring to the Digital Clinical Triage engine.',
-      };
+    if (lower.includes('fever') || lower.includes('cough') || lower.includes('triage') || lower.includes('headache')) {
+      const reply = 'Symptom noted. Transferring to the Digital Clinical Triage engine.';
       setAssistantReply(reply);
-      voiceService.speak(reply[lang as VoiceLanguage], lang as VoiceLanguage);
+      voiceService.speak(reply, 'en');
       if (onTranscriptCaptured) onTranscriptCaptured(input);
       setTimeout(() => {
         onClose();
         navigate('/patient/triage');
       }, 2400);
-    } else if (lower.includes('औषध') || lower.includes('medicine') || lower.includes('गोळी') || lower.includes('stock')) {
-      const reply = {
-        mr: 'शासकीय औषध साठा तपासणी पोर्टल उघडत आहे. येथे सर्व प्राथमिक आरोग्य केंद्रांमधील औषध उपलब्धता दिसेल.',
-        en: 'Opening Medicine Stock Tracker to check live inventory across all PHCs.',
-      };
+    } else if (lower.includes('medicine') || lower.includes('stock') || lower.includes('metformin')) {
+      const reply = 'Opening Medicine Stock Tracker to check live inventory across all PHCs.';
       setAssistantReply(reply);
-      voiceService.speak(reply[lang as VoiceLanguage], lang as VoiceLanguage);
+      voiceService.speak(reply, 'en');
       setTimeout(() => {
         onClose();
         navigate('/patient/medicines');
       }, 2400);
-    } else if (lower.includes('आणीबाणी') || lower.includes('emergency') || lower.includes('108') || lower.includes('रुग्णवाहिका') || lower.includes('ambulance')) {
-      const reply = {
-        mr: '१०८ आणीबाणी सेवा तात्काळ सक्रिय केली जात आहे. धीर धरा, आम्ही मदत पाठवत आहोत.',
-        en: '108 Emergency ambulance dispatch is being activated immediately.',
-      };
+    } else if (lower.includes('emergency') || lower.includes('108') || lower.includes('ambulance')) {
+      const reply = '108 Emergency ambulance dispatch is being activated immediately.';
       setAssistantReply(reply);
-      voiceService.speak(reply[lang as VoiceLanguage], lang as VoiceLanguage);
+      voiceService.speak(reply, 'en');
       setTimeout(() => {
         onClose();
         navigate('/patient/emergency');
       }, 2000);
-    } else if (lower.includes('डॉक्टर') || lower.includes('doctor') || lower.includes('सल्ला') || lower.includes('कन्सल्ट') || lower.includes('consult')) {
-      const reply = {
-        mr: 'प्राथमिक आरोग्य केंद्रातील डॉक्टरांशी टेलीकन्सल्टेशन अपॉइंटमेंट बुक करत आहोत.',
-        en: 'Connecting to the PHC Teleconsultation desk for doctor appointment.',
-      };
+    } else if (lower.includes('doctor') || lower.includes('consult') || lower.includes('appointment')) {
+      const reply = 'Connecting to the PHC Teleconsultation desk for a doctor appointment.';
       setAssistantReply(reply);
-      voiceService.speak(reply[lang as VoiceLanguage], lang as VoiceLanguage);
+      voiceService.speak(reply, 'en');
       setTimeout(() => {
         onClose();
         navigate('/patient/book');
       }, 2400);
     } else {
-      const reply = {
-        mr: `आम्हाला "${input}" हा प्रश्न समजला. खालील पर्यायांपैकी योग्य पर्याय निवडा.`,
-        en: `Received: "${input}". Please choose from the relevant options below.`,
-      };
+      const reply = `Received: "${input}". Please choose from the relevant options below.`;
       setAssistantReply(reply);
-      voiceService.speak(reply[lang as VoiceLanguage], lang as VoiceLanguage);
+      voiceService.speak(reply, 'en');
       if (onTranscriptCaptured) onTranscriptCaptured(input);
     }
   };
 
   const quickVoicePrompts = [
     {
-      mr: 'मला तीव्र ताप आणि डोकेदुखी आहे',
       en: 'I have severe fever and headache',
-      icon: Activity,
-      route: '/patient/triage',
+      icon: Activity
     },
     {
-      mr: 'डायबेटीसची मेटफॉर्मिन गोळी उपलब्ध आहे का?',
       en: 'Is Metformin diabetes medicine in stock?',
-      icon: Pill,
-      route: '/patient/medicines',
+      icon: Pill
     },
     {
-      mr: 'डॉक्टरांशी थेट व्हिडिओ सल्ला हवा आहे',
       en: 'Connect me with the PHC Medical Officer',
-      icon: Hospital,
-      route: '/patient/book',
+      icon: Hospital
     },
     {
-      mr: 'तातडीची १०८ रुग्णवाहिका बोलवा',
       en: 'Dispatch 108 Emergency Ambulance now',
-      icon: PhoneCall,
-      route: '/patient/emergency',
-    },
+      icon: PhoneCall
+    }
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-      <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-2xl max-w-lg w-full overflow-hidden flex flex-col">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="p-4 sm:p-5 bg-[#0E356A] text-white flex items-center justify-between border-b border-[#1A4B8C]">
           <div className="flex items-center gap-3">
@@ -184,34 +142,26 @@ export default function VoiceAssistantModal({
             </div>
             <div>
               <h3 className="font-extrabold text-sm sm:text-base leading-tight">
-                {lang === 'mr' ? 'ग्रामीण व्हॉइस सहाय्यक (मराठी/English)' : 'Rural Health Voice Assistant'}
+                HealthWay Voice Assistant
               </h3>
               <p className="text-[11px] text-blue-200">
-                {lang === 'mr' ? 'अल्पसाक्षर नागरिकांसाठी थेट बोलून मार्गदर्शन' : 'Hands-free voice navigation for low-literacy users'}
+                Hands-free voice navigation across portals
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setLang(lang === 'mr' ? 'en' : 'mr')}
-              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/20 transition"
-            >
-              {lang === 'mr' ? 'English' : 'मराठी'}
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-full hover:bg-white/15 text-white/80 hover:text-white transition"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-white/15 text-white/80 hover:text-white transition cursor-pointer"
+            aria-label="Close voice assistant"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Central Audio & Speech Visualizer */}
         <div className="p-6 text-center space-y-6 bg-[#F8FAFC]">
-          
-          {/* Main Microphone Button with Pulsing Wave Rings */}
           <div className="relative inline-flex items-center justify-center">
             {isListening && (
               <>
@@ -227,15 +177,16 @@ export default function VoiceAssistantModal({
             )}
 
             <button
+              type="button"
               onClick={handleStartListening}
-              className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center text-white shadow-lg transition active:scale-95 ${
+              className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center text-white shadow-lg transition active:scale-95 cursor-pointer ${
                 isListening
                   ? 'bg-red-600 hover:bg-red-700'
                   : isSpeaking
                   ? 'bg-amber-600 hover:bg-amber-700'
                   : 'bg-[#1A4B8C] hover:bg-[#0D3470]'
               }`}
-              title={lang === 'mr' ? 'बोलण्यासाठी येथे दाबा' : 'Click to speak'}
+              title="Click to speak"
             >
               {isListening ? (
                 <Mic className="w-9 h-9 animate-bounce" />
@@ -249,50 +200,43 @@ export default function VoiceAssistantModal({
 
           <div>
             <p className="text-xs sm:text-sm font-bold text-[#1C2B3A]">
-              {isListening 
-                ? (lang === 'mr' ? 'आम्ही ऐकत आहोत... कृपया स्पष्ट बोला' : 'Listening... please speak clearly')
-                : isSpeaking 
-                ? (lang === 'mr' ? 'व्हॉइस उत्तर ऐकवत आहे...' : 'Speaking response...')
+              {isListening
+                ? 'Listening... please speak clearly'
+                : isSpeaking
+                ? 'Speaking response...'
                 : statusMessage}
             </p>
             <p className="text-[11px] text-[#546E7A] mt-1">
-              {lang === 'mr' 
-                ? 'उदा. "मला ताप आहे", "औषध साठा", "१०८ रुग्णवाहिका"' 
-                : 'e.g. "I have fever", "check medicine", "108 ambulance"'}
+              e.g. &quot;I have fever&quot;, &quot;check medicine&quot;, &quot;108 ambulance&quot;
             </p>
           </div>
 
           {/* Captured Transcript Box */}
           {transcript && (
-            <div className="bg-white p-3.5 rounded-2xl border border-blue-200 text-left space-y-1 shadow-xs animate-in fade-in">
+            <div className="bg-white p-3.5 rounded-2xl border border-blue-200 text-left space-y-1 shadow-xs animate-fadeIn">
               <span className="text-[10px] font-bold text-[#1A4B8C] uppercase tracking-wider block">
-                {lang === 'mr' ? 'तुमचा आवाज (You Said):' : 'Voice Input:'}
+                Voice Input:
               </span>
-              <p className="text-xs font-semibold text-[#1C2B3A] italic">
-                "{transcript}"
-              </p>
+              <p className="text-xs font-semibold text-[#1C2B3A] italic">&quot;{transcript}&quot;</p>
             </div>
           )}
 
           {/* Assistant Speech Response Box */}
           {assistantReply && (
-            <div className="bg-blue-50 p-3.5 rounded-2xl border border-blue-300 text-left space-y-1 shadow-xs animate-in fade-in">
+            <div className="bg-blue-50 p-3.5 rounded-2xl border border-blue-300 text-left space-y-1 shadow-xs animate-fadeIn">
               <span className="text-[10px] font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
                 <Volume2 className="w-3 h-3 text-blue-700" />
-                {lang === 'mr' ? 'आरोग्य सहाय्यक उत्तर:' : 'Assistant Guidance:'}
+                Assistant Guidance:
               </span>
-              <p className="text-xs text-blue-950 font-medium">
-                {lang === 'mr' ? assistantReply.mr : assistantReply.en}
-              </p>
+              <p className="text-xs text-blue-950 font-medium">{assistantReply}</p>
             </div>
           )}
-
         </div>
 
         {/* Quick Voice Shortcut Chips */}
         <div className="p-4 sm:p-5 bg-white border-t border-[#CFD8DC] space-y-2">
           <span className="text-[11px] font-bold text-[#546E7A] uppercase tracking-wider block">
-            {lang === 'mr' ? 'किंवा खालीलपैकी एक निवडा:' : 'Or tap a quick command:'}
+            Or tap a quick command:
           </span>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -301,24 +245,21 @@ export default function VoiceAssistantModal({
               return (
                 <button
                   key={idx}
-                  onClick={() => {
-                    const text = lang === 'mr' ? item.mr : item.en;
-                    handleProcessVoiceInput(text);
-                  }}
-                  className="p-2.5 rounded-xl border border-[#CFD8DC] hover:border-[#1A4B8C] hover:bg-[#E8F0FE]/50 text-left transition flex items-center gap-2 text-xs group"
+                  type="button"
+                  onClick={() => handleProcessVoiceInput(item.en)}
+                  className="p-2.5 rounded-xl border border-[#CFD8DC] hover:border-[#1A4B8C] hover:bg-[#E8F0FE]/50 text-left transition flex items-center gap-2 text-xs group cursor-pointer"
                 >
                   <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#1A4B8C] flex items-center justify-center shrink-0 group-hover:bg-[#1A4B8C] group-hover:text-white transition">
                     <Icon className="w-3.5 h-3.5" />
                   </div>
                   <span className="text-[#1C2B3A] font-medium leading-snug line-clamp-2">
-                    {lang === 'mr' ? item.mr : item.en}
+                    {item.en}
                   </span>
                 </button>
               );
             })}
           </div>
         </div>
-
       </div>
     </div>
   );

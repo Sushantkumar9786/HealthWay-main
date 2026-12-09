@@ -20,11 +20,11 @@ describe('Tier 3: Cross-Feature Combination — ASHA Intake to Offline Sync to D
     syncEngine.setQuality('OFFLINE');
 
     const beneficiary = {
-      id: 'BEN-MH-TAPOLA-01',
+      id: 'BEN-HW-NORTH-01',
       name: 'Sunita Ramchandra Jadhav',
       age: 28,
       gender: 'Female',
-      village: 'Tapola',
+      village: 'Greenfield',
       abhaId: '14-4821-9876-5432',
       phone: '+91 98220 12345',
       registeredOffline: true,
@@ -46,7 +46,7 @@ describe('Tier 3: Cross-Feature Combination — ASHA Intake to Offline Sync to D
 
   it('XC14: ASHA records vitals and allocates Antenatal priority OPD token while still offline', async () => {
     const vitalsRecord = {
-      patientId: 'BEN-MH-TAPOLA-01',
+      patientId: 'BEN-HW-NORTH-01',
       bp: '138/88',
       pulse: 78,
       sugar: 115,
@@ -56,7 +56,7 @@ describe('Tier 3: Cross-Feature Combination — ASHA Intake to Offline Sync to D
 
     const tokenRecord = {
       tokenNumber: 'ANC-042',
-      patientId: 'BEN-MH-TAPOLA-01',
+      patientId: 'BEN-HW-NORTH-01',
       patientName: 'Sunita Jadhav',
       department: 'Obstetrics & Gynecology',
       priorityCategory: 'ANTENATAL',
@@ -87,9 +87,9 @@ describe('Tier 3: Cross-Feature Combination — ASHA Intake to Offline Sync to D
 
   it('XC16: synchronized patient record is now visible in Doctor facility clinical repository', async () => {
     const doctorRepository = [
-      { id: 'BEN-MH-TAPOLA-01', name: 'Sunita Ramchandra Jadhav', abhaId: '14-4821-9876-5432' },
+      { id: 'BEN-HW-NORTH-01', name: 'Sunita Ramchandra Jadhav', abhaId: '14-4821-9876-5432' },
     ];
-    const patient = doctorRepository.find(p => p.id === 'BEN-MH-TAPOLA-01');
+    const patient = doctorRepository.find(p => p.id === 'BEN-HW-NORTH-01');
     expect(patient).toBeDefined();
     expect(patient?.abhaId).toBe('14-4821-9876-5432');
   });
@@ -113,11 +113,11 @@ describe('Tier 3: Cross-Feature Combination — ASHA Intake to Offline Sync to D
   it('XC18: Doctor opens patient chart and inspects vitals captured by ASHA in the field', () => {
     const chart = {
       patientName: 'Sunita Jadhav',
-      recordedBy: 'ASHA Anandi (Tapola)',
+      recordedBy: 'ASHA Anandi (Greenfield)',
       vitalsAtIntake: { bp: '138/88', pulse: 78, sugar: 115 },
       readyForConsultation: true,
     };
-    expect(chart.recordedBy).toContain('Tapola');
+    expect(chart.recordedBy).toContain('Greenfield');
     expect(chart.vitalsAtIntake.bp).toBe('138/88');
   });
 });

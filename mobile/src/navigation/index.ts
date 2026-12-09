@@ -1,6 +1,6 @@
 /**
  * HealthWay Navigation Layer Barrel Export
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  */
 
 export { navigationRef, navigate } from './navigationRef';

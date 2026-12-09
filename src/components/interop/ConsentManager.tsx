@@ -20,22 +20,20 @@ import {
   RefreshCw,
   Hash
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { InteropService, AbdmConsentArtefact } from '../../services/interopService';
 
 export default function ConsentManager() {
-  const { lang } = useLanguage();
   const [consents, setConsents] = useState<AbdmConsentArtefact[]>(() => InteropService.getAbdmConsentArtefacts());
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'GRANTED' | 'REQUESTED' | 'REVOKED' | 'EXPIRED'>('ALL');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedConsent, setSelectedConsent] = useState<AbdmConsentArtefact | null>(null);
 
   // New Consent Form State
-  const [newAbhaId, setNewAbhaId] = useState('MH-PN-24-00000001');
+  const [newAbhaId, setNewAbhaId] = useState('HW-24-00000001');
   const [newPatientName, setNewPatientName] = useState('Sunita Ramchandra Jadhav');
   const [newPurpose, setNewPurpose] = useState<'Care Management / Treatment' | 'Emergency Medical Care' | 'Public Health Research' | 'Insurance / PMJAY Billing'>('Care Management / Treatment');
-  const [newHip, setNewHip] = useState('PHC Wagholi (Govt of MH)');
-  const [newHiu, setNewHiu] = useState('District Hospital Pune (Tertiary Referral)');
+  const [newHip, setNewHip] = useState('Wagholi Primary Health Centre');
+  const [newHiu, setNewHiu] = useState('Central District Hospital (Tertiary Referral)');
   const [selectedDataTypes, setSelectedDataTypes] = useState<string[]>([
     'OPConsultation',
     'DiagnosticReport',
@@ -62,7 +60,7 @@ export default function ConsentManager() {
 
   const handleCreateConsent = (e: React.FormEvent) => {
     e.preventDefault();
-    const consentId = `CONSENT-MH-${Date.now()}`;
+    const consentId = `CONSENT-HW-${Date.now()}`;
     const now = new Date();
     const expiry = new Date(now.getTime() + newExpiryMonths * 30 * 86400000);
 
@@ -124,12 +122,10 @@ export default function ConsentManager() {
                 </span>
               </div>
               <h2 className="text-xl font-bold text-[#1C2B3A] mt-1">
-                {lang === 'mr' ? 'रुग्ण डिजिटल संमती व्यवस्थापक (Patient Consent Manager)' : 'Patient Digital Consent & Privacy Framework'}
+                Patient Digital Consent &amp; Privacy Framework
               </h2>
               <p className="text-xs text-[#546E7A] mt-0.5">
-                {lang === 'mr'
-                  ? 'रुग्णाच्या स्पष्ट डिजिटल संमतीवर आधारित आरोग्य माहितीची देवाणघेवाण, क्रिप्टोग्राफिक इलेक्ट्रॉनिक स्वाक्षरी आणि मुदत ट्रॅकिंग'
-                  : 'Granular, patient-directed electronic consent artifacts with cryptographic verification and instant revocation rights'}
+                Granular, patient-directed electronic consent artifacts with cryptographic verification and instant revocation rights
               </p>
             </div>
           </div>
@@ -139,7 +135,7 @@ export default function ConsentManager() {
             className="px-4 py-2.5 bg-[#1A4B8C] text-white rounded-xl text-xs font-bold hover:bg-[#153e75] transition shadow-xs flex items-center gap-2 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>{lang === 'mr' ? 'नवीन संमती विनंती' : 'New Consent Request'}</span>
+            <span>New Consent Request</span>
           </button>
         </div>
 
@@ -184,7 +180,7 @@ export default function ConsentManager() {
               }`}
             >
               {status === 'ALL'
-                ? (lang === 'mr' ? 'सर्व संमती' : 'All Consents')
+                ? 'All Consents'
                 : status}
             </button>
           ))}
@@ -234,11 +230,11 @@ export default function ConsentManager() {
             {/* HIP -> HIU Transfer route */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#546E7A] font-medium">{lang === 'mr' ? 'माहिती प्रदाता (HIP)' : 'Provider (HIP)'}:</span>
+                <span className="text-[#546E7A] font-medium">Provider (HIP):</span>
                 <span className="font-bold text-[#1C2B3A] text-right">{artefact.hipName}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#546E7A] font-medium">{lang === 'mr' ? 'माहिती वापरकर्ता (HIU)' : 'Requester (HIU)'}:</span>
+                <span className="text-[#546E7A] font-medium">Requester (HIU):</span>
                 <span className="font-bold text-[#1C2B3A] text-right">{artefact.hiuName}</span>
               </div>
             </div>
@@ -270,7 +266,7 @@ export default function ConsentManager() {
                     onClick={() => handleRevokeConsent(artefact.consentId)}
                     className="px-2.5 py-1 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition"
                   >
-                    {lang === 'mr' ? 'रद्द करा' : 'Revoke'}
+                    Revoke
                   </button>
                 )}
               </div>
@@ -282,7 +278,7 @@ export default function ConsentManager() {
       {/* New Consent Request Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto animate-fadeIn">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center border border-purple-200">
@@ -290,7 +286,7 @@ export default function ConsentManager() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#1C2B3A]">
-                    {lang === 'mr' ? 'नवीन ABDM संमती विनंती तयार करा' : 'Initiate ABDM Consent Request'}
+                    Initiate ABDM Consent Request
                   </h3>
                   <p className="text-[11px] text-[#546E7A]">Electronic Patient Consent Initiation Protocol</p>
                 </div>

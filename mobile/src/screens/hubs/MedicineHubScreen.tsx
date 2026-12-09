@@ -17,7 +17,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { Icon } from '../../theme/icons';
@@ -34,26 +33,25 @@ import {
 import { StockStatus, MedicineCategory } from '../../types/medicine';
 import { storageEngine } from '../../storage/storageEngine';
 
-const CATEGORIES: { key: MedicineCategory | 'ALL'; label: string; labelMr: string }[] = [
-  { key: 'ALL', label: 'All Items', labelMr: 'सर्व औषधे' },
-  { key: 'ESSENTIAL', label: 'Essential', labelMr: 'अत्यावश्यक' },
-  { key: 'ANTIBIOTIC', label: 'Antibiotics', labelMr: 'प्रतिजैविके' },
-  { key: 'MATERNAL_CHILD', label: 'Maternal & Child', labelMr: 'मातृ-बाल संगोपन' },
-  { key: 'CHRONIC_NCD', label: 'Chronic NCD', labelMr: 'दीर्घकालीन आजार' },
-  { key: 'EMERGENCY', label: 'Emergency', labelMr: 'आपत्कालीन' },
+const CATEGORIES: { key: MedicineCategory | 'ALL'; label: string }[] = [
+  { key: 'ALL', label: 'All Items' },
+  { key: 'ESSENTIAL', label: 'Essential' },
+  { key: 'ANTIBIOTIC', label: 'Antibiotics' },
+  { key: 'MATERNAL_CHILD', label: 'Maternal & Child' },
+  { key: 'CHRONIC_NCD', label: 'Chronic NCD' },
+  { key: 'EMERGENCY', label: 'Emergency' },
 ];
 
 const FACILITY_OPTIONS = [
-  { id: 'ALL', name: 'All District Facilities', nameMr: 'सर्व आरोग्य केंद्रे' },
-  { id: 'FAC001', name: 'District Hospital Satara', nameMr: 'जिल्हा रुग्णालय सातारा' },
-  { id: 'FAC003', name: 'CHC Wai', nameMr: 'ग्रामीण रुग्णालय वाई' },
-  { id: 'FAC005', name: 'PHC Mahabaleshwar', nameMr: 'प्राथमिक आरोग्य केंद्र महाबळेश्वर' },
-  { id: 'FAC007', name: 'Sub-Centre Tapola', nameMr: 'उपकेंद्र तापोळा' },
+  { id: 'ALL', name: 'All District Facilities' },
+  { id: 'FAC001', name: 'Central District Hospital' },
+  { id: 'FAC003', name: 'CHC West' },
+  { id: 'FAC005', name: 'PHC North' },
+  { id: 'FAC007', name: 'Sub-Centre North' },
 ];
 
 export const MedicineHubScreen: React.FC = () => {
   const { session, user } = useAuth();
-  const { language } = useLanguage();
 
   const [medicines, setMedicines] = useState<ExtendedEdlMedicine[]>(AUTHORITATIVE_EDL_CATALOG);
   const [selectedFacility, setSelectedFacility] = useState<string>('ALL');
@@ -138,13 +136,12 @@ export const MedicineHubScreen: React.FC = () => {
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
         const matchesName = med.name.toLowerCase().includes(query);
-        const matchesNameMr = (med.nameMr || '').toLowerCase().includes(query);
         const matchesCode = med.code.toLowerCase().includes(query);
         const matchesGeneric = med.generic.toLowerCase().includes(query);
         const matchesSalt = (med.activeSalt || '').toLowerCase().includes(query);
         const matchesIndications = (med.useFor || []).some(ind => ind.toLowerCase().includes(query));
 
-        if (!matchesName && !matchesNameMr && !matchesCode && !matchesGeneric && !matchesSalt && !matchesIndications) {
+        if (!matchesName && !matchesCode && !matchesGeneric && !matchesSalt && !matchesIndications) {
           return false;
         }
       }
@@ -181,7 +178,7 @@ export const MedicineHubScreen: React.FC = () => {
 
     setIndentJustification(
       `Reorder generated for ${med.name} (${med.code}) to maintain statutory ${minBuffer * 2} buffer units at ${
-        selectedFacility === 'ALL' ? 'Satara District Network' : selectedFacility
+        selectedFacility === 'ALL' ? 'HealthWay District Network' : selectedFacility
       }.`
     );
     setIndentModalVisible(true);
@@ -206,7 +203,7 @@ export const MedicineHubScreen: React.FC = () => {
         medicineName: activeMedicineForIndent.name,
         activeSalt: activeMedicineForIndent.activeSalt,
         facilityId: selectedFacility === 'ALL' ? 'FAC001' : selectedFacility,
-        warehouse: 'Satara District Central Medical Store (NHM Warehouse)',
+        warehouse: 'Central Medical Store (HealthWay Warehouse)',
         reorderQuantity: qty,
         urgency: reorderUrgency,
         justification: indentJustification,
@@ -238,7 +235,7 @@ export const MedicineHubScreen: React.FC = () => {
       setIndentModalVisible(false);
       Alert.alert(
         'Indent Requisition Transmitted',
-        `Requisition ${indentId} successfully enqueued to Satara District Medical Store.\n\nMedicine: ${activeMedicineForIndent.name}\nQuantity: ${qty} ${activeMedicineForIndent.unit}\nUrgency: ${reorderUrgency}`,
+        `Requisition ${indentId} successfully enqueued to HealthWay District Medical Store.\n\nMedicine: ${activeMedicineForIndent.name}\nQuantity: ${qty} ${activeMedicineForIndent.unit}\nUrgency: ${reorderUrgency}`,
         [{ text: 'OK' }]
       );
     } catch (err) {
@@ -274,13 +271,13 @@ export const MedicineHubScreen: React.FC = () => {
   const getStatusLabel = (status: StockStatus) => {
     switch (status) {
       case 'ADEQUATE':
-        return language === 'mr' ? 'पुरेसा साठा' : 'ADEQUATE';
+        return 'ADEQUATE';
       case 'LOW':
-        return language === 'mr' ? 'कमी साठा' : 'LOW STOCK';
+        return 'LOW STOCK';
       case 'CRITICAL':
-        return language === 'mr' ? 'गंभीर कमतरता' : 'CRITICAL';
+        return 'CRITICAL';
       case 'OUT_OF_STOCK':
-        return language === 'mr' ? 'साठा संपला' : 'OUT OF STOCK';
+        return 'OUT OF STOCK';
       default:
         return status;
     }
@@ -289,7 +286,7 @@ export const MedicineHubScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <Header
-        title={language === 'mr' ? 'औषध उपलब्धता व साठा' : 'Medicine Availability Hub'}
+        title="Medicine Availability Hub"
         showBack={true}
         showSOS={true}
       />
@@ -297,9 +294,7 @@ export const MedicineHubScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* District Facility Selector Bar */}
         <View style={styles.facilitySection}>
-          <Text style={styles.sectionHeading}>
-            {language === 'mr' ? 'आरोग्य केंद्र निवडा' : 'Select Healthcare Facility'}
-          </Text>
+          <Text style={styles.sectionHeading}>Select Healthcare Facility</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.facilityScroll}>
             {FACILITY_OPTIONS.map(fac => {
               const isSelected = selectedFacility === fac.id;
@@ -317,7 +312,7 @@ export const MedicineHubScreen: React.FC = () => {
                     color={isSelected ? colors.white : colors.slate.gray}
                   />
                   <Text style={[styles.facilityPillText, isSelected && styles.facilityPillTextActive]}>
-                    {language === 'mr' ? fac.nameMr : fac.name}
+                    {fac.name}
                   </Text>
                 </TouchableOpacity>
               );
@@ -329,19 +324,19 @@ export const MedicineHubScreen: React.FC = () => {
         <View style={styles.metricsStrip}>
           <View style={[styles.metricCard, { borderLeftColor: colors.status.green }]}>
             <Text style={styles.metricValue}>{metrics.adequate}</Text>
-            <Text style={styles.metricLabel}>{language === 'mr' ? 'पुरेसा साठा' : 'Adequate'}</Text>
+            <Text style={styles.metricLabel}>Adequate</Text>
           </View>
           <View style={[styles.metricCard, { borderLeftColor: colors.status.amber }]}>
             <Text style={styles.metricValue}>{metrics.low}</Text>
-            <Text style={styles.metricLabel}>{language === 'mr' ? 'कमी साठा' : 'Low Stock'}</Text>
+            <Text style={styles.metricLabel}>Low Stock</Text>
           </View>
           <View style={[styles.metricCard, { borderLeftColor: colors.primary.saffron }]}>
             <Text style={styles.metricValue}>{metrics.critical}</Text>
-            <Text style={styles.metricLabel}>{language === 'mr' ? 'गंभीर' : 'Critical'}</Text>
+            <Text style={styles.metricLabel}>Critical</Text>
           </View>
           <View style={[styles.metricCard, { borderLeftColor: colors.status.red }]}>
             <Text style={styles.metricValue}>{metrics.outOfStock}</Text>
-            <Text style={styles.metricLabel}>{language === 'mr' ? 'साठा संपला' : 'Out of Stock'}</Text>
+            <Text style={styles.metricLabel}>Out of Stock</Text>
           </View>
         </View>
 
@@ -351,11 +346,7 @@ export const MedicineHubScreen: React.FC = () => {
             <Icon name="search" size={18} color={colors.slate.gray} style={styles.searchIcon} />
             <TextInput
               style={styles.searchInput}
-              placeholder={
-                language === 'mr'
-                  ? 'औषधाचे नाव, फॉर्म्युला किंवा आजार शोधा...'
-                  : 'Search by brand, active salt, generic, or condition...'
-              }
+              placeholder="Search by brand, active salt, generic, or condition..."
               placeholderTextColor={colors.slate.muted}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -374,7 +365,7 @@ export const MedicineHubScreen: React.FC = () => {
                   onPress={() => setSelectedCategory(cat.key)}
                 >
                   <Text style={[styles.categoryPillText, isSelected && styles.categoryPillTextActive]}>
-                    {language === 'mr' ? cat.labelMr : cat.label}
+                    {cat.label}
                   </Text>
                 </TouchableOpacity>
               );
@@ -396,7 +387,7 @@ export const MedicineHubScreen: React.FC = () => {
                   showLowStockOnly ? styles.categoryPillTextActive : { color: colors.status.red },
                 ]}
               >
-                {language === 'mr' ? 'केवळ कमी/रिक्त' : 'Low/Out Stock Only'}
+                Low/Out Stock Only
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -406,9 +397,7 @@ export const MedicineHubScreen: React.FC = () => {
         <View style={styles.listSection}>
           <View style={styles.listHeader}>
             <Text style={styles.listCount}>
-              {language === 'mr'
-                ? `${filteredMedicines.length} औषधे उपलब्ध`
-                : `Displaying ${filteredMedicines.length} EDL Medicines`}
+              {`Displaying ${filteredMedicines.length} EDL Medicines`}
             </Text>
             <Text style={styles.facilitySubtitle}>
               {selectedFacility === 'ALL'
@@ -420,13 +409,9 @@ export const MedicineHubScreen: React.FC = () => {
           {filteredMedicines.length === 0 ? (
             <Card style={styles.emptyCard}>
               <Icon name="medicine" size={36} color={colors.slate.muted} />
-              <Text style={styles.emptyTitle}>
-                {language === 'mr' ? 'कोणतीही औषधे आढळली नाहीत' : 'No Medicines Found'}
-              </Text>
+              <Text style={styles.emptyTitle}>No Medicines Found</Text>
               <Text style={styles.emptySubtitle}>
-                {language === 'mr'
-                  ? 'कृपया वेगळे शोध शब्द किंवा फिल्टर वापरून पहा.'
-                  : 'Try clearing your search query or selecting another category.'}
+                Try clearing your search query or selecting another category.
               </Text>
             </Card>
           ) : (
@@ -459,9 +444,7 @@ export const MedicineHubScreen: React.FC = () => {
                           {med.form} • {med.strength}
                         </Text>
                       </View>
-                      <Text style={styles.medicineName}>
-                        {language === 'mr' && med.nameMr ? med.nameMr : med.name}
-                      </Text>
+                      <Text style={styles.medicineName}>{med.name}</Text>
                       <Text style={styles.genericSubtitle}>{med.generic}</Text>
                     </View>
 
@@ -485,7 +468,7 @@ export const MedicineHubScreen: React.FC = () => {
                   <View style={styles.meterContainer}>
                     <View style={styles.meterLabels}>
                       <Text style={styles.meterCurrentText}>
-                        {language === 'mr' ? 'उपलब्ध साठा: ' : 'In Stock: '}
+                        In Stock:{' '}
                         <Text style={styles.meterCurrentNumber}>
                           {currentStock.toLocaleString()} {med.unit}
                         </Text>
@@ -572,9 +555,7 @@ export const MedicineHubScreen: React.FC = () => {
                       {isSubstitutionsExpanded && (
                         <View style={styles.substitutesList}>
                           <Text style={styles.subBannerText}>
-                            {language === 'mr'
-                              ? 'समान रासायनिक फॉर्म्युला असलेले पर्याय:'
-                              : 'Clinically equivalent chemical salt alternatives in stock:'}
+                            Clinically equivalent chemical salt alternatives in stock:
                           </Text>
                           {med.genericSubstitutesList.map((sub, idx) => (
                             <View key={idx} style={styles.substituteCard}>
@@ -588,7 +569,7 @@ export const MedicineHubScreen: React.FC = () => {
                                 </Text>
                               </View>
                               <Button
-                                title={language === 'mr' ? 'पर्याय वापरा' : 'Select'}
+                                title="Select"
                                 variant="outline"
                                 size="sm"
                                 onPress={() => handleSelectSubstitute(sub.name, med.name)}
@@ -603,7 +584,7 @@ export const MedicineHubScreen: React.FC = () => {
                   {/* Action Bar: Reorder Indent Button */}
                   <View style={styles.cardActions}>
                     <Button
-                      title={language === 'mr' ? 'पुनर्पुरवठा मागणी नोंदवा' : 'Create Reorder Indent'}
+                      title="Create Reorder Indent"
                       variant={needsSubstitution ? 'primary' : 'outline'}
                       size="sm"
                       onPress={() => handleOpenIndentModal(med)}
@@ -627,11 +608,9 @@ export const MedicineHubScreen: React.FC = () => {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={styles.modalTitle}>
-                  {language === 'mr' ? 'गोदाम मागणी पत्र (Indent)' : 'Warehouse Reorder Indent'}
-                </Text>
+                <Text style={styles.modalTitle}>Warehouse Reorder Indent</Text>
                 <Text style={styles.modalSubtitle}>
-                  Satara District Central Medical Store (NHM)
+                  Central Medical Store (HealthWay)
                 </Text>
               </View>
               <TouchableOpacity
@@ -666,7 +645,7 @@ export const MedicineHubScreen: React.FC = () => {
                     <View style={styles.modalStockItem}>
                       <Text style={styles.modalStockItemLabel}>Facility Destination</Text>
                       <Text style={styles.modalStockItemVal}>
-                        {selectedFacility === 'ALL' ? 'FAC001 (Satara)' : selectedFacility}
+                        {selectedFacility === 'ALL' ? 'FAC001 (Central)' : selectedFacility}
                       </Text>
                     </View>
                   </View>
@@ -674,9 +653,7 @@ export const MedicineHubScreen: React.FC = () => {
 
                 {/* Editable Reorder Quantity */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>
-                    {language === 'mr' ? 'मागणी नग संख्या' : 'Reorder Requisition Quantity'}
-                  </Text>
+                  <Text style={styles.inputLabel}>Reorder Requisition Quantity</Text>
                   <TextInput
                     style={styles.numericInput}
                     keyboardType="numeric"
@@ -726,13 +703,7 @@ export const MedicineHubScreen: React.FC = () => {
                 {/* Submit Indent Requisition */}
                 <View style={styles.modalFooterActions}>
                   <Button
-                    title={
-                      isSubmittingIndent
-                        ? 'Enqueuing...'
-                        : language === 'mr'
-                        ? 'मागणी पत्र पाठवा'
-                        : 'Submit Requisition'
-                    }
+                    title={isSubmittingIndent ? 'Enqueuing...' : 'Submit Requisition'}
                     variant="primary"
                     size="lg"
                     loading={isSubmittingIndent}

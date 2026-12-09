@@ -21,18 +21,16 @@ import {
   Check,
   X
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { EXTERNAL_SYSTEMS, ExternalSystemDefinition } from '../../services/interopStandards';
 
 export default function SystemLinker() {
-  const { lang } = useLanguage();
   const [systems, setSystems] = useState<Record<string, ExternalSystemDefinition>>(EXTERNAL_SYSTEMS);
   const [pingingId, setPingingId] = useState<string | null>(null);
   const [selectedConfigSystem, setSelectedConfigSystem] = useState<ExternalSystemDefinition | null>(null);
   const [configSuccess, setConfigSuccess] = useState(false);
 
   // Modal form states
-  const [clientId, setClientId] = useState('MH-PUNE-HFR-8472');
+  const [clientId, setClientId] = useState('HW-HFR-8472');
   const [clientSecret, setClientSecret] = useState('••••••••••••••••••••');
   const [facilityCode, setFacilityCode] = useState('FAC-WAGHOLI-01');
 
@@ -69,7 +67,7 @@ export default function SystemLinker() {
             ...sys,
             status: 'CONNECTED',
             latencyMs: newLatency,
-            lastSync: lang === 'mr' ? 'आत्ताच (सक्रिय)' : 'Just now'
+            lastSync: 'Just now'
           }
         };
       });
@@ -97,7 +95,7 @@ export default function SystemLinker() {
   return (
     <div className="space-y-6">
       {/* Top Banner & Gateway Stats */}
-      <div className="bg-white p-6 rounded-3xl border border-[#CFD8DC] shadow-xs space-y-4">
+      <div className="bg-white p-6 rounded-2xl border border-[#CFD8DC] shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -109,12 +107,10 @@ export default function SystemLinker() {
               </span>
             </div>
             <h2 className="text-xl font-black text-[#1C2B3A] mt-1">
-              {lang === 'mr' ? 'शासकीय राष्ट्रीय आरोग्य प्रणाली जोडणी' : 'External Government Systems Gateway'}
+              External Health Systems Gateway
             </h2>
             <p className="text-xs text-[#546E7A] mt-0.5">
-              {lang === 'mr'
-                ? 'महाराष्ट्र शासन व भारत सरकारच्या सर्व प्रमुख राष्ट्रीय आरोग्य पोर्टलशी द्वि-दिशीय डेटा एकत्रीकरण.'
-                : 'Bi-directional interoperability bridge linking HealthWay to national public health databases.'}
+              Bi-directional interoperability bridge linking HealthWay to national public health databases.
             </p>
           </div>
 
@@ -125,28 +121,28 @@ export default function SystemLinker() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-blue-50 text-[#1A4B8C] border border-blue-200 hover:bg-blue-100 text-xs font-bold transition shadow-xs self-start md:self-auto"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${pingingId ? 'animate-spin' : ''}`} />
-            <span>{lang === 'mr' ? 'सर्व प्रणाली चाचणी' : 'Ping All Gateways'}</span>
+            <span>Ping All Gateways</span>
           </button>
         </div>
 
         {/* Gateway Health Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-            <span className="text-slate-500 text-[11px] block">{lang === 'mr' ? 'जोडलेल्या प्रणाली' : 'Connected Nodes'}</span>
+            <span className="text-slate-500 text-[11px] block">Connected Nodes</span>
             <span className="font-mono font-black text-emerald-700 text-lg">
               {connectedCount} / {systemList.length}
             </span>
           </div>
           <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-            <span className="text-slate-500 text-[11px] block">{lang === 'mr' ? 'सरासरी लेटन्सी' : 'Avg Gateway Latency'}</span>
+            <span className="text-slate-500 text-[11px] block">Avg Gateway Latency</span>
             <span className="font-mono font-black text-[#1A4B8C] text-lg">34 ms</span>
           </div>
           <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-            <span className="text-slate-500 text-[11px] block">{lang === 'mr' ? 'गेटवे अपटाईम' : 'Gateway Uptime'}</span>
+            <span className="text-slate-500 text-[11px] block">Gateway Uptime</span>
             <span className="font-mono font-black text-emerald-700 text-lg">99.98%</span>
           </div>
           <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-            <span className="text-slate-500 text-[11px] block">{lang === 'mr' ? 'आजचे ट्रॅन्झॅक्शन्स' : 'Transactions Today'}</span>
+            <span className="text-slate-500 text-[11px] block">Transactions Today</span>
             <span className="font-mono font-black text-[#1C2B3A] text-lg">14,892</span>
           </div>
         </div>
@@ -162,7 +158,7 @@ export default function SystemLinker() {
           return (
             <div
               key={sys.id}
-              className="bg-white rounded-3xl border border-[#CFD8DC] p-5 shadow-xs hover:border-slate-400 transition flex flex-col justify-between space-y-4"
+              className="bg-white rounded-2xl border border-[#CFD8DC] p-5 shadow-xs hover:border-slate-400 transition flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 {/* Header */}
@@ -194,13 +190,13 @@ export default function SystemLinker() {
 
                 {/* Description */}
                 <p className="text-xs text-[#546E7A] leading-relaxed line-clamp-2">
-                  {lang === 'mr' ? sys.descriptionMr : sys.description}
+                  {sys.description}
                 </p>
 
                 {/* Data Types Pills */}
                 <div>
                   <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1">
-                    {lang === 'mr' ? 'समर्थित डेटा प्रवाह' : 'Supported Feeds'}
+                    Supported Feeds
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {sys.dataTypes.map((dt, idx) => (
@@ -227,9 +223,9 @@ export default function SystemLinker() {
                     <span className="font-mono font-bold text-slate-800">{sys.latencyMs} ms</span>
                   </span>
                   <span className="text-[11px]">
-                    {lang === 'mr' ? 'वारंवारता: ' : 'Freq: '}
+                    Freq:{' '}
                     <span className="font-semibold text-[#1C2B3A]">
-                      {lang === 'mr' ? sys.reportingFrequencyMr : sys.reportingFrequency}
+                      {sys.reportingFrequency}
                     </span>
                   </span>
                 </div>
@@ -243,7 +239,7 @@ export default function SystemLinker() {
                   className="flex-1 py-1.5 px-3 rounded-xl border border-[#CFD8DC] bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isPinging ? 'animate-spin' : ''}`} />
-                  <span>{isPinging ? (lang === 'mr' ? 'चाचणी...' : 'Pinging...') : (lang === 'mr' ? 'पिंंग चाचणी' : 'Test Ping')}</span>
+                  <span>{isPinging ? 'Pinging...' : 'Test Ping'}</span>
                 </button>
 
                 <button
@@ -262,12 +258,12 @@ export default function SystemLinker() {
       {/* Config Modal */}
       {selectedConfigSystem && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-[#CFD8DC] max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in duration-150">
+          <div className="bg-white rounded-2xl border border-[#CFD8DC] max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto animate-fadeIn">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#1A4B8C]" />
                 <h3 className="font-bold text-base text-[#1C2B3A]">
-                  {selectedConfigSystem.name} — {lang === 'mr' ? 'क्रेडेंशियल व गेटवे सेटिंग्ज' : 'Gateway Credentials'}
+                  {selectedConfigSystem.name} — Gateway Credentials
                 </h3>
               </div>
               <button
@@ -282,49 +278,49 @@ export default function SystemLinker() {
               <div className="p-6 text-center space-y-2 bg-emerald-50 rounded-2xl border border-emerald-200">
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
                 <h4 className="font-bold text-emerald-900 text-sm">
-                  {lang === 'mr' ? 'क्रेडेंशियल्स यशस्वीरित्या अद्यतनित केले गेले!' : 'Credentials Validated & Updated!'}
+                  Credentials Validated &amp; Updated!
                 </h4>
                 <p className="text-xs text-emerald-700">
-                  {lang === 'mr' ? 'गेटवे सुरक्षित हँडशेक पूर्ण झाले.' : 'TLS 1.3 handshake and token renewed with national registry.'}
+                  TLS 1.3 handshake and token renewed with national registry.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSaveConfig} className="space-y-4 text-xs">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    {lang === 'mr' ? 'क्लायंट / नोड आयडी' : 'Gateway Client ID'}
+                    Gateway Client ID
                   </label>
                   <input
                     type="text"
                     value={clientId}
                     onChange={e => setClientId(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#CFD8DC] rounded-xl font-mono text-xs focus:outline-hidden focus:border-[#1A4B8C]"
+                    className="w-full px-3 py-2 border border-[#CFD8DC] rounded-xl font-mono text-xs focus:outline-none focus:border-[#1A4B8C]"
                     required
                   />
                 </div>
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    {lang === 'mr' ? 'API गुप्त की (Secret Key)' : 'API Secret Key'}
+                    API Secret Key
                   </label>
                   <input
                     type="password"
                     value={clientSecret}
                     onChange={e => setClientSecret(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#CFD8DC] rounded-xl font-mono text-xs focus:outline-hidden focus:border-[#1A4B8C]"
+                    className="w-full px-3 py-2 border border-[#CFD8DC] rounded-xl font-mono text-xs focus:outline-none focus:border-[#1A4B8C]"
                     required
                   />
                 </div>
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    {lang === 'mr' ? 'आरोग्य संस्था कोड (HFR Facility Code)' : 'HFR Facility Code'}
+                    HFR Facility Code
                   </label>
                   <input
                     type="text"
                     value={facilityCode}
                     onChange={e => setFacilityCode(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#CFD8DC] rounded-xl font-mono text-xs focus:outline-hidden focus:border-[#1A4B8C]"
+                    className="w-full px-3 py-2 border border-[#CFD8DC] rounded-xl font-mono text-xs focus:outline-none focus:border-[#1A4B8C]"
                     required
                   />
                 </div>
@@ -345,13 +341,13 @@ export default function SystemLinker() {
                     onClick={() => setSelectedConfigSystem(null)}
                     className="px-4 py-2 rounded-xl border border-[#CFD8DC] text-slate-700 font-bold hover:bg-slate-50 transition"
                   >
-                    {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+                    Cancel
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-[#1A4B8C] text-white font-bold hover:bg-blue-900 transition shadow-xs"
                   >
-                    {lang === 'mr' ? 'जतन करा व प्रमाणीकृत करा' : 'Save & Verify Token'}
+                    Save &amp; Verify Token
                   </button>
                 </div>
               </form>

@@ -23,7 +23,6 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import {
   INITIAL_PHR_DOCUMENTS,
@@ -33,7 +32,6 @@ import {
 
 export const PhrLockerScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
 
   const [documents, setDocuments] = useState<PhrDocumentRecord[]>(INITIAL_PHR_DOCUMENTS);
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | PhrCategory>('ALL');
@@ -85,15 +83,15 @@ export const PhrLockerScreen: React.FC = () => {
   const getCategoryLabel = (cat: 'ALL' | PhrCategory) => {
     switch (cat) {
       case 'LAB_REPORT':
-        return language === 'mr' ? 'प्रयोगशाळा' : 'Lab Reports';
+        return 'Lab Reports';
       case 'PRESCRIPTION':
-        return language === 'mr' ? 'प्रिस्क्रिप्शन' : 'Prescriptions';
+        return 'Prescriptions';
       case 'DISCHARGE_SUMMARY':
-        return language === 'mr' ? 'डिस्चार्ज सारांश' : 'Discharge';
+        return 'Discharge';
       case 'IMMUNIZATION_RECORD':
-        return language === 'mr' ? 'लसीकरण' : 'Immunizations';
+        return 'Immunizations';
       default:
-        return language === 'mr' ? 'सर्व' : 'All';
+        return 'All';
     }
   };
 
@@ -137,7 +135,7 @@ export const PhrLockerScreen: React.FC = () => {
         </head>
         <body>
           <div class="header">
-            <div class="gov-title">Government of Maharashtra · Public Health Department</div>
+            <div class="gov-title">HealthWay · Personal Health Record Network</div>
             <div class="doc-title">${doc.title}</div>
             <div style="font-size: 12px; color: #546E7A;">Ayushman Bharat Digital Mission (ABDM) Electronic Health Record</div>
           </div>
@@ -224,7 +222,7 @@ export const PhrLockerScreen: React.FC = () => {
 
           <div class="footer">
             <div><strong>SHA-256 Checksum:</strong> ${doc.checksumSha256}</div>
-            <div>Signed by certified ABDM M3 Gateway. Authentic government electronic medical document.</div>
+            <div>Signed by certified ABDM M3 Gateway. Verified HealthWay electronic medical document.</div>
           </div>
         </body>
         </html>
@@ -251,7 +249,7 @@ export const PhrLockerScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'डिजिटल आरोग्य लॉकर' : 'Digital PHR Locker'}
+        title="Digital PHR Locker"
         subtitle="ABDM Certified Personal Health Records"
         showBack={true}
         onBack={() => navigation.goBack()}
@@ -350,7 +348,7 @@ export const PhrLockerScreen: React.FC = () => {
                   </View>
                 </View>
 
-                <Text style={styles.docTitle}>{language === 'mr' ? doc.titleMr : doc.title}</Text>
+                <Text style={styles.docTitle}>{doc.title}</Text>
                 <Text style={styles.docFacility}>
                   {doc.facility} · {doc.doctor}
                 </Text>

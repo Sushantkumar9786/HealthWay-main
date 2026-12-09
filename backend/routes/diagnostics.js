@@ -1,6 +1,6 @@
 /**
  * HealthWay - Diagnostics & Laboratory Express Routes
- * Government of Maharashtra - Integrated Rural Health Platform
+ * Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -11,13 +11,11 @@ const router = express.Router();
 let ordersStore = [
   {
     orderId: 'ORD-2024-001',
-    barcode: 'MH-LAB-849201',
-    patientId: 'PAT-MH-002',
+    barcode: 'HW-LAB-849201',
+    patientId: 'PAT-002',
     patientNameEn: 'Sunita Ramchandra Jadhav',
-    patientNameMr: 'सुनीता रामचंद्र जाधव',
     testCode: 'CBC-01',
     testNameEn: 'Complete Blood Count (CBC) with Platelets',
-    testNameMr: 'संपूर्ण रक्त तपासणी व प्लेटलेट्स',
     category: 'Hematology',
     status: 'COMPLETED',
     facilityId: 'FAC001',
@@ -38,13 +36,11 @@ let ordersStore = [
   },
   {
     orderId: 'ORD-2024-002',
-    barcode: 'MH-LAB-849202',
-    patientId: 'PAT-MH-003',
+    barcode: 'HW-LAB-849202',
+    patientId: 'PAT-003',
     patientNameEn: 'Tukaram Baban Patil',
-    patientNameMr: 'तुकाराम बबन पाटील',
     testCode: 'TB-CBNAAT',
     testNameEn: 'Sputum GeneXpert / CBNAAT (Tuberculosis)',
-    testNameMr: 'थुंकी तपासणी (जीनएक्सपर्ट क्षयरोग)',
     category: 'Microbiology',
     status: 'COMPLETED',
     facilityId: 'FAC004',
@@ -56,19 +52,17 @@ let ordersStore = [
       rifampicinResistance: 'NOT DETECTED (Sensitive)'
     },
     impression: 'Active Pulmonary Mycobacterium Tuberculosis (Rif-Sensitive)',
-    verifiedBy: 'Senior Microbiologist, District TB Centre',
+    verifiedBy: 'Senior Microbiologist, Central TB Reference Lab',
     orderedAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
     completedAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString()
   },
   {
     orderId: 'ORD-2024-003',
-    barcode: 'MH-LAB-849203',
-    patientId: 'PAT-MH-005',
+    barcode: 'HW-LAB-849203',
+    patientId: 'PAT-005',
     patientNameEn: 'Shankar Mahadev Gholap',
-    patientNameMr: 'शंकर महादेव घोलप',
     testCode: 'HBA1C-01',
     testNameEn: 'HbA1c Glycated Hemoglobin',
-    testNameMr: 'ग्लायकेटेड हिमोग्लोबिन (HbA1c)',
     category: 'Biochemistry',
     status: 'PROCESSING',
     facilityId: 'FAC002',
@@ -79,13 +73,11 @@ let ordersStore = [
   },
   {
     orderId: 'ORD-2024-004',
-    barcode: 'MH-LAB-849204',
-    patientId: 'PAT-MH-001',
+    barcode: 'HW-LAB-849204',
+    patientId: 'PAT-001',
     patientNameEn: 'Aniket Rahul Bhosale (Infant)',
-    patientNameMr: 'अनिकेत राहुल भोसले (बाळ)',
     testCode: 'BIL-SERUM',
     testNameEn: 'Serum Bilirubin (Total & Direct)',
-    testNameMr: 'सीरम बिलिरुबिन तपासणी (कावीळ)',
     category: 'Biochemistry',
     status: 'COLLECTED',
     facilityId: 'FAC001',
@@ -100,10 +92,9 @@ let ordersStore = [
 const labsStore = [
   {
     labId: 'LAB-01',
-    nameEn: 'District Public Health Laboratory, Aundh',
-    nameMr: 'जिल्हा सार्वजनिक आरोग्य प्रयोगशाळा, औंध',
-    type: 'GOVERNMENT',
-    address: 'District Hospital Campus, Aundh, Pune - 411027',
+    nameEn: 'Central Public Health Laboratory',
+    type: 'PUBLIC',
+    address: 'Central District Hospital Campus - 411027',
     phone: '020-25881234',
     accreditation: 'NABL Certified (ISO 15189)',
     empanelled: true,
@@ -115,11 +106,10 @@ const labsStore = [
   {
     labId: 'LAB-02',
     nameEn: 'PHC Wagholi Clinical Pathology Section',
-    nameMr: 'प्रा. आ. केंद्र वाघोली प्रयोगशाळा विभाग',
-    type: 'GOVERNMENT',
-    address: 'Wagholi Main Road, Pune - 412207',
+    type: 'PUBLIC',
+    address: 'Wagholi Main Road - 412207',
     phone: '020-27051234',
-    accreditation: 'State Health Directorate Quality Standard',
+    accreditation: 'HealthWay Network Quality Standard',
     empanelled: true,
     govtOnly: true,
     homeCollection: false,
@@ -129,9 +119,8 @@ const labsStore = [
   {
     labId: 'LAB-03',
     nameEn: 'CHC Kharadi Automated Laboratory Unit',
-    nameMr: 'समुदाय आ. केंद्र खराडी स्वयंचलित लॅब',
-    type: 'GOVERNMENT',
-    address: 'Kharadi Bypass Road, Pune - 411014',
+    type: 'PUBLIC',
+    address: 'Kharadi Bypass Road - 411014',
     phone: '020-27051111',
     accreditation: 'NABL Empanelled',
     empanelled: true,
@@ -143,9 +132,8 @@ const labsStore = [
   {
     labId: 'LAB-04',
     nameEn: 'Metropolis Health Rural Diagnostics Hub',
-    nameMr: 'मेट्रोपोलिस हेल्थ ग्रामीण निदान केंद्र',
     type: 'PPP_EMPANELLED',
-    address: 'Nagar Road, Wagholi, Pune',
+    address: 'Nagar Road, Wagholi',
     phone: '020-66224400',
     accreditation: 'CAP & NABL Accredited',
     empanelled: true,
@@ -157,11 +145,10 @@ const labsStore = [
   {
     labId: 'LAB-05',
     nameEn: 'Shirur Rural Hospital Diagnostic Center',
-    nameMr: 'शिरूर ग्रामीण रुग्णालय निदान केंद्र',
-    type: 'GOVERNMENT',
-    address: 'Shirur Taluka, Pune - 412210',
+    type: 'PUBLIC',
+    address: 'Shirur Medical Zone - 412210',
     phone: '02138-222100',
-    accreditation: 'District Health Quality Standard',
+    accreditation: 'HealthWay Quality Standard',
     empanelled: true,
     govtOnly: true,
     homeCollection: false,
@@ -171,9 +158,8 @@ const labsStore = [
   {
     labId: 'LAB-06',
     nameEn: 'Suburban Diagnostics Empanelled Phlebotomy',
-    nameMr: 'सबरबन डायग्नोस्टिक्स अधिकृत संकलन केंद्र',
     type: 'PPP_EMPANELLED',
-    address: 'Viman Nagar / Lohegaon Road, Pune',
+    address: 'Lohegaon Road',
     phone: '020-26631100',
     accreditation: 'NABL ISO 15189',
     empanelled: true,
@@ -184,26 +170,26 @@ const labsStore = [
   }
 ];
 
-// Seed 48 Tests Catalog
+// Seed 18 Tests Catalog
 const testsCatalog = [
-  { code: 'CBC-01', nameEn: 'Complete Blood Count (CBC)', nameMr: 'संपूर्ण रक्त तपासणी', category: 'Hematology', fasting: false, tatHours: 4 },
-  { code: 'HB-01', nameEn: 'Hemoglobin (Hb)', nameMr: 'हिमोग्लोबिन', category: 'Hematology', fasting: false, tatHours: 1 },
-  { code: 'BG-01', nameEn: 'Blood Group & Rh Type', nameMr: 'रक्तगट व आरएच फॅक्टर', category: 'Hematology', fasting: false, tatHours: 2 },
-  { code: 'HBA1C-01', nameEn: 'HbA1c Glycated Hemoglobin', nameMr: 'एचबीए१सी (मधुमेह नियंत्रण)', category: 'Biochemistry', fasting: false, tatHours: 6 },
-  { code: 'FBS-01', nameEn: 'Fasting Blood Sugar (FBS)', nameMr: 'उपाशीपोटी साखर तपासणी', category: 'Biochemistry', fasting: true, tatHours: 2 },
-  { code: 'PPBS-01', nameEn: 'Postprandial Blood Sugar (PPBS)', nameMr: 'जेवणानंतरची साखर तपासणी', category: 'Biochemistry', fasting: false, tatHours: 2 },
-  { code: 'LIPID-01', nameEn: 'Lipid Profile (Cholesterol)', nameMr: 'रक्तातील चरबी तपासणी', category: 'Biochemistry', fasting: true, tatHours: 8 },
-  { code: 'LFT-01', nameEn: 'Liver Function Test (LFT)', nameMr: 'यकृत कार्यक्षमता तपासणी', category: 'Biochemistry', fasting: false, tatHours: 6 },
-  { code: 'KFT-01', nameEn: 'Kidney Function Test (KFT / RFT)', nameMr: 'मूत्रपिंड कार्यक्षमता तपासणी', category: 'Biochemistry', fasting: false, tatHours: 6 },
-  { code: 'URINE-RE', nameEn: 'Urine Routine & Microscopic', nameMr: 'लघवी सर्वसाधारण तपासणी', category: 'Urine', fasting: false, tatHours: 2 },
-  { code: 'URINE-ALB', nameEn: 'Urine Albumin for Pre-eclampsia', nameMr: 'लघवीतील प्रथिने (अल्ब्युमिन)', category: 'Urine', fasting: false, tatHours: 1 },
-  { code: 'TB-CBNAAT', nameEn: 'Sputum CBNAAT / GeneXpert', nameMr: 'थुंकी जीनएक्सपर्ट क्षयरोग', category: 'Microbiology', fasting: false, tatHours: 12 },
-  { code: 'TB-AFB', nameEn: 'Sputum AFB Smear Microscopy', nameMr: 'थुंकी काचपट्टी तपासणी', category: 'Microbiology', fasting: false, tatHours: 4 },
-  { code: 'HIV-TRIDOT', nameEn: 'HIV Rapid Antibody Screening', nameMr: 'एचआयव्ही जलद तपासणी', category: 'Serology', fasting: false, tatHours: 1 },
-  { code: 'HBSAG-01', nameEn: 'HBsAg Hepatitis B Rapid Test', nameMr: 'हिपॅटायटिस बी तपासणी', category: 'Serology', fasting: false, tatHours: 1 },
-  { code: 'VDRL-01', nameEn: 'VDRL / RPR Syphilis Test', nameMr: 'सिफिलीस चाचणी (VDRL)', category: 'Serology', fasting: false, tatHours: 3 },
-  { code: 'USG-OBS', nameEn: 'Obstetric Ultrasound (Anomaly Scan)', nameMr: 'गर्भावस्थेतील सोनोग्राफी', category: 'Radiology', fasting: false, tatHours: 24 },
-  { code: 'XRAY-CHEST', nameEn: 'Digital Chest X-Ray PA View', nameMr: 'छातीचा डिजिटल क्ष-किरण (X-Ray)', category: 'Radiology', fasting: false, tatHours: 2 }
+  { code: 'CBC-01', nameEn: 'Complete Blood Count (CBC)', category: 'Hematology', fasting: false, tatHours: 4 },
+  { code: 'HB-01', nameEn: 'Hemoglobin (Hb)', category: 'Hematology', fasting: false, tatHours: 1 },
+  { code: 'BG-01', nameEn: 'Blood Group & Rh Type', category: 'Hematology', fasting: false, tatHours: 2 },
+  { code: 'HBA1C-01', nameEn: 'HbA1c Glycated Hemoglobin', category: 'Biochemistry', fasting: false, tatHours: 6 },
+  { code: 'FBS-01', nameEn: 'Fasting Blood Sugar (FBS)', category: 'Biochemistry', fasting: true, tatHours: 2 },
+  { code: 'PPBS-01', nameEn: 'Postprandial Blood Sugar (PPBS)', category: 'Biochemistry', fasting: false, tatHours: 2 },
+  { code: 'LIPID-01', nameEn: 'Lipid Profile (Cholesterol)', category: 'Biochemistry', fasting: true, tatHours: 8 },
+  { code: 'LFT-01', nameEn: 'Liver Function Test (LFT)', category: 'Biochemistry', fasting: false, tatHours: 6 },
+  { code: 'KFT-01', nameEn: 'Kidney Function Test (KFT / RFT)', category: 'Biochemistry', fasting: false, tatHours: 6 },
+  { code: 'URINE-RE', nameEn: 'Urine Routine & Microscopic', category: 'Urine', fasting: false, tatHours: 2 },
+  { code: 'URINE-ALB', nameEn: 'Urine Albumin for Pre-eclampsia', category: 'Urine', fasting: false, tatHours: 1 },
+  { code: 'TB-CBNAAT', nameEn: 'Sputum CBNAAT / GeneXpert', category: 'Microbiology', fasting: false, tatHours: 12 },
+  { code: 'TB-AFB', nameEn: 'Sputum AFB Smear Microscopy', category: 'Microbiology', fasting: false, tatHours: 4 },
+  { code: 'HIV-TRIDOT', nameEn: 'HIV Rapid Antibody Screening', category: 'Serology', fasting: false, tatHours: 1 },
+  { code: 'HBSAG-01', nameEn: 'HBsAg Hepatitis B Rapid Test', category: 'Serology', fasting: false, tatHours: 1 },
+  { code: 'VDRL-01', nameEn: 'VDRL / RPR Syphilis Test', category: 'Serology', fasting: false, tatHours: 3 },
+  { code: 'USG-OBS', nameEn: 'Obstetric Ultrasound (Anomaly Scan)', category: 'Radiology', fasting: false, tatHours: 24 },
+  { code: 'XRAY-CHEST', nameEn: 'Digital Chest X-Ray PA View', category: 'Radiology', fasting: false, tatHours: 2 }
 ];
 
 // GET /api/diagnostics/orders - List test orders
@@ -256,18 +242,16 @@ router.get('/orders/:id', (req, res) => {
 
 // POST /api/diagnostics/orders - Prescribe new diagnostic order
 router.post('/orders', (req, res) => {
-  const barcode = `MH-LAB-${Math.floor(100000 + Math.random() * 900000)}`;
+  const barcode = `HW-LAB-${Math.floor(100000 + Math.random() * 900000)}`;
   const orderId = `ORD-2026-${Math.floor(100 + Math.random() * 900)}`;
 
   const newOrder = {
     orderId,
     barcode,
-    patientId: req.body.patientId || `PAT-MH-${Math.floor(100 + Math.random() * 900)}`,
+    patientId: req.body.patientId || `PAT-${Math.floor(100 + Math.random() * 900)}`,
     patientNameEn: req.body.patientNameEn || req.body.patientName || 'Patient',
-    patientNameMr: req.body.patientNameMr || 'रुग्ण',
     testCode: req.body.testCode || 'CBC-01',
     testNameEn: req.body.testNameEn || req.body.testName || 'Complete Blood Count',
-    testNameMr: req.body.testNameMr || 'रक्त तपासणी',
     category: req.body.category || 'Hematology',
     status: 'ORDERED',
     facilityId: req.body.facilityId || 'FAC001',

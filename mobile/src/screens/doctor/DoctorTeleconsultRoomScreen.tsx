@@ -1,6 +1,6 @@
 /**
  * HealthWay Doctor Teleconsultation Room Screen
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Feature 32: Video Consultation Room with Bandwidth Optimization
  */
 import React, { useState, useEffect } from 'react';
@@ -21,13 +21,11 @@ import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 
 export const DoctorTeleconsultRoomScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { session } = useAuth();
-  const { language } = useLanguage();
 
   const patientName = route.params?.patientName || 'Sunita Suresh Gaikwad';
   const abhaId = route.params?.abhaId || '14-4821-9876-5432';
@@ -74,14 +72,12 @@ export const DoctorTeleconsultRoomScreen: React.FC = () => {
 
   const handleEndCall = () => {
     Alert.alert(
-      language === 'mr' ? 'सल्ला सत्र समाप्त करा?' : 'End Consultation?',
-      language === 'mr'
-        ? 'कॉल समाप्त करून डिजिटल औषधोपचार लिहिला जाईल.'
-        : 'Consultation will be concluded and you will navigate to Clinical Rx Writer.',
+      'End Consultation?',
+      'Consultation will be concluded and you will navigate to Clinical Rx Writer.',
       [
-        { text: language === 'mr' ? 'रद्द करा' : 'Cancel', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: language === 'mr' ? 'समाप्त करा' : 'End & Write Rx',
+          text: 'End & Write Rx',
           style: 'destructive',
           onPress: () => {
             navigation.navigate('DigitalRx', {
@@ -120,11 +116,7 @@ export const DoctorTeleconsultRoomScreen: React.FC = () => {
           />
           <Text style={styles.networkText}>
             {isAudioOnlyFallback
-              ? language === 'mr'
-                ? `कमी नेटवर्क (${networkBandwidthKbps} Kbps) - ऑडिओ-ओन्ली मोड सुरू`
-                : `Low Bandwidth (${networkBandwidthKbps} Kbps) - Audio-Only Fallback Active`
-              : language === 'mr'
-              ? `उत्कृष्ट नेटवर्क (${networkBandwidthKbps} Kbps) - एचडी व्हिडिओ कॉल`
+              ? `Low Bandwidth (${networkBandwidthKbps} Kbps) - Audio-Only Fallback Active`
               : `HD Video Stable (${networkBandwidthKbps} Kbps)`}
           </Text>
         </View>
@@ -145,17 +137,13 @@ export const DoctorTeleconsultRoomScreen: React.FC = () => {
                 <AppIcon name="patient" size={48} color={colors.primary.DEFAULT} />
               </View>
               <Text style={styles.patientNameOverlay}>{patientName}</Text>
-              <Text style={styles.audioOnlyCaption}>
-                {language === 'mr' ? 'ऑडिओ कॉल चालू आहे' : 'Voice Call in Progress'}
-              </Text>
+              <Text style={styles.audioOnlyCaption}>Voice Call in Progress</Text>
             </View>
           ) : (
             <View style={styles.videoActiveContainer}>
               <View style={styles.simulatedPatientVideo}>
                 <AppIcon name="patient" size={64} color="#CBD5E1" />
-                <Text style={styles.feedStatusText}>
-                  {language === 'mr' ? 'रुग्ण व्हिडिओ स्ट्रीम (सक्रिय)' : 'Patient Video Feed (Active)'}
-                </Text>
+                <Text style={styles.feedStatusText}>Patient Video Feed (Active)</Text>
               </View>
             </View>
           )}
@@ -260,7 +248,7 @@ export const DoctorTeleconsultRoomScreen: React.FC = () => {
             </View>
 
             <Button
-              title={language === 'mr' ? 'सल्ला समाप्त करा व औषध लिहा' : 'Conclude Call & Open Rx Writer'}
+              title="Conclude Call & Open Rx Writer"
               variant="danger"
               size="lg"
               icon="phoneEmergency"
@@ -289,7 +277,7 @@ export const DoctorTeleconsultRoomScreen: React.FC = () => {
         )}
 
         {activeTab === 'vitals' && (
-          <Card variant="default" title="Field Intake Vitals (Sub-Center Tapola)" icon="heartPulse">
+          <Card variant="default" title="Field Intake Vitals (Sub-Centre North)" icon="heartPulse">
             <View style={styles.vitalsGrid}>
               <View style={styles.vitalCard}>
                 <Text style={styles.vitalVal}>135/88</Text>

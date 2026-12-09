@@ -1,6 +1,6 @@
 /**
  * HealthWay Authentication Context
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Provides global authentication, session state, and database-backed user management.
  * Strictly zero unicode emojis, 100% Lucide React icons.
  */

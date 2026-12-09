@@ -22,7 +22,7 @@ describe('Tier 4: Workload Journey 1 — Rural Clinic Walk-in', () => {
     }
   });
 
-  it('Step 1: Patient Sunita arrives at Sub-Centre Tapola, ANM records intake vitals & issues ANC priority token', async () => {
+  it('Step 1: Patient Sunita arrives at Sub-Centre North, ANM records intake vitals & issues ANC priority token', async () => {
     const patientProfile = {
       id: 'PT-WALKIN-01',
       name: 'Sunita Ramchandra Jadhav',
@@ -60,18 +60,17 @@ describe('Tier 4: Workload Journey 1 — Rural Clinic Walk-in', () => {
     expect(token.status).toBe('WAITING');
   });
 
-  it('Step 2: Waiting room display summons token ANC-01 with bilingual voice announcement', () => {
+  it('Step 2: Waiting room display summons token ANC-01 with English voice announcement', () => {
     const activeToken = {
       tokenNumber: 'ANC-01',
       room: 'OPD Room 1',
       doctorName: 'Dr. Deshmukh',
       announcements: {
         en: 'Token Number ANC-01, please enter OPD Room 1',
-        mr: 'टोकन क्रमांक ANC-01, कृपया ओपीडी कक्ष १ मध्ये यावे',
       },
     };
     expect(activeToken.tokenNumber).toBe('ANC-01');
-    expect(activeToken.announcements.mr).toContain('ANC-01');
+    expect(activeToken.announcements.en).toContain('ANC-01');
   });
 
   it('Step 3: Doctor consults patient, reviews vitals history, and generates digital prescription', async () => {
@@ -80,7 +79,7 @@ describe('Tier 4: Workload Journey 1 — Rural Clinic Walk-in', () => {
       patientId: 'PT-WALKIN-01',
       patientName: 'Sunita Ramchandra Jadhav',
       doctorName: 'Dr. Deshmukh',
-      doctorMci: 'MCI-MH-2015-09871',
+      doctorMci: 'MCI-HW-2015-09871',
       diagnosis: 'Routine 2nd Trimester Antenatal Care + Mild Headache',
       prescribedMedicines: [
         { medicineId: 'MED001', name: 'Paracetamol 500mg', qty: 6, dosage: 'SOS 1 tab for headache' },
@@ -91,7 +90,7 @@ describe('Tier 4: Workload Journey 1 — Rural Clinic Walk-in', () => {
 
     await storage.saveItem('triage_drafts', digitalRx.rxId, digitalRx);
     const savedRx = await storage.getItem<typeof digitalRx>('triage_drafts', digitalRx.rxId);
-    expect(savedRx?.doctorMci).toBe('MCI-MH-2015-09871');
+    expect(savedRx?.doctorMci).toBe('MCI-HW-2015-09871');
     expect(savedRx?.prescribedMedicines.length).toBe(2);
   });
 
@@ -112,7 +111,7 @@ describe('Tier 4: Workload Journey 1 — Rural Clinic Walk-in', () => {
       docId: 'PHR-DOC-001',
       patientId: 'PT-WALKIN-01',
       type: 'PRESCRIPTION',
-      title: 'Antenatal OPD Prescription - Sub-Centre Tapola',
+      title: 'Antenatal OPD Prescription - Sub-Centre North',
       date: '2026-09-07',
       cachedOffline: true,
     };

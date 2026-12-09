@@ -103,11 +103,10 @@ jest.mock('expo-speech', () => ({
 import React from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { ROLE_PROFILES, UserRole, UserSession } from '../src/context/AuthContext';
-import { PortalSwitcher } from '../src/components/PortalSwitcher';
 import { syncEngine, SyncEngine } from '../src/services/syncEngine';
 import { MockAuthService } from './harness/mockAuth';
 
-// Mock context hook returns for testing PortalSwitcher in isolation
+// Mock context hook returns for testing AuthContext role switching in isolation
 let mockSessionRole: UserRole = 'patient';
 let mockSetRoleFn = jest.fn((role: UserRole) => {
   mockSessionRole = role;
@@ -180,20 +179,21 @@ describe('Empirical Adversarial: 1. Role Switching Across All 4 Personas', () =>
     // ASHA profile checks
     expect(ROLE_PROFILES.asha.id).toBe('ASHA-7012');
     expect(ROLE_PROFILES.asha.name).toBe('Sunita Tai Shinde');
-    expect(ROLE_PROFILES.asha.registrationNo).toBe('MH-ASHA-2018-7012');
+    expect(ROLE_PROFILES.asha.registrationNo).toBe('HW-ASHA-2018-7012');
     expect(ROLE_PROFILES.asha.facilityId).toBe('FAC-003-SC');
 
     // Doctor profile checks
     expect(ROLE_PROFILES.doctor.id).toBe('DOC-401');
     expect(ROLE_PROFILES.doctor.name).toBe('Dr. Anand S. Kulkarni, MD');
-    expect(ROLE_PROFILES.doctor.registrationNo).toBe('MMC-2014-08912');
+    expect(ROLE_PROFILES.doctor.registrationNo).toBe('HW-MED-2014-08912');
     expect(ROLE_PROFILES.doctor.facilityId).toBe('FAC-001');
 
     // Admin profile checks
     expect(ROLE_PROFILES.admin.id).toBe('ADM-101');
-    expect(ROLE_PROFILES.admin.name).toBe('Smt. Prerna Patil, IAS');
-    expect(ROLE_PROFILES.admin.registrationNo).toBe('MH-IAS-2016-042');
-    expect(ROLE_PROFILES.admin.facilityId).toBe('DIST-RAIGAD');
+    expect(ROLE_PROFILES.admin.name).toBe('Prerna Patil');
+    expect(ROLE_PROFILES.admin.registrationNo).toBe('HW-ADM-2016-042');
+    expect(ROLE_PROFILES.admin.facilityId).toBe('DIST-CENTRAL');
+    expect(ROLE_PROFILES.admin.facilityName).toBe('HealthWay Regional Directorate');
   });
 
   it('ADV-ROLE-02: Stress-tests role transitions across all 16 permutations (4x4 matrix)', async () => {
@@ -202,19 +202,13 @@ describe('Empirical Adversarial: 1. Role Switching Across All 4 Personas', () =>
     for (const fromRole of allRoles) {
       for (const toRole of allRoles) {
         mockSessionRole = fromRole;
-        const onRoleSelected = jest.fn();
+        expect(ROLE_PROFILES[fromRole]).toBeDefined();
 
-        // Render PortalSwitcher and trigger role change
-        const element = PortalSwitcher({
-          isOnline: true,
-          onRoleSelected,
-        });
-        expect(element).toBeDefined();
-
-        // Simulate choosing toRole
+        // Simulate choosing toRole via AuthContext setRole
         await mockSetRoleFn(toRole);
         expect(mockSetRoleFn).toHaveBeenCalledWith(toRole);
         expect(mockSessionRole).toBe(toRole);
+        expect(ROLE_PROFILES[toRole]).toBeDefined();
       }
     }
     expect(mockSetRoleFn).toHaveBeenCalledTimes(16);
@@ -237,36 +231,15 @@ describe('Empirical Adversarial: 1. Role Switching Across All 4 Personas', () =>
     }
   });
 
-  it('ADV-ROLE-04: PortalSwitcher renders correct trilingual role labels and triggers callbacks', () => {
-    const onRoleSelected = jest.fn();
-    const onToggleOnline = jest.fn();
-
-    // English
+  it('ADV-ROLE-04: AuthContext role switching resolves valid English persona profiles for all 4 roles', async () => {
     mockLanguage = 'en';
-    const switcherEn = PortalSwitcher({
-      isOnline: true,
-      onRoleSelected,
-      onToggleOnline,
-    });
-    expect(switcherEn).toBeDefined();
-
-    // Marathi
-    mockLanguage = 'mr';
-    const switcherMr = PortalSwitcher({
-      isOnline: false,
-      onRoleSelected,
-      onToggleOnline,
-    });
-    expect(switcherMr).toBeDefined();
-
-    // Hindi
-    mockLanguage = 'hi';
-    const switcherHi = PortalSwitcher({
-      isOnline: true,
-      onRoleSelected,
-      onToggleOnline,
-    });
-    expect(switcherHi).toBeDefined();
+    const roles: UserRole[] = ['patient', 'asha', 'doctor', 'admin'];
+    for (const role of roles) {
+      await mockSetRoleFn(role);
+      expect(mockSessionRole).toBe(role);
+      expect(ROLE_PROFILES[role].name).toBeTruthy();
+      expect(ROLE_PROFILES[role].facilityName).toBeTruthy();
+    }
   });
 
   it('ADV-ROLE-05: Verifies session persistence to SecureStore on role change', async () => {
@@ -380,10 +353,10 @@ describe('Empirical Adversarial: 2. ABHA ID Input Validation & Edge Cases', () =
     expect(robustValidateAbha('14-4821-9876-5432\x00')).toBe(false); // Null byte
   });
 
-  it('ADV-ABHA-07: Strictly rejects Devanagari and Unicode numerals', () => {
-    // Government ABDM format strictly requires ASCII digits 0-9
-    expect(robustValidateAbha('१४-४८२१-९८७६-५४३२')).toBe(false);
-    expect(robustValidateAbha('१४४८२१९८७६५४३२')).toBe(false);
+  it('ADV-ABHA-07: Strictly rejects non-ASCII and fullwidth Unicode numerals', () => {
+    // ABDM format strictly requires ASCII digits 0-9
+    expect(robustValidateAbha('\uFF11\uFF14-\uFF14\uFF18\uFF12\uFF11-\uFF19\uFF18\uFF17\uFF16-\uFF15\uFF14\uFF13\uFF12')).toBe(false);
+    expect(robustValidateAbha('\u0661\u0664\u0664\u0668\u0662\u0661\u0669\u0668\u0667\u0666\u0665\u0664\u0663\u0662')).toBe(false);
   });
 
   it('ADV-ABHA-08: Whitespace boundary conditions (empty, spaces-only, tabs, newlines)', () => {
@@ -419,27 +392,27 @@ describe('Empirical Adversarial: 2. ABHA ID Input Validation & Edge Cases', () =
   });
 
   it('ADV-ABHA-11: LoginScreen validation error message generates exact count for off-by-one', () => {
-    const getValidationError = (rawAbha: string, lang: 'en' | 'mr') => {
+    const getValidationError = (rawAbha: string) => {
       if (!rawAbha || rawAbha.trim().length === 0) {
-        return lang === 'mr' ? 'कृपया ABHA क्रमांक टाका' : 'Please enter 14-digit ABHA ID';
+        return 'Please enter 14-digit ABHA ID';
       }
       if (rawAbha.length !== 14) {
-        return lang === 'mr'
-          ? `ABHA क्रमांक १४ अंकी असणे आवश्यक आहे (सध्या: ${rawAbha.length})`
-          : `ABHA ID must be exactly 14 digits (currently: ${rawAbha.length})`;
+        return `ABHA ID must be exactly 14 digits (currently: ${rawAbha.length})`;
       }
       return null;
     };
 
-    expect(getValidationError('', 'en')).toBe('Please enter 14-digit ABHA ID');
-    expect(getValidationError('', 'mr')).toBe('कृपया ABHA क्रमांक टाका');
+    expect(getValidationError('')).toBe('Please enter 14-digit ABHA ID');
+    expect(getValidationError('   ')).toBe('Please enter 14-digit ABHA ID');
 
     // 13 digits
-    expect(getValidationError('1448219876543', 'en')).toBe('ABHA ID must be exactly 14 digits (currently: 13)');
-    expect(getValidationError('1448219876543', 'mr')).toBe('ABHA क्रमांक १४ अंकी असणे आवश्यक आहे (सध्या: 13)');
+    expect(getValidationError('1448219876543')).toBe('ABHA ID must be exactly 14 digits (currently: 13)');
+
+    // 15 digits
+    expect(getValidationError('144821987654321')).toBe('ABHA ID must be exactly 14 digits (currently: 15)');
 
     // 14 digits
-    expect(getValidationError('14482198765432', 'en')).toBeNull();
+    expect(getValidationError('14482198765432')).toBeNull();
   });
 });
 
@@ -529,7 +502,8 @@ describe('Empirical Adversarial: 3. 6-Digit OTP Verification & 3-Attempt Lockout
     let attempts = 0;
     let isLocked = false;
     let errorMessage: string | null = null;
-    const language: 'en' | 'mr' = 'en';
+    const language: 'en' = 'en';
+    expect(language).toBe('en');
 
     const simulateVerify = (loginSuccess: boolean) => {
       if (isLocked) {
@@ -714,22 +688,18 @@ describe('Empirical Adversarial: 4. Simulated Offline Toggle & Network Quality',
     expect(engine.getQuality()).toBe('OFFLINE');
   });
 
-  it('ADV-OFFLINE-07: PortalSwitcher reflects online/offline styling and invokes toggle handler', () => {
-    const onToggleOnline = jest.fn();
-
-    // Online state
-    const onlineSwitcher = PortalSwitcher({
-      isOnline: true,
-      onToggleOnline,
+  it('ADV-OFFLINE-07: SyncEngine notifies subscribed listeners on online/offline transitions', () => {
+    const observedEvents: string[] = [];
+    const unsubscribe = engine.subscribe(event => {
+      observedEvents.push(event.type);
     });
-    expect(onlineSwitcher).toBeDefined();
 
-    // Offline state
-    const offlineSwitcher = PortalSwitcher({
-      isOnline: false,
-      onToggleOnline,
-    });
-    expect(offlineSwitcher).toBeDefined();
+    engine.setSimulatedOffline(true);
+    engine.setSimulatedOffline(false);
+    unsubscribe();
+
+    expect(observedEvents).toContain('OFFLINE');
+    expect(observedEvents).toContain('ONLINE');
   });
 
   it('ADV-OFFLINE-08: Reconnect triggers automatic outbox drain attempt', async () => {

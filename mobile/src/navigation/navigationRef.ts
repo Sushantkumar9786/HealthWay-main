@@ -1,6 +1,6 @@
 /**
  * Navigation Reference for Global Programmatic Navigation
- * Allows navigation calls from outside React components (e.g. PortalSwitcher, notifications)
+ * Allows navigation calls from outside React components (e.g. notifications, deep links)
  */
 import { createNavigationContainerRef } from '@react-navigation/native';
 

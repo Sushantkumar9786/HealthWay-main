@@ -1,6 +1,6 @@
 /**
  * Authentication & Authorization Express Routes
- * Government of Maharashtra - Integrated Rural Health Platform (HealthWay)
+ * HealthWay - Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -19,7 +19,7 @@ const {
   canAccessPortal
 } = require('../models/User');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'healthway-maharashtra-secret-key-2026';
+const JWT_SECRET = process.env.JWT_SECRET || 'healthway-jwt-secret-key-2026';
 const JWT_EXPIRES_IN = '7d';
 
 /**
@@ -60,17 +60,13 @@ function buildSession(user, token) {
     userId: user.id,
     username: user.username,
     name: user.name,
-    nameMr: user.nameMr,
     role: user.role,
     token: token || `hw_tk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
     loginTime: new Date().toISOString(),
     village: user.village,
-    villageMr: user.villageMr,
     subCentre: user.subCentre,
-    subCentreMr: user.subCentreMr,
     facility: user.facility,
     designation: user.designation,
-    designationMr: user.designationMr,
     abhaId: user.abhaId
   };
 }
@@ -177,16 +173,12 @@ router.post('/signup', (req, res) => {
     password,
     role,
     name,
-    nameMr,
     phone,
     email,
     village,
-    villageMr,
     subCentre,
-    subCentreMr,
     facility,
     designation,
-    designationMr,
     abhaId,
     registrationNo
   } = req.body || {};
@@ -234,16 +226,12 @@ router.post('/signup', (req, res) => {
       password,
       role,
       name,
-      nameMr,
       phone: phone || '',
       email: email || '',
       village: village || '',
-      villageMr: villageMr || '',
       subCentre: subCentre || '',
-      subCentreMr: subCentreMr || '',
       facility: facility || '',
       designation: designation || '',
-      designationMr: designationMr || '',
       abhaId: abhaId || '',
       registrationNo: registrationNo || ''
     });
@@ -320,24 +308,37 @@ router.get('/users', (req, res) => {
 router.post('/verify-permission', (req, res) => {
   const { role, portalPath, permission } = req.body || {};
 
-  if (!role || typeof role !== 'string' || !UserRoleEnum.includes(role)) {
+  if (typeof role !== 'string' || !role.trim() || !UserRoleEnum.includes(role.trim())) {
     return res.status(400).json({
       success: false,
       error: `Valid role is required: [${UserRoleEnum.join(', ')}]`
     });
   }
 
-  const permissions = RolePermissions[role] || [];
-  const allowedPortals = RolePortals[role] || [];
-
-  let portalAllowed = true;
-  if (portalPath) {
-    portalAllowed = canAccessPortal(role, portalPath);
+  if (typeof portalPath !== 'string' || !portalPath.trim()) {
+    return res.status(400).json({
+      success: false,
+      error: 'Valid non-empty portalPath string is required.'
+    });
   }
+
+  if (permission !== undefined && permission !== null && (typeof permission !== 'string' || !permission.trim())) {
+    return res.status(400).json({
+      success: false,
+      error: 'Permission must be a non-empty string when provided.'
+    });
+  }
+
+  const cleanRole = role.trim();
+  const cleanPortalPath = portalPath.trim();
+  const permissions = RolePermissions[cleanRole] || [];
+  const allowedPortals = RolePortals[cleanRole] || [];
+
+  const portalAllowed = canAccessPortal(cleanRole, cleanPortalPath);
 
   let permissionAllowed = true;
   if (permission) {
-    permissionAllowed = role === 'admin' || permissions.includes(permission);
+    permissionAllowed = cleanRole === 'admin' || permissions.includes(permission.trim());
   }
 
   const allowed = portalAllowed && permissionAllowed;
@@ -345,9 +346,9 @@ router.post('/verify-permission', (req, res) => {
   res.json({
     success: true,
     allowed,
-    role,
-    portalPath: portalPath || null,
-    permission: permission || null,
+    role: cleanRole,
+    portalPath: cleanPortalPath,
+    permission: permission ? permission.trim() : null,
     permissions,
     allowedPortals
   });

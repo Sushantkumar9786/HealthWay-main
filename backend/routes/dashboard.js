@@ -11,12 +11,9 @@ const facilitiesStore = [
   {
     id: 'FAC001',
     name: 'PHC Wagholi',
-    nameMr: 'प्रा. आ. केंद्र वाघोली',
     type: 'PHC',
     block: 'Haveli',
-    blockMr: 'हवेली',
     inCharge: 'Dr. Priya Sharma',
-    inChargeMr: 'डॉ. प्रिया शर्मा',
     inChargeRole: 'Medical Officer Gr. 1',
     phone: '020-27051234',
     coordinates: { lat: 18.5614, lng: 73.9838 },
@@ -43,12 +40,9 @@ const facilitiesStore = [
   {
     id: 'FAC002',
     name: 'CHC Kharadi',
-    nameMr: 'समुदाय आ. केंद्र खराडी',
     type: 'CHC',
     block: 'Haveli',
-    blockMr: 'हवेली',
     inCharge: 'Dr. Rahul Desai',
-    inChargeMr: 'डॉ. राहुल देसाई',
     inChargeRole: 'Medical Superintendent',
     phone: '020-27051111',
     coordinates: { lat: 18.5562, lng: 73.9432 },
@@ -74,15 +68,13 @@ const facilitiesStore = [
         id: 'alt-fac2-1',
         type: 'CRITICAL',
         category: 'medicine',
-        messageEn: '7 essential medicines out of stock',
-        messageMr: '७ अत्यावश्यक औषधांचा साठा संपला'
+        messageEn: '7 essential medicines out of stock'
       },
       {
         id: 'alt-fac2-2',
         type: 'WARNING',
         category: 'staff',
-        messageEn: 'Staff attendance below 70% (18/28 present)',
-        messageMr: 'कर्मचारी उपस्थिती ७०% पेक्षा कमी'
+        messageEn: 'Staff attendance below 70% (18/28 present)'
       }
     ],
     lastDataSync: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
@@ -90,12 +82,9 @@ const facilitiesStore = [
   {
     id: 'FAC003',
     name: 'PHC Lohegaon',
-    nameMr: 'प्रा. आ. केंद्र लोहगाव',
     type: 'PHC',
     block: 'Haveli',
-    blockMr: 'हवेली',
     inCharge: 'Dr. Amit Kulkarni',
-    inChargeMr: 'डॉ. अमित कुलकर्णी',
     inChargeRole: 'Medical Officer Gr. 1',
     phone: '020-27051456',
     coordinates: { lat: 18.5889, lng: 73.9121 },
@@ -122,12 +111,9 @@ const facilitiesStore = [
   {
     id: 'FAC004',
     name: 'SC Bhosari',
-    nameMr: 'उपकेंद्र भोसरी',
     type: 'SC',
-    block: 'Pimpri-Chinchwad',
-    blockMr: 'पिंपरी-चिंचवड',
+    block: 'Central Block',
     inCharge: 'ANM Sunita Borde',
-    inChargeMr: 'ए.एन.एम. सुनिता बोर्डे',
     inChargeRole: 'Auxiliary Nurse Midwife',
     phone: '020-27051789',
     coordinates: { lat: 18.6298, lng: 73.8567 },
@@ -153,28 +139,23 @@ const facilitiesStore = [
         id: 'alt-fac4-1',
         type: 'CRITICAL',
         category: 'staff',
-        messageEn: 'Severe Staff Deficit: Only 1/3 staff present',
-        messageMr: 'गंभीर कर्मचारी कमतरता: ३ पैकी फक्त १ कर्मचारी उपस्थित'
+        messageEn: 'Severe Staff Deficit: Only 1/3 staff present'
       },
       {
         id: 'alt-fac4-2',
         type: 'CRITICAL',
         category: 'medicine',
-        messageEn: '9 critical medicines out of stock',
-        messageMr: '९ अत्यावश्यक औषधांचा साठा संपला'
+        messageEn: '9 critical medicines out of stock'
       }
     ],
     lastDataSync: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString()
   },
   {
     id: 'FAC005',
-    name: 'District Hospital Pune',
-    nameMr: 'जिल्हा रुग्णालय पुणे',
+    name: 'Central District Hospital',
     type: 'DH',
-    block: 'Pune City',
-    blockMr: 'पुणे शहर',
+    block: 'Central Zone',
     inCharge: 'Dr. Sunita Patel',
-    inChargeMr: 'डॉ. सुनिता पटेल',
     inChargeRole: 'Civil Surgeon',
     phone: '020-26059999',
     coordinates: { lat: 18.5204, lng: 73.8567 },
@@ -200,8 +181,7 @@ const facilitiesStore = [
         id: 'alt-fac5-1',
         type: 'INFO',
         category: 'medicine',
-        messageEn: '3 specialized drugs nearing threshold buffer',
-        messageMr: '३ औषधांचा साठा किमान मर्यादेजवळ'
+        messageEn: '3 specialized drugs nearing threshold buffer'
       }
     ],
     lastDataSync: new Date(Date.now() - 15 * 60 * 1000).toISOString()
@@ -209,12 +189,9 @@ const facilitiesStore = [
   {
     id: 'FAC006',
     name: 'SC Vadgaon',
-    nameMr: 'उपकेंद्र वडगाव',
     type: 'SC',
     block: 'Khed',
-    blockMr: 'खेड',
     inCharge: 'ANM Meena Jadhav',
-    inChargeMr: 'ए.एन.एम. मीना जाधव',
     inChargeRole: 'Auxiliary Nurse Midwife',
     phone: '02135-224110',
     coordinates: { lat: 18.8156, lng: 73.8821 },
@@ -241,12 +218,9 @@ const facilitiesStore = [
   {
     id: 'FAC007',
     name: 'RH Khed',
-    nameMr: 'ग्रामीण रुग्णालय खेड (राजगुरुनगर)',
     type: 'SDH',
     block: 'Khed',
-    blockMr: 'खेड',
     inCharge: 'Dr. Sanjay Shinde',
-    inChargeMr: 'डॉ. संजय शिंदे',
     inChargeRole: 'Medical Superintendent',
     phone: '02135-222340',
     coordinates: { lat: 18.8450, lng: 73.8920 },
@@ -272,8 +246,7 @@ const facilitiesStore = [
         id: 'alt-fac7-1',
         type: 'INFO',
         category: 'performance',
-        messageEn: 'Vaccination drive target reached for current week',
-        messageMr: 'चालू आठवड्यासाठी लसीकरण मोहिमेचे उद्दिष्ट पूर्ण झाले'
+        messageEn: 'Vaccination drive target reached for current week'
       }
     ],
     lastDataSync: new Date(Date.now() - 110 * 60 * 1000).toISOString()
@@ -299,15 +272,13 @@ router.get('/district', (req, res) => {
   res.json({
     success: true,
     district: {
-      name: 'Pune District',
-      nameMr: 'पुणे जिल्हा',
-      state: 'Maharashtra',
-      stateMr: 'महाराष्ट्र',
+      name: 'Central Health District',
+      state: 'HealthWay Network',
       population: 9429408,
       blocks: 13,
       totalFacilities: 847,
       officerInCharge: 'Dr. Bhagwan Pawar',
-      officerRole: 'District Health Officer (DHO)'
+      officerRole: 'Regional Health Administrator'
     },
     summary: {
       totalPatients: 142847,
@@ -352,18 +323,25 @@ router.get('/facility/:id', (req, res) => {
 
 // POST /api/dashboard/facility/:id/action - Trigger direct intervention
 router.post('/facility/:id/action', (req, res) => {
-  const { actionType, notes } = req.body;
+  const { actionType, notes } = req.body || {};
+  if (typeof actionType !== 'string' || !actionType.trim()) {
+    return res.status(400).json({
+      success: false,
+      error: 'Valid non-empty actionType string is required.'
+    });
+  }
+
+  const cleanActionType = actionType.trim();
   const facilityId = req.params.id;
-  const actionId = `ACT-MH-${Date.now().toString(36).toUpperCase()}`;
+  const actionId = `ACT-HW-${Date.now().toString(36).toUpperCase()}`;
 
   res.json({
     success: true,
     actionId,
     facilityId,
-    actionType,
+    actionType: cleanActionType,
     status: 'DISPATCHED',
-    messageEn: `Action ${actionType} successfully registered with identifier ${actionId}.`,
-    messageMr: `कारवाई ${actionType} ओळख क्रमांक ${actionId} सह यशस्वीपणे नोंदवली.`
+    messageEn: `Action ${cleanActionType} successfully registered with identifier ${actionId}.`
   });
 });
 

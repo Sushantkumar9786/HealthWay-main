@@ -1,5 +1,5 @@
 /**
- * HealthWay - Emergency Escalation & 108 Ambulance Dispatch Engine (Demand 12)
+ * HealthWay - Emergency Escalation & 108 Ambulance Dispatch Engine
  * Manages 1-Tap SOS, GPS Geolocation Beacons, Hospital Pre-Arrival Casualty Alerts,
  * and Code Red Emergency Triage Escalation.
  * Strictly zero unicode emojis.
@@ -10,15 +10,12 @@ export interface GpsCoordinates {
   longitude: number;
   accuracyMeters: number;
   villageEn: string;
-  villageMr: string;
-  talukaEn: string;
-  talukaMr: string;
+  blockEn: string;
   districtEn: string;
-  districtMr: string;
 }
 
 export interface AmbulanceDispatchUnit {
-  vehicleId: string; // e.g. "MH-12-HE-1080"
+  vehicleId: string; // e.g. "AMB-1080"
   vehicleType: 'Basic Life Support (BLS)' | 'Advanced Life Support (ALS)';
   driverName: string;
   driverPhone: string;
@@ -33,7 +30,6 @@ export interface AmbulanceDispatchUnit {
     latitude: number;
     longitude: number;
     landmarkEn: string;
-    landmarkMr: string;
   };
   initialEtaMinutes: number;
 }
@@ -41,7 +37,6 @@ export interface AmbulanceDispatchUnit {
 export interface EmergencyPreArrivalAlert {
   alertId: string;
   destinationHospitalEn: string;
-  destinationHospitalMr: string;
   casualtyDeskPhone: string;
   traumaLevel: 'Level 1' | 'Level 2' | 'Level 3';
   patientAbhaId: string;
@@ -67,22 +62,19 @@ export interface EmergencySosSession {
   currentEtaMinutes: number;
 }
 
-const DEFAULT_PUNE_RURAL_GPS: GpsCoordinates = {
+const DEFAULT_RURAL_GPS: GpsCoordinates = {
   latitude: 18.6534,
   longitude: 74.1352,
   accuracyMeters: 8.5,
-  villageEn: 'Vadgaon Rasai, Taluka Shirur',
-  villageMr: 'वडगाव रासाई, तालुका शिरूर',
-  talukaEn: 'Shirur',
-  talukaMr: 'शिरूर',
-  districtEn: 'Pune',
-  districtMr: 'पुणे',
+  villageEn: 'Vadgaon Rasai, Block Shirur',
+  blockEn: 'Shirur',
+  districtEn: 'Central District',
 };
 
 const DEFAULT_AMBULANCE_108: AmbulanceDispatchUnit = {
-  vehicleId: 'MH-12-HE-1080',
+  vehicleId: 'AMB-1080',
   vehicleType: 'Basic Life Support (BLS)',
-  driverName: 'Santosh Vitthal Shinde (संतोष शिंदे)',
+  driverName: 'Santosh Vitthal Shinde',
   driverPhone: '+91 98220 10801',
   paramedicName: 'Ramesh Patil (EMT Certified)',
   equipment: {
@@ -94,19 +86,15 @@ const DEFAULT_AMBULANCE_108: AmbulanceDispatchUnit = {
   currentLocation: {
     latitude: 18.6210,
     longitude: 74.1120,
-    landmarkEn: 'Koregaon Bhima Bypass Road (Near PHC Wagholi)',
-    landmarkMr: 'कोरेगाव भीमा बायपास (प्रा.आ. केंद्र वाघोली जवळ)',
+    landmarkEn: 'Highway Bypass Road (Near PHC Wagholi)',
   },
   initialEtaMinutes: 14,
 };
 
 export class EmergencyService {
-  /**
-   * Acquire live GPS coordinates using navigator.geolocation with rural fallback
-   */
   public static async captureCurrentLocation(): Promise<GpsCoordinates> {
     if (typeof window === 'undefined' || !navigator.geolocation) {
-      return DEFAULT_PUNE_RURAL_GPS;
+      return DEFAULT_RURAL_GPS;
     }
 
     return new Promise((resolve) => {
@@ -117,41 +105,34 @@ export class EmergencyService {
             longitude: position.coords.longitude,
             accuracyMeters: Math.round(position.coords.accuracy),
             villageEn: 'Live Captured GPS Location',
-            villageMr: 'थेट जीपीएस स्थान',
-            talukaEn: 'Haveli',
-            talukaMr: 'हवेली',
-            districtEn: 'Pune',
-            districtMr: 'पुणे',
+            blockEn: 'Haveli',
+            districtEn: 'Central District',
           });
         },
         (err) => {
           console.warn('Geolocation capture fallback used:', err);
-          resolve(DEFAULT_PUNE_RURAL_GPS);
+          resolve(DEFAULT_RURAL_GPS);
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 10000 }
       );
     });
   }
 
-  /**
-   * Trigger 1-Tap SOS Dispatch Session
-   */
   public static async triggerSosDispatch(params?: {
     patientName?: string;
     abhaId?: string;
     category?: 'Severe Trauma / Accident' | 'Cardiac Emergency' | 'Maternal Labor Crisis' | 'Respiratory Distress';
   }): Promise<EmergencySosSession> {
     const gps = await this.captureCurrentLocation();
-    const sosId = `SOS-108-MH-${Date.now().toString().slice(-6)}`;
-    const codeRedToken = `CODE-RED-MH-${Math.floor(1000 + Math.random() * 9000)}`;
+    const sosId = `SOS-108-HW-${Date.now().toString().slice(-6)}`;
+    const codeRedToken = `CODE-RED-HW-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const preArrivalAlert: EmergencyPreArrivalAlert = {
       alertId: `PRE-${Date.now().toString().slice(-6)}`,
-      destinationHospitalEn: 'District Hospital Aundh, Pune',
-      destinationHospitalMr: 'जिल्हा रुग्णालय औंध, पुणे',
+      destinationHospitalEn: 'Central District Hospital',
       casualtyDeskPhone: '020-25881080',
       traumaLevel: 'Level 1',
-      patientAbhaId: params?.abhaId || 'MH-PN-24-00000001',
+      patientAbhaId: params?.abhaId || 'HW-24-00000001',
       patientName: params?.patientName || 'Sunita Ramchandra Jadhav',
       clinicalCategory: params?.category || 'Maternal Labor Crisis',
       vitalsReported: {
@@ -174,7 +155,6 @@ export class EmergencyService {
       currentEtaMinutes: DEFAULT_AMBULANCE_108.initialEtaMinutes,
     };
 
-    // Persist active SOS session
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('hw_active_sos', JSON.stringify(session));
@@ -186,9 +166,6 @@ export class EmergencyService {
     return session;
   }
 
-  /**
-   * Retrieve active SOS session if exists
-   */
   public static getActiveSosSession(): EmergencySosSession | null {
     if (typeof window === 'undefined') return null;
     try {
@@ -199,9 +176,6 @@ export class EmergencyService {
     }
   }
 
-  /**
-   * Cancel or resolve active SOS session
-   */
   public static cancelSosSession(): void {
     if (typeof window !== 'undefined') {
       try {
@@ -213,89 +187,71 @@ export class EmergencyService {
   }
 }
 
-// ==========================================
-// TOP-LEVEL EMERGENCY CONSTANTS & APIS
-// ==========================================
-
 export interface EmergencyContactInfo {
   number: string;
   nameEn: string;
-  nameMr: string;
-  nameHi: string;
   category: 'ambulance' | 'police' | 'fire' | 'women' | 'child' | 'disaster';
 }
 
 export const EMERGENCY_SERVICES: Record<string, EmergencyContactInfo> = {
-  AMBULANCE_108: { number: '108', nameEn: 'Ambulance (108)', nameMr: 'रुग्णवाहिका (१०८)', nameHi: 'एम्बुलेंस (१०८)', category: 'ambulance' },
-  POLICE: { number: '100', nameEn: 'Police (100)', nameMr: 'पोलीस (१००)', nameHi: 'पुलिस (१००)', category: 'police' },
-  FIRE: { number: '101', nameEn: 'Fire Brigade (101)', nameMr: 'अग्निशमन दल (१०१)', nameHi: 'अग्निशमन (१०१)', category: 'fire' },
-  WOMEN: { number: '181', nameEn: 'Women Helpline (181)', nameMr: 'महिला हेल्पलाइन (१८१)', nameHi: 'महिला हेल्पलाइन (१८१)', category: 'women' },
-  CHILD: { number: '1098', nameEn: 'Child Helpline (1098)', nameMr: 'बाल हेल्पलाइन (१०९८)', nameHi: 'बाल हेल्पलाइन (१०९८)', category: 'child' },
-  DISASTER: { number: '1077', nameEn: 'Disaster Management (1077)', nameMr: 'आपत्ती व्यवस्थापन (१०७७)', nameHi: 'आपदा प्रबंधन (१०७७)', category: 'disaster' }
+  AMBULANCE_108: { number: '108', nameEn: 'Ambulance (108)', category: 'ambulance' },
+  POLICE: { number: '100', nameEn: 'Police (100)', category: 'police' },
+  FIRE: { number: '101', nameEn: 'Fire Brigade (101)', category: 'fire' },
+  WOMEN: { number: '181', nameEn: 'Women Helpline (181)', category: 'women' },
+  CHILD: { number: '1098', nameEn: 'Child Helpline (1098)', category: 'child' },
+  DISASTER: { number: '1077', nameEn: 'Disaster Management (1077)', category: 'disaster' }
 };
 
 export interface NearbyHospital {
   id: string;
   name: string;
-  nameMr: string;
-  nameHi: string;
   distance: number;
   phone: string;
   hasEmergency: boolean;
   hasICU: boolean;
   hasBroadband: boolean;
   address: string;
-  addressMr: string;
   coordinates: { lat: number; lng: number };
 }
 
 export const NEARBY_HOSPITALS: NearbyHospital[] = [
   {
     id: 'H001',
-    name: 'District Hospital Pune',
-    nameMr: 'जिल्हा रुग्णालय, पुणे (ससून)',
-    nameHi: 'जिला अस्पताल पुणे',
+    name: 'Central District Hospital',
     distance: 12,
     phone: '020-26059999',
     hasEmergency: true,
     hasICU: true,
     hasBroadband: true,
-    address: 'Sassoon Road, Station, Pune',
-    addressMr: 'ससून रस्ता, पुणे स्टेशन जवळ',
+    address: 'Station Road, Central Zone',
     coordinates: { lat: 18.5204, lng: 73.8767 }
   },
   {
     id: 'H002',
     name: 'CHC Kharadi',
-    nameMr: 'सामुदायिक आरोग्य केंद्र, खराडी',
-    nameHi: 'सामुदायिक स्वास्थ्य केंद्र खराडी',
     distance: 4,
     phone: '020-27051111',
     hasEmergency: true,
     hasICU: false,
     hasBroadband: true,
-    address: 'Kharadi Bypass, Pune',
-    addressMr: 'खराडी बायपास, पुणे',
+    address: 'Kharadi Bypass',
     coordinates: { lat: 18.5562, lng: 73.9432 }
   },
   {
     id: 'H003',
     name: 'PHC Wagholi',
-    nameMr: 'प्राथमिक आरोग्य केंद्र, वाघोली',
-    nameHi: 'प्राथमिक स्वास्थ्य केंद्र वाघोली',
     distance: 0.5,
     phone: '020-27051234',
     hasEmergency: false,
     hasICU: false,
     hasBroadband: false,
-    address: 'Wagholi Village, Taluka Haveli, Pune',
-    addressMr: 'वाघोली गाव, तालुका हवेली, पुणे',
+    address: 'Wagholi Village, Block Haveli',
     coordinates: { lat: 18.5614, lng: 73.9838 }
   }
 ];
 
 export const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
-  const R = 6371; // km
+  const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
@@ -350,7 +306,6 @@ export const triggerEmergency = async (
   const emergencyId = `EMG-${Date.now().toString(36).toUpperCase()}`;
 
   try {
-    // Step 1: Capture GPS location
     steps.push({ step: 'location', status: 'started' });
     let loc = { lat: 18.5614, lng: 73.9838, accuracy: 10 };
     try {
@@ -361,7 +316,6 @@ export const triggerEmergency = async (
       steps.push({ step: 'location', status: 'fallback', data: loc });
     }
 
-    // Step 2: 108 Central Dispatch API
     steps.push({ step: '108_api', status: 'started' });
     try {
       if (typeof fetch !== 'undefined') {
@@ -382,21 +336,17 @@ export const triggerEmergency = async (
       steps.push({ step: '108_api', status: 'offline_queued' });
     }
 
-    // Step 3: Find & Alert nearest hospital
     const nearestHospital = findNearestHospital(loc);
     steps.push({ step: 'hospital_alert', status: 'success', hospital: nearestHospital });
 
-    // Step 4: SMS dispatch to family / patient
     if (patientData?.phone) {
       steps.push({ step: 'sms', status: 'sent' });
     }
 
-    // Step 5: Notify duty medical officer / ASHA
     steps.push({ step: 'notify_staff', status: 'sent' });
 
-    // Register active session in EmergencyService
     await EmergencyService.triggerSosDispatch({
-      abhaId: patientData?.abhaId || 'ABHA-91-0000-0000-0000',
+      abhaId: patientData?.abhaId || 'HW-24-00000001',
       patientName: patientData?.name || 'Emergency Patient',
       category: 'Cardiac Emergency'
     });
@@ -432,7 +382,7 @@ export const trackEmergency = async (emergencyId: string) => {
       emergencyId,
       status: 'EN_ROUTE',
       ambulance: {
-        id: 'MH-12-HE-1080',
+        id: 'AMB-1080',
         driver: 'Santosh Vitthal Shinde',
         phone: '+91 98220 10801',
         location: { lat: 18.5500, lng: 73.9600 },
@@ -455,4 +405,3 @@ export const cancelEmergency = async (emergencyId: string, reason: string = 'Use
   EmergencyService.cancelSosSession();
   return { success: true, emergencyId, message: 'Emergency cancelled' };
 };
-

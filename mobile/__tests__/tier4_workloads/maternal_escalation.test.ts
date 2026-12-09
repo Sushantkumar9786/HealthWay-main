@@ -43,12 +43,12 @@ describe('Tier 4: Workload Journey 3 — Maternal High-Risk Escalation', () => {
     expect(isHighRisk(168, 108, 3)).toBe(true);
   });
 
-  it('Step 3: ASHA generates Immediate Referral Slip with 1-hour SLA directed to District Hospital Satara Obstetric ICU', async () => {
+  it('Step 3: ASHA generates Immediate Referral Slip with 1-hour SLA directed to Central District Hospital Obstetric ICU', async () => {
     const referral = {
       referralId: 'REF-ANC-2026-042',
       patientId: 'PT-ANC-POOJA',
-      fromFacilityId: 'FAC007', // Sub-Centre Tapola
-      toFacilityId: 'FAC001',   // District Hospital Satara
+      fromFacilityId: 'FAC007', // Sub-Centre North
+      toFacilityId: 'FAC001',   // Central District Hospital
       specialty: 'Obstetric High-Risk ICU',
       urgency: 'IMMEDIATE',
       slaMinutes: REFERRAL_SLAS.IMMEDIATE, // 60 mins
@@ -72,7 +72,7 @@ describe('Tier 4: Workload Journey 3 — Maternal High-Risk Escalation', () => {
 
     const referral = await storage.getItem<any>('referral_drafts', 'REF-ANC-2026-042');
     referral.stage = 'ACCEPTED';
-    referral.acceptedByDoctor = 'Dr. V. M. Kulkarni (DH Satara)';
+    referral.acceptedByDoctor = 'Dr. V. M. Kulkarni (Central DH)';
     referral.bedAssigned = 'OB-ICU Bed 4';
 
     await storage.saveItem('referral_drafts', referral.referralId, referral);
@@ -88,7 +88,7 @@ describe('Tier 4: Workload Journey 3 — Maternal High-Risk Escalation', () => {
       treatmentsAdministered: ['IV Magnesium Sulfate 4g loading dose + maintenance', 'Tab Labetalol 100mg BD'],
       outcome: 'BP stabilized to 128/84. Pregnancy safely prolonged.',
       followUpPlan: 'Weekly home visits by ASHA Anandi. Daily BP logging.',
-      originatingAshaId: 'ASHA-TAPOLA-01',
+      originatingAshaId: 'ASHA-NORTH-01',
     };
 
     await storage.saveItem('sync_log', counterReferral.referralId, counterReferral);

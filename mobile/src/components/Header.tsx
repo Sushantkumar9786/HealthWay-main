@@ -1,12 +1,11 @@
 /**
  * HealthWay Institutional Navigation Header
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  */
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth, UserRole } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
 import { colors } from '../theme/colors';
 import { AppIcon } from '../theme/icons';
 import { spacing, borderRadius } from '../theme/spacing';
@@ -30,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
   showBack = false,
   onBack,
   showRoleBadge = true,
-  showLangSwitch = true,
   showSosButton = true,
   showSOS,
   onSosPress,
@@ -39,13 +37,12 @@ export const Header: React.FC<HeaderProps> = ({
   const isSosVisible = showSOS !== undefined ? showSOS : showSosButton;
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
-  const { language, setLanguage } = useLanguage();
 
-  const roleLabelMap: Record<UserRole, { en: string; mr: string; hi: string }> = {
-    patient: { en: 'Patient', mr: 'रुग्ण', hi: 'मरीज़' },
-    asha: { en: 'ASHA', mr: 'आशा', hi: 'आशा' },
-    doctor: { en: 'Doctor', mr: 'डॉक्टर', hi: 'डॉक्टर' },
-    admin: { en: 'Admin', mr: 'प्रशासन', hi: 'प्रशासन' },
+  const roleLabelMap: Record<UserRole, string> = {
+    patient: 'Patient',
+    asha: 'ASHA',
+    doctor: 'Doctor',
+    admin: 'Admin',
   };
 
   const roleColors: Record<UserRole, string> = {
@@ -55,18 +52,12 @@ export const Header: React.FC<HeaderProps> = ({
     admin: colors.role.admin,
   };
 
-  const cycleLanguage = () => {
-    if (language === 'mr') setLanguage('hi');
-    else if (language === 'hi') setLanguage('en');
-    else setLanguage('mr');
-  };
-
   const activeRoleColor = roleColors[session.role] || colors.primary.DEFAULT;
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.contentRow}>
-        {/* Left: Back button or Government Emblem */}
+        {/* Left: Back button or HealthWay Emblem */}
         <View style={styles.leftSection}>
           {showBack ? (
             <TouchableOpacity
@@ -80,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
             </TouchableOpacity>
           ) : (
             <View style={styles.emblemBadge}>
-              <Text style={styles.emblemText}>MH</Text>
+              <Text style={styles.emblemText}>HW</Text>
             </View>
           )}
 
@@ -89,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
               {title}
             </Text>
             <Text style={styles.headerSubtitle} numberOfLines={1}>
-              {subtitle || (language === 'mr' ? 'महाराष्ट्र शासन · आरोग्य विभाग' : language === 'hi' ? 'महाराष्ट्र शासन · स्वास्थ्य विभाग' : 'Govt of Maharashtra · Health Dept')}
+              {subtitle || 'HealthWay · Rural Health Platform'}
             </Text>
           </View>
         </View>
@@ -110,21 +101,6 @@ export const Header: React.FC<HeaderProps> = ({
             </TouchableOpacity>
           )}
 
-          {/* Language Switcher */}
-          {showLangSwitch && (
-            <TouchableOpacity
-              onPress={cycleLanguage}
-              style={styles.langButton}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="Change language"
-            >
-              <Text style={styles.langText}>
-                {language === 'mr' ? 'म' : language === 'hi' ? 'हि' : 'EN'}
-              </Text>
-            </TouchableOpacity>
-          )}
-
           {/* Role Badge */}
           {showRoleBadge && (
             <TouchableOpacity
@@ -134,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
               activeOpacity={onRoleBadgePress ? 0.7 : 1}
             >
               <Text style={styles.roleBadgeText}>
-                {roleLabelMap[session.role][language] || session.role}
+                {roleLabelMap[session.role] || session.role}
               </Text>
             </TouchableOpacity>
           )}

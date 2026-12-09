@@ -1,19 +1,18 @@
 /**
- * HealthWay Multilingual System - Voice Input & Speech Component (Demand 11)
- * Government of Maharashtra - Integrated Rural Health Platform
- * Supports Marathi (mr-IN), Hindi (hi-IN), and English (en-IN).
- * Strictly zero unicode emojis.
+ * HealthWay Voice Input & Speech Component
+ * Integrated Rural Health Platform
+ * Supports English (en-IN) speech recognition and synthesis.
  */
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { 
-  Mic, 
-  Square, 
-  Volume2, 
-  VolumeX, 
-  RotateCcw, 
-  AlertCircle, 
-  X, 
+import {
+  Mic,
+  Square,
+  Volume2,
+  VolumeX,
+  RotateCcw,
+  AlertCircle,
+  X,
   Command
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -21,36 +20,14 @@ import { useLanguage } from '../../i18n/LanguageContext';
 export const VOICE_SYMPTOM_MAP: Record<string, Record<string, string>> = {
   en: {
     'chest pain': 'chest_pain',
-    'fever': 'high_fever',
-    'cough': 'mild_cough',
-    'headache': 'mild_headache',
+    fever: 'high_fever',
+    cough: 'mild_cough',
+    headache: 'mild_headache',
     'difficulty breathing': 'difficulty_breathing',
-    'vomiting': 'vomiting',
+    vomiting: 'vomiting',
     'stomach pain': 'severe_abdominal',
     'body pain': 'mild_headache',
-    'cold': 'mild_cold'
-  },
-  mr: {
-    'छातीत दुखणे': 'chest_pain',
-    'ताप': 'high_fever',
-    'खोकला': 'mild_cough',
-    'डोकेदुखी': 'mild_headache',
-    'श्वास घेण्यास त्रास': 'difficulty_breathing',
-    'उलटी': 'vomiting',
-    'पोटदुखी': 'severe_abdominal',
-    'अंगदुखी': 'mild_headache',
-    'सर्दी': 'mild_cold'
-  },
-  hi: {
-    'सीने में दर्द': 'chest_pain',
-    'बुखार': 'high_fever',
-    'खांसी': 'mild_cough',
-    'सिरदर्द': 'mild_headache',
-    'सांस लेने में तकलीफ': 'difficulty_breathing',
-    'उल्टी': 'vomiting',
-    'पेट दर्द': 'severe_abdominal',
-    'बदन दर्द': 'mild_headache',
-    'जुकाम': 'mild_cold'
+    cold: 'mild_cold'
   }
 };
 
@@ -69,7 +46,7 @@ export default function VoiceInput({
   continuous = false,
   autoStart = false
 }: VoiceInputProps) {
-  const { t, speechCode, language } = useLanguage();
+  const { t, speechCode } = useLanguage();
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
@@ -80,58 +57,36 @@ export default function VoiceInput({
   const recognitionRef = useRef<any>(null);
   const animIntervalRef = useRef<any>(null);
 
-  useEffect(() => {
-    const supported = typeof window !== 'undefined' && 
-      ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window);
-    setIsSupported(supported);
-    if (autoStart && supported) {
-      startListening();
-    }
-    return () => {
-      if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch {}
+  const detectSymptoms = useCallback(
+    (text: string) => {
+      const map = VOICE_SYMPTOM_MAP.en;
+      const detected: string[] = [];
+      const lowerText = text.toLowerCase();
+
+      Object.entries(map).forEach(([keyword, symptomId]) => {
+        if (lowerText.includes(keyword.toLowerCase())) {
+          detected.push(symptomId);
+        }
+      });
+
+      if (detected.length > 0 && onSymptomDetected) {
+        onSymptomDetected(detected);
       }
-      if (animIntervalRef.current) clearInterval(animIntervalRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isListening) {
-      animIntervalRef.current = setInterval(() => {
-        setAnimLevel(Math.floor(Math.random() * 60) + 20);
-      }, 120);
-    } else {
-      if (animIntervalRef.current) clearInterval(animIntervalRef.current);
-      setAnimLevel(0);
-    }
-  }, [isListening]);
-
-  const detectSymptoms = useCallback((text: string) => {
-    const map = VOICE_SYMPTOM_MAP[language] || VOICE_SYMPTOM_MAP.en;
-    const detected: string[] = [];
-    const lowerText = text.toLowerCase();
-
-    Object.entries(map).forEach(([keyword, symptomId]) => {
-      if (lowerText.includes(keyword.toLowerCase())) {
-        detected.push(symptomId);
-      }
-    });
-
-    if (detected.length > 0 && onSymptomDetected) {
-      onSymptomDetected(detected);
-    }
-    return detected;
-  }, [language, onSymptomDetected]);
+      return detected;
+    },
+    [onSymptomDetected]
+  );
 
   const startListening = useCallback(() => {
     if (!isSupported) return;
 
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) return;
 
     try {
       const recognition = new SpeechRecognition();
-      recognition.lang = speechCode;
+      recognition.lang = speechCode || 'en-IN';
       recognition.continuous = continuous;
       recognition.interimResults = true;
       recognition.maxAlternatives = 3;
@@ -195,11 +150,44 @@ export default function VoiceInput({
     }
   }, [isSupported, speechCode, continuous, detectSymptoms, onResult]);
 
+  useEffect(() => {
+    const supported =
+      typeof window !== 'undefined' &&
+      ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window);
+    setIsSupported(supported);
+    if (autoStart && supported) {
+      startListening();
+    }
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+      }
+      if (animIntervalRef.current) clearInterval(animIntervalRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isListening) {
+      animIntervalRef.current = setInterval(() => {
+        setAnimLevel(Math.floor(Math.random() * 60) + 20);
+      }, 120);
+    } else {
+      if (animIntervalRef.current) clearInterval(animIntervalRef.current);
+      setAnimLevel(0);
+    }
+  }, [isListening]);
+
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
-      } catch {}
+      } catch {
+        // ignore
+      }
       setIsListening(false);
     }
   }, []);
@@ -236,8 +224,9 @@ export default function VoiceInput({
             <span className="text-slate-500 italic ml-1">{interimTranscript}</span>
           )}
           <button
+            type="button"
             onClick={clearTranscript}
-            className="absolute top-3 right-3 p-1 text-slate-400 hover:text-slate-600 rounded-lg transition"
+            className="absolute top-3 right-3 p-1 text-slate-400 hover:text-slate-600 rounded-lg transition cursor-pointer"
             title="Clear text"
           >
             <X className="w-4 h-4" />
@@ -248,11 +237,12 @@ export default function VoiceInput({
       {/* Mic Trigger Section */}
       <div className="flex flex-col items-center gap-3">
         <button
+          type="button"
           onClick={toggleListening}
           aria-label={isListening ? t('voice.tapToStop') : t('voice.tapToSpeak')}
-          className={`w-18 h-18 rounded-full flex items-center justify-center text-white transition duration-300 relative shadow-lg ${
-            isListening 
-              ? 'bg-rose-600 hover:bg-rose-700 scale-105 shadow-rose-500/30 ring-8 ring-rose-500/20' 
+          className={`w-16 h-16 rounded-full flex items-center justify-center text-white transition duration-300 relative shadow-lg cursor-pointer ${
+            isListening
+              ? 'bg-rose-600 hover:bg-rose-700 scale-105 shadow-rose-500/30 ring-8 ring-rose-500/20'
               : 'bg-[#1A4B8C] hover:bg-blue-800 shadow-blue-900/20'
           }`}
         >
@@ -271,7 +261,7 @@ export default function VoiceInput({
                 key={i}
                 className="w-1.5 bg-rose-600 rounded-full transition-all duration-150"
                 style={{
-                  height: `${Math.max(8, Math.min(28, (animLevel * (i + 1)) % 28 + 6))}px`
+                  height: `${Math.max(8, Math.min(28, ((animLevel * (i + 1)) % 28) + 6))}px`
                 }}
               />
             ))}
@@ -291,8 +281,9 @@ export default function VoiceInput({
             <span>{error}</span>
           </div>
           <button
+            type="button"
             onClick={startListening}
-            className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold flex items-center gap-1 shrink-0"
+            className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t('voice.tryAgain')}</span>
@@ -305,11 +296,29 @@ export default function VoiceInput({
 
 /**
  * Text to Speech Component
- * Reads aloud text in Marathi, Hindi, or English.
+ * Reads aloud text in English (en-IN).
  */
 export function TextToSpeech({ text, autoPlay = false }: { text: string; autoPlay?: boolean }) {
   const { speechCode, t } = useLanguage();
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const speak = useCallback(() => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = speechCode || 'en-IN';
+    utterance.rate = 0.88;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  }, [text, speechCode]);
 
   useEffect(() => {
     if (autoPlay && text) {
@@ -320,25 +329,7 @@ export function TextToSpeech({ text, autoPlay = false }: { text: string; autoPla
         window.speechSynthesis.cancel();
       }
     };
-  }, [text]);
-
-  const speak = useCallback(() => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = speechCode;
-    utterance.rate = 0.88; // Rural pace calibrated for comprehension
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
-
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
-  }, [text, speechCode]);
+  }, [text, autoPlay, speak]);
 
   const stop = () => {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -353,11 +344,10 @@ export function TextToSpeech({ text, autoPlay = false }: { text: string; autoPla
 
   return (
     <button
+      type="button"
       onClick={isSpeaking ? stop : speak}
-      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-        isSpeaking
-          ? 'bg-rose-600 hover:bg-rose-700 text-white'
-          : 'bg-[#1A4B8C] hover:bg-blue-800 text-white'
+      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+        isSpeaking ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-[#1A4B8C] hover:bg-blue-800 text-white'
       }`}
     >
       {isSpeaking ? (
@@ -377,7 +367,7 @@ export function TextToSpeech({ text, autoPlay = false }: { text: string; autoPla
 
 /**
  * Voice Command Bar
- * Hands-free speech control for rural portals.
+ * Hands-free speech control for portals.
  */
 export function VoiceCommandBar({ commands }: { commands: Record<string, () => void> }) {
   const { t } = useLanguage();
@@ -399,22 +389,17 @@ export function VoiceCommandBar({ commands }: { commands: Record<string, () => v
     <div className="flex flex-col gap-2 p-3 bg-slate-50 border border-[#CFD8DC] rounded-2xl">
       <div className="flex items-center justify-between">
         <button
+          type="button"
           onClick={() => setIsActive(!isActive)}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-            isActive
-              ? 'bg-rose-600 text-white'
-              : 'bg-[#1C2B3A] text-white hover:bg-slate-800'
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+            isActive ? 'bg-rose-600 text-white' : 'bg-[#1C2B3A] text-white hover:bg-slate-800'
           }`}
         >
           <Command className="w-3.5 h-3.5" />
           <span>{isActive ? 'Listening...' : t('voice.voiceCommands')}</span>
         </button>
 
-        {lastCommand && (
-          <span className="text-[11px] text-[#546E7A] italic">
-            Heard: "{lastCommand}"
-          </span>
-        )}
+        {lastCommand && <span className="text-[11px] text-[#546E7A] italic">Heard: &quot;{lastCommand}&quot;</span>}
       </div>
 
       {isActive && (
@@ -428,4 +413,3 @@ export function VoiceCommandBar({ commands }: { commands: Record<string, () => v
     </div>
   );
 }
-

@@ -22,7 +22,6 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import { evaluateVitalsAlert, VitalsReading } from '../../services/vitalsService';
 import { FIELD_REFERRAL_SLAS } from '../../services/fieldTriageService';
@@ -31,7 +30,6 @@ import { PMSMA_SCHEDULE, DANGER_SIGNS_CATALOG } from '../../data/ashaData';
 export const HighRiskPregnancyScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { language } = useLanguage();
 
   const beneficiaryId = route.params?.beneficiaryId || 'PT-ANC-POOJA';
   const patientName = route.params?.patientName || 'Pooja Sachin Jadhav';
@@ -94,8 +92,8 @@ export const HighRiskPregnancyScreen: React.FC = () => {
         referralId: 'REF-ANC-2026-042',
         patientId: beneficiaryId,
         patientName,
-        fromFacilityId: 'FAC007', // Sub-Centre Tapola
-        toFacilityId: 'FAC001', // District Hospital Satara
+        fromFacilityId: 'FAC007', // Sub-Centre North
+        toFacilityId: 'FAC001', // Central District Hospital
         specialty: 'Obstetric High-Risk ICU',
         urgency: 'IMMEDIATE',
         slaMinutes: FIELD_REFERRAL_SLAS.IMMEDIATE, // 60 mins
@@ -121,7 +119,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'उच्च जोखीम प्रसूतीपूर्व तपासणी' : 'High-Risk Pregnancy & ANC'}
+        title="High-Risk Pregnancy & ANC"
         subtitle="PMSMA Protocol · Danger Signs & Vitals"
         showBack={true}
         onBack={() => navigation.goBack()}
@@ -138,7 +136,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.patientNameText}>{patientName}</Text>
-              <Text style={styles.patientMetaText}>ID: {beneficiaryId} · Sub-Centre Tapola</Text>
+              <Text style={styles.patientMetaText}>ID: {beneficiaryId} · Sub-Centre North</Text>
             </View>
             {isHighRisk && (
               <Badge
@@ -153,9 +151,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
         {/* 1. Gestational Age & Trimester Tracker (F28-1) */}
         <Card variant="elevated" style={styles.sectionCard}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.sectionTitle}>
-              {language === 'mr' ? 'गर्भधारणा वय व त्रैमासिक' : 'Gestational Age & Trimester'}
-            </Text>
+            <Text style={styles.sectionTitle}>Gestational Age & Trimester</Text>
             <Badge label={`Trimester ${trimester}`} variant="primary" size="sm" />
           </View>
 
@@ -169,7 +165,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
 
             <View style={styles.weeksDisplay}>
               <Text style={styles.weeksNumber}>{gestationalWeeks}</Text>
-              <Text style={styles.weeksUnit}>{language === 'mr' ? 'आठवडे' : 'Weeks'}</Text>
+              <Text style={styles.weeksUnit}>Weeks</Text>
             </View>
 
             <TouchableOpacity
@@ -204,7 +200,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
         <Card variant="elevated" style={[styles.sectionCard, selectedDangerSigns.length > 0 && styles.dangerCardBorder]}>
           <View style={styles.cardHeaderRow}>
             <Text style={[styles.sectionTitle, { color: colors.status.error }]}>
-              {language === 'mr' ? 'धोक्याची लक्षणे तपासणी' : 'Clinical Danger Signs Checklist'}
+              Clinical Danger Signs Checklist
             </Text>
             <Badge
               label={`${selectedDangerSigns.length} Detected`}
@@ -214,9 +210,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
           </View>
 
           <Text style={styles.checklistInstruction}>
-            {language === 'mr'
-              ? 'खालीलपैकी कोणतेही लक्षण आढळल्यास त्वरित उच्च जोखीम म्हणून नोंद होते:'
-              : 'Select all signs observed during field inspection. Any sign triggers High-Risk flag.'}
+            Select all signs observed during field inspection. Any sign triggers High-Risk flag.
           </Text>
 
           {DANGER_SIGNS_CATALOG.map((sign) => {
@@ -233,7 +227,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dangerSignTitle, isChecked && styles.dangerSignTitleChecked]}>
-                    {language === 'mr' ? sign.labelMr : sign.labelEn}
+                    {sign.labelEn}
                   </Text>
                   <Text style={styles.dangerSignDesc}>{sign.guidanceEn}</Text>
                 </View>
@@ -245,9 +239,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
         {/* 3. Vitals & Blood Pressure Logging (F28-3) */}
         <Card variant="elevated" style={styles.sectionCard}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.sectionTitle}>
-              {language === 'mr' ? 'शारीरिक निर्देशक (रक्तदाब व वाइटल्स)' : 'Vitals & Blood Pressure'}
-            </Text>
+            <Text style={styles.sectionTitle}>Vitals & Blood Pressure</Text>
             <Badge
               label={vitalsResult.color}
               variant={vitalsResult.color === 'RED' ? 'danger' : vitalsResult.color === 'YELLOW' ? 'warning' : 'success'}
@@ -338,7 +330,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
                     : 'HIGH-RISK PREGNANCY SURVEILLANCE'}
                 </Text>
                 <Text style={styles.escalationDesc}>
-                  Patient presents with critical blood pressure / danger signs. Generate immediate 1-hour SLA referral to DH Satara Obstetric ICU.
+                  Patient presents with critical blood pressure / danger signs. Generate immediate 1-hour SLA referral to Central DH Obstetric ICU.
                 </Text>
               </View>
             </View>
@@ -356,9 +348,7 @@ export const HighRiskPregnancyScreen: React.FC = () => {
 
         {/* 5. PMSMA 4-Visit ANC Schedule (F28-4) */}
         <Card variant="elevated" style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>
-            {language === 'mr' ? 'PMSMA ४-तपासणी वेळापत्रक' : 'PMSMA 4-Visit ANC Schedule'}
-          </Text>
+          <Text style={styles.sectionTitle}>PMSMA 4-Visit ANC Schedule</Text>
 
           {PMSMA_SCHEDULE.map((visit) => {
             const isDone = completedVisits.includes(visit.visitNo);
@@ -448,10 +438,10 @@ export const HighRiskPregnancyScreen: React.FC = () => {
                   Patient: <Text style={styles.fieldBold}>{generatedReferral.patientName}</Text> ({beneficiaryId})
                 </Text>
                 <Text style={styles.referralField}>
-                  Origin: <Text style={styles.fieldBold}>Sub-Centre Tapola (FAC007)</Text>
+                  Origin: <Text style={styles.fieldBold}>Sub-Centre North (FAC007)</Text>
                 </Text>
                 <Text style={styles.referralField}>
-                  Destination: <Text style={styles.fieldBold}>District Hospital Satara (FAC001)</Text>
+                  Destination: <Text style={styles.fieldBold}>Central District Hospital (FAC001)</Text>
                 </Text>
                 <Text style={styles.referralField}>
                   Specialty: <Text style={styles.fieldBold}>{generatedReferral.specialty}</Text>

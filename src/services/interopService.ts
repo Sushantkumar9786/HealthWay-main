@@ -1,5 +1,5 @@
 /**
- * HealthWay - Interoperable Health Records Engine (Demand 13)
+ * HealthWay - Interoperable Health Records Engine
  * Implements Ayushman Bharat Digital Mission (ABDM) Milestone 1, 2 & 3 Compliance,
  * HL7 FHIR R4 Clinical Document Bundle Generator & Validator,
  * National Health Mission HMIS (Forms 1-12) Monthly Indicator Aggregator,
@@ -42,7 +42,6 @@ export interface HmisIndicator {
   code: string; // e.g. "HMIS-M1"
   formNumber: string; // e.g. "Form 1"
   nameEn: string;
-  nameMr: string;
   category: 'Maternal Health' | 'Child Health' | 'Immunization' | 'Communicable Diseases' | 'OPD & Telehealth';
   target: number;
   achieved: number;
@@ -70,7 +69,6 @@ export interface ExternalSystemInfo {
   systemCode: 'ABDM' | 'NHM' | 'HMIS' | 'MCTS' | 'NIKSHAY' | 'COWIN' | 'NCD';
   systemName: string;
   descriptionEn: string;
-  descriptionMr: string;
   baseUrl: string;
   authType: 'OAuth 2.0' | 'API Key' | 'mTLS' | 'Bearer Token';
   status: 'ACTIVE' | 'CONNECTED' | 'DISCONNECTED' | 'DEGRADED';
@@ -150,9 +148,9 @@ export class InteropService {
   /**
    * Generates a fully compliant HL7 FHIR R4 Bundle conforming to ABDM NRCES Profiles
    */
-  public static generateFhirR4Bundle(patientData?: any): FhirBundle {
+  public static generateFhirR4Bundle(_patientData?: any): FhirBundle {
     const timestamp = new Date().toISOString();
-    const bundleId = `HW-FHIR-MH-${Date.now()}`;
+    const bundleId = `HW-FHIR-DOC-${Date.now()}`;
 
     const patientResource = {
       resourceType: 'Patient',
@@ -165,7 +163,7 @@ export class InteropService {
       identifier: [
         {
           system: 'https://healthid.ndhm.gov.in',
-          value: 'MH-PN-24-00000001',
+          value: 'HW-24-00000001',
         },
         {
           system: 'https://uidai.gov.in',
@@ -185,8 +183,8 @@ export class InteropService {
         {
           line: ['Sub-Centre Vadgaon, Shirur'],
           city: 'Shirur',
-          district: 'Pune',
-          state: 'Maharashtra',
+          district: 'Central District',
+          state: 'HealthWay Care Network',
           postalCode: '412210',
           country: 'IND',
         },
@@ -210,7 +208,7 @@ export class InteropService {
         display: 'Sunita Ramchandra Jadhav',
       },
       serviceProvider: {
-        display: 'Primary Health Centre Wagholi (Govt of Maharashtra)',
+        display: 'Primary Health Centre Wagholi (HealthWay Network)',
       },
       period: {
         start: '2024-06-15T09:30:00+05:30',
@@ -312,7 +310,7 @@ export class InteropService {
         profile: ['https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle'],
       },
       identifier: {
-        system: 'https://healthway.maharashtra.gov.in/fhir',
+        system: 'https://healthway.example.org/fhir',
         value: bundleId,
       },
       type: 'document',
@@ -338,7 +336,6 @@ export class InteropService {
         code: 'HMIS-M1',
         formNumber: 'Form 1.1',
         nameEn: 'Total Antenatal Care (ANC) Registrations',
-        nameMr: 'एकूण नोंदणीकृत गरोदर माता (ANC)',
         category: 'Maternal Health',
         target: 1200,
         achieved: 1142,
@@ -350,7 +347,6 @@ export class InteropService {
         code: 'HMIS-M2',
         formNumber: 'Form 1.4',
         nameEn: 'High-Risk Pregnancies Tracked & Escorted',
-        nameMr: 'शोधलेल्या व पाठपुरावा केलेल्या उच्च जोखीम माता',
         category: 'Maternal Health',
         target: 180,
         achieved: 168,
@@ -362,7 +358,6 @@ export class InteropService {
         code: 'HMIS-M3',
         formNumber: 'Form 2.1',
         nameEn: 'Institutional Deliveries at Public Health Facilities',
-        nameMr: 'शासकीय रुग्णालयांमधील संस्थात्मक प्रसूती',
         category: 'Maternal Health',
         target: 450,
         achieved: 438,
@@ -374,7 +369,6 @@ export class InteropService {
         code: 'HMIS-M4',
         formNumber: 'Form 3.2',
         nameEn: 'Full Immunization Coverage (Infants 9-11 Months)',
-        nameMr: 'संपूर्ण लसीकरण झालेले बालके (० ते १ वर्ष)',
         category: 'Immunization',
         target: 950,
         achieved: 924,
@@ -386,7 +380,6 @@ export class InteropService {
         code: 'HMIS-M5',
         formNumber: 'Form 6.1',
         nameEn: 'Outpatient Attendance (Total OPD Consultations)',
-        nameMr: 'बाह्यरुग्ण तपासणी (एकूण ओपीडी संख्या)',
         category: 'OPD & Telehealth',
         target: 15000,
         achieved: 14820,
@@ -398,7 +391,6 @@ export class InteropService {
         code: 'HMIS-M6',
         formNumber: 'Form 6.5',
         nameEn: 'Teleconsultations via HealthWay / eSanjeevani',
-        nameMr: 'हेल्थवे द्वारे यशस्वी दूर सल्लामसलत (Teleconsults)',
         category: 'OPD & Telehealth',
         target: 3000,
         achieved: 3421,
@@ -410,7 +402,6 @@ export class InteropService {
         code: 'HMIS-M7',
         formNumber: 'Form 7.2',
         nameEn: 'NCD Universal Screening (Hypertension & Diabetes)',
-        nameMr: 'असंगर्गजन्य रोग तपासणी (३०+ वयोगट)',
         category: 'Communicable Diseases',
         target: 5200,
         achieved: 4890,
@@ -422,7 +413,6 @@ export class InteropService {
         code: 'HMIS-M8',
         formNumber: 'Form 8.1',
         nameEn: 'TB Notifications on Nikshay Portal with DBT Linking',
-        nameMr: 'निक्षय पोर्टलवर नोंदणीकृत व पोषण सहाय्य जोडलेले क्षयरुग्ण',
         category: 'Communicable Diseases',
         target: 65,
         achieved: 62,
@@ -439,12 +429,12 @@ export class InteropService {
   public static getAbdmConsentArtefacts(): AbdmConsentArtefact[] {
     return [
       {
-        consentId: 'CONSENT-MH-2024-0019',
-        patientAbhaId: 'MH-PN-24-00000001',
+        consentId: 'CONSENT-HW-2024-0019',
+        patientAbhaId: 'HW-24-00000001',
         patientName: 'Sunita Ramchandra Jadhav',
         purpose: 'Care Management / Treatment',
-        hipName: 'PHC Shirur (Govt of MH)',
-        hiuName: 'District Hospital Pune (Tertiary Referral)',
+        hipName: 'PHC Shirur (HealthWay Network)',
+        hiuName: 'Central District Hospital (Tertiary Referral)',
         dataTypes: ['OPConsultation', 'DiagnosticReport', 'Prescription'],
         status: 'GRANTED',
         grantedAt: '15 Jun 2024, 09:45 AM',
@@ -452,12 +442,12 @@ export class InteropService {
         digitalSignature: 'SHA256:7f9a2b4c6e8d1a3f5b7e9c1d3f5a7b9e2c4d6f8a',
       },
       {
-        consentId: 'CONSENT-MH-2024-0020',
-        patientAbhaId: 'MH-PN-24-00000001',
+        consentId: 'CONSENT-HW-2024-0020',
+        patientAbhaId: 'HW-24-00000001',
         patientName: 'Sunita Ramchandra Jadhav',
         purpose: 'Emergency Medical Care',
-        hipName: 'District Hospital Pune',
-        hiuName: '108 MEMS Emergency Trauma Bay',
+        hipName: 'Central District Hospital',
+        hiuName: '108 HealthWay Emergency Trauma Bay',
         dataTypes: ['OPConsultation', 'WellnessRecord'],
         status: 'GRANTED',
         grantedAt: '01 Jun 2024, 10:00 AM',
@@ -472,12 +462,11 @@ export class InteropService {
    */
   public static generateHmisCsv(): string {
     const indicators = this.getHmisMonthlyReport();
-    const headers = ['Code', 'Form', 'Indicator Name (English)', 'Indicator Name (Marathi)', 'Category', 'Target', 'Achieved', 'Performance (%)', 'Reporting Month'];
+    const headers = ['Code', 'Form', 'Indicator Name', 'Category', 'Target', 'Achieved', 'Performance (%)', 'Reporting Month'];
     const rows = indicators.map((ind) => [
       `"${ind.code}"`,
       `"${ind.formNumber}"`,
       `"${ind.nameEn}"`,
-      `"${ind.nameMr}"`,
       `"${ind.category}"`,
       ind.target,
       ind.achieved,
@@ -498,7 +487,6 @@ export class InteropService {
         systemCode: 'ABDM',
         systemName: 'Ayushman Bharat Digital Mission (NHA)',
         descriptionEn: 'National digital health backbone, ABHA creation, electronic consent and federated health records exchange.',
-        descriptionMr: 'राष्ट्रीय डिजिटल आरोग्य प्रणाली, ABHA नोंदणी, संमती व्यवस्थापन आणि सुरक्षित आरोग्य माहिती देवाणघेवाण.',
         baseUrl: 'https://gateway.abdm.gov.in/v0.5',
         authType: 'OAuth 2.0',
         status: 'ACTIVE',
@@ -512,7 +500,6 @@ export class InteropService {
         systemCode: 'NHM',
         systemName: 'National Health Mission Portal',
         descriptionEn: 'Central portal for national health program reporting, reproductive child health, and grant utilization.',
-        descriptionMr: 'राष्ट्रीय आरोग्य अभियान अहवाल, माता-बाल आरोग्य आणि अनुदान विनियोग मध्यवर्ती पोर्टल.',
         baseUrl: 'https://nhm.gov.in/api/v2',
         authType: 'API Key',
         status: 'CONNECTED',
@@ -525,8 +512,7 @@ export class InteropService {
         systemId: 'SYS-HMIS-03',
         systemCode: 'HMIS',
         systemName: 'Health Management Information System (MoHFW)',
-        descriptionEn: 'Government of India monthly facility reporting portal for Forms 1 through 12 across 847 public health units.',
-        descriptionMr: 'भारत सरकार मासिक आरोग्य अहवाल पोर्टल (प्रपत्र १ ते १२) - जिल्ह्यातील सर्व शासकीय केंद्रांसाठी.',
+        descriptionEn: 'Monthly facility reporting portal for Forms 1 through 12 across 847 public health units.',
         baseUrl: 'https://hmis.mohfw.gov.in/gateway',
         authType: 'API Key',
         status: 'CONNECTED',
@@ -540,7 +526,6 @@ export class InteropService {
         systemCode: 'MCTS',
         systemName: 'Mother & Child Tracking System',
         descriptionEn: 'Name-based tracking of pregnant women and infants for complete antenatal care and immunization scheduling.',
-        descriptionMr: 'गरोदर माता आणि नवजात बालकांची नावावर आधारित ऑनलाइन नोंदणी व लसीकरण ट्रॅकिंग.',
         baseUrl: 'https://rch.nhm.gov.in/mcts/api',
         authType: 'OAuth 2.0',
         status: 'CONNECTED',
@@ -554,7 +539,6 @@ export class InteropService {
         systemCode: 'NIKSHAY',
         systemName: 'Nikshay TB Portal & DBT Disbursal',
         descriptionEn: 'National Tuberculosis Elimination Program tracking, CBNAAT test registration, and Nikshay Poshan Yojana Direct Benefit Transfers.',
-        descriptionMr: 'राष्ट्रीय क्षयरोग निर्मूलन कार्यक्रम, CBNAAT चाचणी नोंद आणि निक्षय पोषण योजना थेट बँक खात्यात मदत.',
         baseUrl: 'https://nikshay.in/api/v1',
         authType: 'Bearer Token',
         status: 'CONNECTED',
@@ -568,7 +552,6 @@ export class InteropService {
         systemCode: 'COWIN',
         systemName: 'CoWIN / Universal Immunization Platform (U-WIN)',
         descriptionEn: 'National digital vaccination registry, automated beneficiary badge issuance and QR-verifiable vaccination certificates.',
-        descriptionMr: 'राष्ट्रीय डिजिटल लसीकरण नोंदवही, लाभार्थी डिजिटल प्रमाणपत्र व त्वरित क्यूआर पडताळणी.',
         baseUrl: 'https://api.cowin.gov.in/public/v2',
         authType: 'Bearer Token',
         status: 'CONNECTED',
@@ -582,7 +565,6 @@ export class InteropService {
         systemCode: 'NCD',
         systemName: 'National NCD Portal (Hypertension & Diabetes)',
         descriptionEn: 'Population-based universal screening for Non-Communicable Diseases in 30+ adults with referral tracking.',
-        descriptionMr: '३० वर्षांवरील नागरिकांची उच्च रक्तदाब, मधुमेह व कर्करोग सार्वत्रिक आरोग्य तपासणी आणि संदर्भ सेवा.',
         baseUrl: 'https://ncd.nhp.gov.in/api',
         authType: 'API Key',
         status: 'CONNECTED',
@@ -594,9 +576,6 @@ export class InteropService {
     ];
   }
 
-  /**
-   * MCTS Program Report
-   */
   public static getMctsReport(): MctsReportData {
     return {
       reportingMonth: 'June 2024',
@@ -609,9 +588,6 @@ export class InteropService {
     };
   }
 
-  /**
-   * Nikshay TB Surveillance Report
-   */
   public static getNikshayReport(): NikshayReportData {
     return {
       reportingMonth: 'June 2024',
@@ -625,9 +601,6 @@ export class InteropService {
     };
   }
 
-  /**
-   * NCD Universal Screening Report
-   */
   public static getNcdReport(): NcdReportData {
     return {
       reportingMonth: 'June 2024',
@@ -640,16 +613,10 @@ export class InteropService {
     };
   }
 
-  /**
-   * Failed Sync Queue
-   */
   public static getFailedQueue(): SyncQueueItem[] {
     return this.failedSyncQueue;
   }
 
-  /**
-   * Retry all failed queue items
-   */
   public static async retryFailedQueue(): Promise<{ recoveredCount: number; remainingCount: number }> {
     await new Promise((res) => setTimeout(res, 600));
     const count = this.failedSyncQueue.length;
@@ -660,9 +627,6 @@ export class InteropService {
     };
   }
 
-  /**
-   * Test Connection with external system
-   */
   public static async testSystemConnection(systemCode: string): Promise<{ success: boolean; latencyMs: number; message: string }> {
     await new Promise((res) => setTimeout(res, 400));
     const latency = Math.floor(80 + Math.random() * 120);

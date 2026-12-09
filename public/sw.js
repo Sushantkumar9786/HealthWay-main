@@ -1,6 +1,6 @@
 /**
  * HealthWay Service Worker - Low-Connectivity & Offline PWA
- * Government of Maharashtra - Department of Public Health
+ * Integrated Rural Healthcare Access Platform
  * Strictly zero unicode emojis.
  */
 
@@ -214,7 +214,7 @@ self.addEventListener('push', (event) => {
   try {
     const data = event.data.json();
     event.waitUntil(
-      self.registration.showNotification(data.title || 'HealthWay Maharashtra', {
+      self.registration.showNotification(data.title || 'HealthWay', {
         body: data.body || 'New operational update received.',
         icon: '/logo.png',
         badge: '/favicon.png',

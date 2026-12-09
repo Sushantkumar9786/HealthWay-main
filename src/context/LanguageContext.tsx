@@ -1,6 +1,6 @@
 /**
  * HealthWay Language Context Bridge
- * Re-exports upgraded multilingual context supporting English, Marathi, and Hindi.
+ * Re-exports the English-only LanguageContext API.
  */
 
 export * from '../i18n/LanguageContext';

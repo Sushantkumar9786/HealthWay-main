@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { RefreshCw, CheckCircle2, Database, AlertTriangle } from 'lucide-react';
 import { useOffline } from '../../hooks/useOffline';
-import { useLanguage } from '../../context/LanguageContext';
 import OfflineNotice from './OfflineNotice';
 
 interface OfflineFormProps {
   children: React.ReactNode;
   formType: string;
-  formNameMr?: string;
   submitUrl: string;
   method?: 'POST' | 'PUT' | 'PATCH';
   onSubmitSuccess?: (result: any) => void;
@@ -16,12 +14,10 @@ interface OfflineFormProps {
 export default function OfflineForm({
   children,
   formType,
-  formNameMr,
   submitUrl,
   method = 'POST',
   onSubmitSuccess
 }: OfflineFormProps) {
-  const { lang } = useLanguage();
   const { submitData } = useOffline();
   const [submissionStatus, setSubmissionStatus] = useState<
     'idle' | 'submitting' | 'synced_online' | 'queued_offline' | 'error'
@@ -35,23 +31,15 @@ export default function OfflineForm({
 
       if (res.online && res.success) {
         setSubmissionStatus('synced_online');
-        setFeedbackMessage(
-          lang === 'mr'
-            ? 'नोंद थेट राज्य सर्व्हरवर यशस्वीरित्या सबमिट केली गेली.'
-            : 'Record submitted and verified online with state database.'
-        );
+        setFeedbackMessage('Record submitted and verified online with HealthWay database.');
       } else if (res.queued) {
         setSubmissionStatus('queued_offline');
         setFeedbackMessage(
-          lang === 'mr'
-            ? 'ऑफलाइन मोड: माहिती स्थानिक कॅशमध्ये सुरक्षित जतन केली गेली. ऑनलाइन येताच सिंक होईल.'
-            : 'Offline Mode: Data saved locally. Will synchronize automatically upon reconnection.'
+          'Offline Mode: Data saved locally. It will synchronize automatically upon reconnection.'
         );
       } else {
         setSubmissionStatus('error');
-        setFeedbackMessage(
-          lang === 'mr' ? 'माहिती जतन करताना अडचण आली.' : 'Error saving record. Please retry.'
-        );
+        setFeedbackMessage('Error saving record. Please retry.');
       }
 
       if (onSubmitSuccess) {
@@ -63,22 +51,20 @@ export default function OfflineForm({
       }, 6000);
     } catch {
       setSubmissionStatus('error');
-      setFeedbackMessage(
-        lang === 'mr' ? 'तांत्रिक त्रुटी आढळली.' : 'Unexpected transaction fault.'
-      );
+      setFeedbackMessage('Unexpected transaction fault.');
       setTimeout(() => setSubmissionStatus('idle'), 5000);
     }
   };
 
   return (
     <div className="space-y-4">
-      <OfflineNotice formName={formType} formNameMr={formNameMr} />
+      <OfflineNotice formName={formType} />
 
       {/* Submission Feedback Banner */}
       {submissionStatus === 'submitting' && (
         <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-2 text-xs text-blue-900 font-semibold animate-pulse">
           <RefreshCw className="w-4 h-4 animate-spin text-[#1A4B8C]" />
-          <span>{lang === 'mr' ? 'माहिती जतन करत आहे...' : 'Processing submission...'}</span>
+          <span>Processing submission...</span>
         </div>
       )}
 

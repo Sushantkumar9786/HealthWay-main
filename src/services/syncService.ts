@@ -1,6 +1,6 @@
 /**
- * HealthWay Data Synchronization Engine (Demand 10)
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay Data Synchronization Engine
+ * HealthWay - Integrated Rural Health Platform
  * Background sync, network quality monitoring, offline queueing, and low-bandwidth payload compression.
  * Strictly zero unicode emojis.
  */

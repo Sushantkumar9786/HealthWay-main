@@ -30,7 +30,7 @@ export type AshaStackParamList = {
   AshaFieldDashboard: undefined;
   BeneficiaryRegistration: { initialVillage?: string; beneficiaryId?: string } | undefined;
   HighRiskPregnancy: { beneficiaryId?: string; patientName?: string } | undefined;
-  VoiceIntake: { patientId?: string; language?: 'mr' | 'hi' | 'en' } | undefined;
+  VoiceIntake: { patientId?: string; language?: 'en' } | undefined;
   FieldTriage: {
     patientId?: string;
     prefillComplaint?: string;

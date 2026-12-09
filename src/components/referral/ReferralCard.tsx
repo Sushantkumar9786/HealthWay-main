@@ -15,7 +15,6 @@ import {
   Stethoscope, 
   ExternalLink 
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { ReferralItem, ReferralStage, STAGES_ORDER, STAGE_CONFIGS } from '../../services/referralService';
 import { getUrgencyBadge, getStageBadge } from '../../utils/notificationUtils';
 
@@ -36,10 +35,8 @@ export default function ReferralCard({
   onAlertAsha,
   showActions = true
 }: ReferralCardProps) {
-  const { lang } = useLanguage();
-
-  const urgencyBadge = getUrgencyBadge(referral.urgency, lang);
-  const stageBadge = getStageBadge(referral.stage, lang);
+  const urgencyBadge = getUrgencyBadge(referral.urgency, 'en');
+  const stageBadge = getStageBadge(referral.stage, 'en');
 
   const currentStageIdx = STAGES_ORDER.indexOf(referral.stage);
   const nextStage = currentStageIdx >= 0 && currentStageIdx < STAGES_ORDER.length - 1 
@@ -62,7 +59,7 @@ export default function ReferralCard({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-sm font-bold text-[#1C2B3A]">
-                {lang === 'mr' ? referral.patientNameMr : referral.patientNameEn}
+                {referral.patientNameEn}
               </h4>
               <span className="font-mono text-xs font-semibold text-[#1A4B8C] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
                 {referral.id}
@@ -84,7 +81,7 @@ export default function ReferralCard({
           {referral.isOverdue && referral.stage !== 'COMPLETED' && (
             <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300 flex items-center gap-1 animate-pulse">
               <AlertTriangle className="w-3 h-3 text-red-600" />
-              <span>{lang === 'mr' ? `मुदत उलटली (${referral.overdueHours || 1}h+)` : `Overdue (${referral.overdueHours || 1}h+)`}</span>
+              <span>Overdue ({referral.overdueHours || 1}h+)</span>
             </span>
           )}
 
@@ -99,28 +96,28 @@ export default function ReferralCard({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-[#CFD8DC]/70 text-xs">
         <div>
           <span className="text-[10px] font-bold uppercase text-[#546E7A] block">
-            {lang === 'mr' ? 'रेफर करणारे केंद्र (Origin):' : 'Referring Facility:'}
+            Referring Facility:
           </span>
-          <strong className="text-[#1C2B3A]">{lang === 'mr' ? referral.referringFacilityMr : referral.referringFacilityEn}</strong>
-          <p className="text-[11px] text-[#546E7A]">{lang === 'mr' ? referral.referringDoctorMr : referral.referringDoctorEn}</p>
+          <strong className="text-[#1C2B3A]">{referral.referringFacilityEn}</strong>
+          <p className="text-[11px] text-[#546E7A]">{referral.referringDoctorEn}</p>
         </div>
 
         <div>
           <span className="text-[10px] font-bold uppercase text-[#546E7A] block">
-            {lang === 'mr' ? 'रेफर केलेले रुग्णालय व विभाग (Destination):' : 'Target Hospital & Department:'}
+            Target Hospital & Department:
           </span>
-          <strong className="text-[#1A4B8C]">{lang === 'mr' ? referral.targetHospitalNameMr : referral.targetHospitalNameEn}</strong>
-          <p className="text-[11px] text-[#1A4B8C] font-semibold">{lang === 'mr' ? referral.departmentMr : referral.departmentEn}</p>
+          <strong className="text-[#1A4B8C]">{referral.targetHospitalNameEn}</strong>
+          <p className="text-[11px] text-[#1A4B8C] font-semibold">{referral.departmentEn}</p>
         </div>
       </div>
 
       {/* Clinical Indication & Reason */}
       <div className="text-xs space-y-1">
         <span className="text-[10px] font-bold uppercase text-[#546E7A]">
-          {lang === 'mr' ? 'क्लिनिकल इंडिकेशन व कारण:' : 'Clinical Indication:'}
+          Clinical Indication:
         </span>
         <p className="text-[#1C2B3A] font-medium leading-relaxed">
-          {lang === 'mr' ? referral.primaryReasonMr : referral.primaryReasonEn}
+          {referral.primaryReasonEn}
         </p>
         {referral.provisionalDiagnosis && (
           <span className="inline-block text-[11px] text-[#546E7A] bg-slate-100 px-2 py-0.5 rounded font-mono">
@@ -156,15 +153,15 @@ export default function ReferralCard({
           <div className="flex items-center justify-between font-bold text-[11px] text-emerald-900">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{lang === 'mr' ? 'तज्ञ डॉक्टरांचा अभिप्राय व काऊंटर-रेफरल:' : 'Specialist Counter-Referral Summary:'}</span>
+              <span>Specialist Counter-Referral Summary:</span>
             </span>
             <span>{referral.feedback.receivingDoctorName}</span>
           </div>
           <p className="text-[11px] text-emerald-900">
-            <strong>{lang === 'mr' ? 'निदान:' : 'Diagnosis:'}</strong> {lang === 'mr' ? referral.feedback.finalDiagnosisMr : referral.feedback.finalDiagnosisEn}
+            <strong>Diagnosis:</strong> {referral.feedback.finalDiagnosisEn}
           </p>
           <p className="text-[11px] text-emerald-800">
-            <strong>{lang === 'mr' ? 'सल्ला:' : 'Advice:'}</strong> {lang === 'mr' ? referral.feedback.counterReferralAdviceMr : referral.feedback.counterReferralAdviceEn}
+            <strong>Advice:</strong> {referral.feedback.counterReferralAdviceEn}
           </p>
         </div>
       )}
@@ -179,7 +176,7 @@ export default function ReferralCard({
               className="px-2.5 py-1.5 rounded-lg border border-[#CFD8DC] text-slate-700 hover:bg-slate-50 text-[11px] font-bold flex items-center gap-1.5"
             >
               <Printer className="w-3.5 h-3.5 text-slate-500" />
-              <span>{lang === 'mr' ? 'स्लिप प्रिंट करा' : 'Print Slip'}</span>
+              <span>Print Slip</span>
             </button>
 
             {onSelect && (
@@ -189,7 +186,7 @@ export default function ReferralCard({
                 className="px-2.5 py-1.5 rounded-lg border border-blue-200 text-[#1A4B8C] hover:bg-blue-50 text-[11px] font-bold flex items-center gap-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'सविस्तर पहा' : 'View Pipeline'}</span>
+                <span>View Pipeline</span>
               </button>
             )}
           </div>
@@ -200,10 +197,10 @@ export default function ReferralCard({
               <a
                 href={`tel:${referral.patientPhone}`}
                 className="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs"
-                title={lang === 'mr' ? `रुग्णास कॉल करा (${referral.patientPhone})` : `Call Patient (${referral.patientPhone})`}
+                title={`Call Patient (${referral.patientPhone})`}
               >
                 <PhoneCall className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'रुग्णास कॉल' : 'Call Patient'}</span>
+                <span>Call Patient</span>
               </a>
             )}
 
@@ -215,7 +212,7 @@ export default function ReferralCard({
                 className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'आशा अलर्ट पाठवा' : 'Alert ASHA'}</span>
+                <span>Alert ASHA</span>
               </button>
             )}
 
@@ -226,7 +223,7 @@ export default function ReferralCard({
                 onClick={() => onUpdateStage(referral, nextStage)}
                 className="px-3 py-1.5 rounded-lg bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-[11px] font-bold flex items-center gap-1 shadow-xs"
               >
-                <span>{lang === 'mr' ? `टप्पा पुढे: ${STAGE_CONFIGS[nextStage]?.labelMr.split(' (')[0]}` : `Advance to: ${STAGE_CONFIGS[nextStage]?.labelEn}`}</span>
+                <span>{`Advance to: ${STAGE_CONFIGS[nextStage]?.labelEn}`}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -239,7 +236,7 @@ export default function ReferralCard({
                 className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs"
               >
                 <Stethoscope className="w-3.5 h-3.5" />
-                <span>{referral.feedback ? (lang === 'mr' ? 'फीडबॅक संपादित करा' : 'Edit Feedback') : (lang === 'mr' ? 'तज्ञ फीडबॅक नोंदवा' : 'Doctor Feedback')}</span>
+                <span>{referral.feedback ? 'Edit Feedback' : 'Doctor Feedback'}</span>
               </button>
             )}
           </div>

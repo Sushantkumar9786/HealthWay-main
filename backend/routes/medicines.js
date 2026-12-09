@@ -1,7 +1,7 @@
 /**
  * Medicine & Stock Inventory API Routes
- * Government of Maharashtra - Integrated Rural Health Platform (HealthWay)
- * Essential Drugs List (EDL) & Public Health Facility Inventory
+ * HealthWay - Integrated Rural Health Platform
+ * HealthWay Essential Drugs List (EDL) & Facility Inventory
  * Strictly zero unicode emojis.
  */
 
@@ -10,12 +10,11 @@ const router = express.Router();
 const { MedicineCategories } = require('../models/Medicine');
 const { StockTiers } = require('../models/MedicineStock');
 
-// Seed Essential Drugs List (Maharashtra NHM Formularies)
+// Seed Essential Drugs List (HealthWay Care Network Formularies)
 const medicinesStore = [
   {
     medicineId: 'MED-001',
     nameEn: 'Paracetamol 500mg',
-    nameMr: 'पॅरासिटामॉल ५०० मि.ग्रॅ.',
     genericName: 'Paracetamol',
     category: 'ESSENTIAL',
     form: 'Tablet',
@@ -23,14 +22,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: '1 tablet every 6-8 hours as needed for fever/pain (max 4g/day)',
-    dosageGuidelineMr: 'ताप किंवा वेदनेसाठी दर ६ ते ८ तासांनी १ गोळी (कमाल ४ ग्रॅम/दिवस)',
     coldChain: false,
     minimumStockDefault: 500
   },
   {
     medicineId: 'MED-002',
     nameEn: 'Amoxicillin 500mg',
-    nameMr: 'अमोक्सिसिलिन ५०० मि.ग्रॅ.',
     genericName: 'Amoxicillin',
     category: 'ANTIBIOTIC',
     form: 'Capsule',
@@ -38,14 +35,12 @@ const medicinesStore = [
     unit: 'Capsules',
     program: 'EDL',
     dosageGuidelineEn: '1 capsule 3 times daily after food for 5-7 days',
-    dosageGuidelineMr: 'जेवणानंतर दिवसातून ३ वेळा १ कॅप्सूल सलग ५ ते ७ दिवस',
     coldChain: false,
     minimumStockDefault: 300
   },
   {
     medicineId: 'MED-003',
     nameEn: 'Metformin 500mg',
-    nameMr: 'मेटफॉर्मिन ५०० मि.ग्रॅ.',
     genericName: 'Metformin Hydrochloride',
     category: 'CHRONIC',
     form: 'Tablet',
@@ -53,14 +48,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'NCD',
     dosageGuidelineEn: '1 tablet twice daily with meals for Type 2 Diabetes',
-    dosageGuidelineMr: 'मधुमेह टाइप-२ साठी जेवणासोबत दिवसातून २ वेळा १ गोळी',
     coldChain: false,
     minimumStockDefault: 400
   },
   {
     medicineId: 'MED-004',
     nameEn: 'Amlodipine 5mg',
-    nameMr: 'अम्लोडिपिन ५ मि.ग्रॅ.',
     genericName: 'Amlodipine Besylate',
     category: 'CHRONIC',
     form: 'Tablet',
@@ -68,14 +61,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'NCD',
     dosageGuidelineEn: '1 tablet once daily morning for Hypertension',
-    dosageGuidelineMr: 'उच्च रक्तदाबासाठी दररोज सकाळी १ गोळी',
     coldChain: false,
     minimumStockDefault: 350
   },
   {
     medicineId: 'MED-005',
     nameEn: 'Iron & Folic Acid (IFA) Tablets',
-    nameMr: 'लोह आणि फॉलिक आम्ल गोळ्या',
     genericName: 'Ferrous Sulphate + Folic Acid',
     category: 'MATERNAL',
     form: 'Tablet',
@@ -83,14 +74,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'PMSMA',
     dosageGuidelineEn: '1 tablet daily after meal during pregnancy and lactation',
-    dosageGuidelineMr: 'गरोदरपणात व स्तनपान काळात जेवणानंतर दररोज १ गोळी',
     coldChain: false,
     minimumStockDefault: 800
   },
   {
     medicineId: 'MED-006',
     nameEn: 'Oral Rehydration Salts (ORS) Sachet',
-    nameMr: 'ओआरएस जलसंजीवनी पाकीट',
     genericName: 'WHO Oral Rehydration Salts formula',
     category: 'ESSENTIAL',
     form: 'Sachet',
@@ -98,14 +87,12 @@ const medicinesStore = [
     unit: 'Sachets',
     program: 'EDL',
     dosageGuidelineEn: 'Dissolve entire sachet in 1 litre clean boiled water',
-    dosageGuidelineMr: 'संपूर्ण पाकीट १ लिटर स्वच्छ उकळलेल्या पाण्यात विरघळवा',
     coldChain: false,
     minimumStockDefault: 250
   },
   {
     medicineId: 'MED-007',
     nameEn: 'Albendazole 400mg',
-    nameMr: 'अल्बेंडाझोल ४०० मि.ग्रॅ.',
     genericName: 'Albendazole',
     category: 'ESSENTIAL',
     form: 'Tablet',
@@ -113,14 +100,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: 'Single chewable dose for deworming prophylaxis',
-    dosageGuidelineMr: 'जंतनाशकासाठी चावून खाण्याची एकच गोळी',
     coldChain: false,
     minimumStockDefault: 200
   },
   {
     medicineId: 'MED-008',
     nameEn: 'Azithromycin 500mg',
-    nameMr: 'अझिथ्रोमायसिन ५०० मि.ग्रॅ.',
     genericName: 'Azithromycin Dihydrate',
     category: 'ANTIBIOTIC',
     form: 'Tablet',
@@ -128,14 +113,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: '1 tablet once daily 1 hour before or 2 hours after meals for 3-5 days',
-    dosageGuidelineMr: 'जेवणाच्या १ तास आधी किंवा २ तासांनंतर दररोज १ गोळी सलग ३ ते ५ दिवस',
     coldChain: false,
     minimumStockDefault: 150
   },
   {
     medicineId: 'MED-009',
     nameEn: 'Cetirizine 10mg',
-    nameMr: 'सिट्रिझिन १० मि.ग्रॅ.',
     genericName: 'Cetirizine Hydrochloride',
     category: 'OTC',
     form: 'Tablet',
@@ -143,14 +126,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: '1 tablet at bedtime for allergic rhinitis/urticaria',
-    dosageGuidelineMr: 'अ‍ॅलर्जीसाठी झोपताना १ गोळी',
     coldChain: false,
     minimumStockDefault: 300
   },
   {
     medicineId: 'MED-010',
     nameEn: 'Ciprofloxacin 500mg',
-    nameMr: 'सिप्रोफ्लॉक्सासिन ५०० मि.ग्रॅ.',
     genericName: 'Ciprofloxacin Hydrochloride',
     category: 'ANTIBIOTIC',
     form: 'Tablet',
@@ -158,14 +139,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: '1 tablet twice daily for acute bacterial infections',
-    dosageGuidelineMr: 'जिवाणू संसर्गासाठी दिवसातून २ वेळा १ गोळी',
     coldChain: false,
     minimumStockDefault: 200
   },
   {
     medicineId: 'MED-011',
     nameEn: 'Enalapril 5mg',
-    nameMr: 'एनालाप्रिल ५ मि.ग्रॅ.',
     genericName: 'Enalapril Maleate',
     category: 'CHRONIC',
     form: 'Tablet',
@@ -173,14 +152,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'NCD',
     dosageGuidelineEn: '1 tablet daily for hypertension or heart failure',
-    dosageGuidelineMr: 'हृदयरोग किंवा उच्च रक्तदाबासाठी दररोज १ गोळी',
     coldChain: false,
     minimumStockDefault: 200
   },
   {
     medicineId: 'MED-012',
     nameEn: 'Regular Insulin 40 IU/ml',
-    nameMr: 'रेग्युलर इन्सुलिन ४० आय.यू./मि.लि.',
     genericName: 'Recombinant Human Insulin',
     category: 'EMERGENCY',
     form: 'Injection',
@@ -188,14 +165,12 @@ const medicinesStore = [
     unit: 'Vials',
     program: 'NCD',
     dosageGuidelineEn: 'Subcutaneous injection as directed by medical officer; keep refrigerated',
-    dosageGuidelineMr: 'वैद्यकीय अधिकाऱ्यांच्या सल्ल्यानुसार; २-८ अंश सेल्सिअस तापमानात ठेवा',
     coldChain: true,
     minimumStockDefault: 30
   },
   {
     medicineId: 'MED-013',
     nameEn: 'Salbutamol Inhaler (100mcg)',
-    nameMr: 'साल्ब्युटामॉल इनहेलर (१०० मायक्रोग्रॅम)',
     genericName: 'Salbutamol Sulphate Metered Dose Inhaler',
     category: 'EMERGENCY',
     form: 'Drops',
@@ -203,14 +178,12 @@ const medicinesStore = [
     unit: 'Inhalers',
     program: 'EDL',
     dosageGuidelineEn: '1-2 puffs as required for acute bronchospasm / asthma relief',
-    dosageGuidelineMr: 'दम्याचा झटका किंवा श्वास घेण्यास त्रास झाल्यास १ ते २ पफ',
     coldChain: false,
     minimumStockDefault: 50
   },
   {
     medicineId: 'MED-014',
     nameEn: 'Oxytocin 10 IU Injection',
-    nameMr: 'ऑक्सिटोसिन १० आय.यू. इंजेक्शन',
     genericName: 'Oxytocin Injection IP',
     category: 'MATERNAL',
     form: 'Injection',
@@ -218,14 +191,12 @@ const medicinesStore = [
     unit: 'Ampoules',
     program: 'JSSK',
     dosageGuidelineEn: 'Active management of third stage of labor and postpartum hemorrhage prevention',
-    dosageGuidelineMr: 'प्रसूतीनंतर जास्त रक्तस्त्राव रोखण्यासाठी तातडीने इंजेक्शन',
     coldChain: true,
     minimumStockDefault: 60
   },
   {
     medicineId: 'MED-015',
     nameEn: 'Magnesium Sulphate 50% Injection',
-    nameMr: 'मॅग्नेशियम सल्फेट ५०% इंजेक्शन',
     genericName: 'Magnesium Sulphate Injection USP',
     category: 'EMERGENCY',
     form: 'Injection',
@@ -233,14 +204,12 @@ const medicinesStore = [
     unit: 'Ampoules',
     program: 'PMSMA',
     dosageGuidelineEn: 'Loading dose for eclampsia / severe pre-eclampsia prevention in labor',
-    dosageGuidelineMr: 'गरोदरपणातील झटके (एक्लॅम्प्सिया) रोखण्यासाठी तातडीचे इंजेक्शन',
     coldChain: false,
     minimumStockDefault: 40
   },
   {
     medicineId: 'MED-016',
     nameEn: 'Zinc Sulphate 20mg Dispersible',
-    nameMr: 'झिंक सल्फेट २० मि.ग्रॅ. विरघळणाऱ्या गोळ्या',
     genericName: 'Zinc Sulphate Monohydrate',
     category: 'ESSENTIAL',
     form: 'Tablet',
@@ -248,14 +217,12 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: '1 dispersible tablet daily for 14 days alongside ORS for pediatric diarrhea',
-    dosageGuidelineMr: 'बालकांमधील अतिसारासाठी ओआरएस सोबत सलग १४ दिवस दररोज १ गोळी',
     coldChain: false,
     minimumStockDefault: 400
   },
   {
     medicineId: 'MED-017',
     nameEn: 'Tetanus & Adult Diphtheria (Td) Vaccine',
-    nameMr: 'धनुर्वात व घटसर्प (Td) लस',
     genericName: 'Tetanus Toxoid and Diphtheria Toxoid Adsorbed',
     category: 'VACCINE',
     form: 'Injection',
@@ -263,14 +230,12 @@ const medicinesStore = [
     unit: 'Vials',
     program: 'UIP',
     dosageGuidelineEn: '0.5ml intramuscularly for pregnant women and injury prophylaxis',
-    dosageGuidelineMr: 'गरोदर मातांसाठी आणि जखम झाल्यास ०.५ मि.ली. स्नायूमध्ये',
     coldChain: true,
     minimumStockDefault: 80
   },
   {
     medicineId: 'MED-018',
     nameEn: 'Pantoprazole 40mg',
-    nameMr: 'पँटोप्राझोल ४० मि.ग्रॅ.',
     genericName: 'Pantoprazole Sodium',
     category: 'ESSENTIAL',
     form: 'Tablet',
@@ -278,7 +243,6 @@ const medicinesStore = [
     unit: 'Tablets',
     program: 'EDL',
     dosageGuidelineEn: '1 tablet once daily morning 30 minutes before breakfast for GERD/gastritis',
-    dosageGuidelineMr: 'अ‍ॅसिडिटी किंवा पित्तासाठी सकाळी नाश्त्यापूर्वी ३० मिनिटे १ गोळी',
     coldChain: false,
     minimumStockDefault: 350
   }
@@ -390,7 +354,7 @@ router.get('/', (req, res) => {
   const { category, search } = req.query;
   let results = [...medicinesStore];
 
-  if (category) {
+  if (category && typeof category === 'string') {
     results = results.filter((m) => m.category.toUpperCase() === category.toUpperCase());
   }
 
@@ -399,7 +363,6 @@ router.get('/', (req, res) => {
     results = results.filter(
       (m) =>
         m.nameEn.toLowerCase().includes(q) ||
-        m.nameMr.includes(q) ||
         m.genericName.toLowerCase().includes(q) ||
         m.medicineId.toLowerCase().includes(q)
     );
@@ -418,15 +381,15 @@ router.get('/stock', (req, res) => {
   const { facilityId, status, medicineId } = req.query;
   let filtered = [...stockStore];
 
-  if (facilityId && facilityId !== 'ALL') {
+  if (facilityId && typeof facilityId === 'string' && facilityId !== 'ALL') {
     filtered = filtered.filter((s) => s.facilityId.toLowerCase() === facilityId.toLowerCase());
   }
 
-  if (status && status !== 'ALL') {
+  if (status && typeof status === 'string' && status !== 'ALL') {
     filtered = filtered.filter((s) => s.status.toUpperCase() === status.toUpperCase());
   }
 
-  if (medicineId) {
+  if (medicineId && typeof medicineId === 'string') {
     filtered = filtered.filter((s) => s.medicineId.toLowerCase() === medicineId.toLowerCase());
   }
 
@@ -454,14 +417,28 @@ router.get('/:id', (req, res) => {
 router.post('/stock/update', (req, res) => {
   const { facilityId, medicineId, quantity, batchNumber, expiryDate, updateType } = req.body || {};
 
-  if (!facilityId || !medicineId || quantity === undefined) {
-    return res.status(400).json({ success: false, error: 'Missing required inventory parameters' });
+  if (
+    typeof facilityId !== 'string' ||
+    !facilityId.trim() ||
+    typeof medicineId !== 'string' ||
+    !medicineId.trim() ||
+    quantity === undefined ||
+    quantity === null ||
+    quantity === '' ||
+    typeof quantity === 'boolean' ||
+    !Number.isFinite(Number(quantity)) ||
+    Number(quantity) < 0
+  ) {
+    return res.status(400).json({ success: false, error: 'Missing or invalid inventory parameters' });
   }
+
+  const cleanFacilityId = facilityId.trim();
+  const cleanMedicineId = medicineId.trim();
 
   const existingIdx = stockStore.findIndex(
     (s) =>
-      s.facilityId.toLowerCase() === facilityId.toLowerCase() &&
-      s.medicineId.toLowerCase() === medicineId.toLowerCase()
+      s.facilityId.toLowerCase() === cleanFacilityId.toLowerCase() &&
+      s.medicineId.toLowerCase() === cleanMedicineId.toLowerCase()
   );
 
   const numQty = Number(quantity);
@@ -473,14 +450,14 @@ router.post('/stock/update', (req, res) => {
 
   const updatedRecord = {
     stockId: existingIdx >= 0 ? stockStore[existingIdx].stockId : `STK-${Date.now()}`,
-    facilityId,
-    facilityName: existingIdx >= 0 ? stockStore[existingIdx].facilityName : `Facility ${facilityId}`,
+    facilityId: cleanFacilityId,
+    facilityName: existingIdx >= 0 ? stockStore[existingIdx].facilityName : `Facility ${cleanFacilityId}`,
     facilityType: existingIdx >= 0 ? stockStore[existingIdx].facilityType : 'PHC',
-    medicineId,
+    medicineId: cleanMedicineId,
     quantity: numQty,
     minimumStock: minStock,
-    batchNumber: batchNumber || 'BATCH-MANUAL',
-    expiryDate: expiryDate || '2026-12-31',
+    batchNumber: typeof batchNumber === 'string' && batchNumber.trim() ? batchNumber.trim() : 'BATCH-MANUAL',
+    expiryDate: typeof expiryDate === 'string' && expiryDate.trim() ? expiryDate.trim() : '2026-12-31',
     status: calculatedStatus,
     updatedAt: new Date().toISOString()
   };
@@ -501,19 +478,19 @@ router.post('/stock/update', (req, res) => {
 // POST /api/medicines/indent - Dispatch emergency reorder indent to warehouse
 router.post('/indent', (req, res) => {
   const { facilityId, items, urgency } = req.body || {};
-  if (!facilityId || !items || !Array.isArray(items) || !items.length) {
+  if (typeof facilityId !== 'string' || !facilityId.trim() || !Array.isArray(items) || !items.length) {
     return res.status(400).json({ success: false, error: 'Empty or invalid indent requisition' });
   }
 
-  const indentNumber = `IND-2026-MH-${Math.floor(1000 + Math.random() * 9000)}`;
+  const indentNumber = `IND-2026-HW-${Math.floor(1000 + Math.random() * 9000)}`;
   const record = {
     id: `indent-${Date.now()}`,
     indentNumber,
-    facilityId,
+    facilityId: facilityId.trim(),
     items,
     urgency: urgency || 'STANDARD',
     status: 'SUBMITTED',
-    warehouseDestination: 'District Central Medical Store (Aundh, Pune)',
+    warehouseDestination: 'HealthWay Central Medical Store',
     submittedAt: new Date().toISOString()
   };
 
@@ -531,15 +508,20 @@ router.post('/indent', (req, res) => {
 // POST /api/medicines/subscribe-alert - Patient SMS stock arrival alert
 router.post('/subscribe-alert', (req, res) => {
   const { phone, medicineId, facilityId } = req.body || {};
-  if (!phone || !medicineId) {
-    return res.status(400).json({ success: false, error: 'Phone and medicineId required' });
+  if (
+    typeof phone !== 'string' ||
+    !phone.trim() ||
+    typeof medicineId !== 'string' ||
+    !medicineId.trim()
+  ) {
+    return res.status(400).json({ success: false, error: 'Valid phone and medicineId strings are required' });
   }
 
   const subscription = {
     id: `sub-${Date.now()}`,
     phone: phone.trim(),
-    medicineId,
-    facilityId: facilityId || 'ALL',
+    medicineId: medicineId.trim(),
+    facilityId: typeof facilityId === 'string' && facilityId.trim() ? facilityId.trim() : 'ALL',
     subscribedAt: new Date().toISOString()
   };
   alertSubscriptionsStore.push(subscription);

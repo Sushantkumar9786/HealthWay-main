@@ -1,12 +1,11 @@
 /**
- * Authoritative Satara District Facilities & Emergency Helplines
+ * Authoritative Regional District Facilities & Emergency Helplines
  */
 
 export interface FacilityInfo {
   id: string;
   code: string;
   name: string;
-  nameMr: string;
   type: 'District Hospital' | 'Rural Hospital' | 'CHC' | 'PHC' | 'Sub-Centre';
   block: string;
   beds: number;
@@ -17,77 +16,70 @@ export interface FacilityInfo {
 export const DISTRICT_FACILITIES: FacilityInfo[] = [
   {
     id: 'FAC001',
-    code: 'DH-STR',
-    name: 'District Hospital Satara',
-    nameMr: 'जिल्हा रुग्णालय सातारा',
+    code: 'DH-CEN',
+    name: 'Central District Hospital',
     type: 'District Hospital',
-    block: 'Satara',
+    block: 'Central Block',
     beds: 350,
     doctorInCharge: 'Dr. V. M. Kulkarni',
     phone: '+91 2162 234100',
   },
   {
     id: 'FAC002',
-    code: 'SDH-KRD',
-    name: 'Sub-District Hospital Karad',
-    nameMr: 'उपजिल्हा रुग्णालय कराड',
+    code: 'SDH-SOU',
+    name: 'Sub-District Hospital South',
     type: 'Rural Hospital',
-    block: 'Karad',
+    block: 'South Block',
     beds: 100,
     doctorInCharge: 'Dr. S. P. Patil',
     phone: '+91 2164 222150',
   },
   {
     id: 'FAC003',
-    code: 'CHC-WAI',
-    name: 'Community Health Centre Wai',
-    nameMr: 'ग्रामीण रुग्णालय वाई',
+    code: 'CHC-WST',
+    name: 'Community Health Centre West',
     type: 'CHC',
-    block: 'Wai',
+    block: 'West Block',
     beds: 30,
     doctorInCharge: 'Dr. A. R. Deshmukh',
     phone: '+91 2167 220033',
   },
   {
     id: 'FAC004',
-    code: 'CHC-KOR',
-    name: 'Community Health Centre Koregaon',
-    nameMr: 'ग्रामीण रुग्णालय कोरेगाव',
+    code: 'CHC-EST',
+    name: 'Community Health Centre East',
     type: 'CHC',
-    block: 'Koregaon',
+    block: 'East Block',
     beds: 30,
     doctorInCharge: 'Dr. N. G. Shinde',
     phone: '+91 2163 220144',
   },
   {
     id: 'FAC005',
-    code: 'PHC-MHB',
-    name: 'Primary Health Centre Mahabaleshwar',
-    nameMr: 'प्राथमिक आरोग्य केंद्र महाबळेश्वर',
+    code: 'PHC-NTH',
+    name: 'Primary Health Centre North',
     type: 'PHC',
-    block: 'Mahabaleshwar',
+    block: 'North Block',
     beds: 10,
     doctorInCharge: 'Dr. P. T. More',
     phone: '+91 2168 260233',
   },
   {
     id: 'FAC006',
-    code: 'PHC-MDH',
-    name: 'Primary Health Centre Medha',
-    nameMr: 'प्राथमिक आरोग्य केंद्र मेढा',
+    code: 'PHC-VLY',
+    name: 'Primary Health Centre Valley',
     type: 'PHC',
-    block: 'Jawali',
+    block: 'Valley Block',
     beds: 10,
     doctorInCharge: 'Dr. R. B. Chavan',
     phone: '+91 2160 224422',
   },
   {
     id: 'FAC007',
-    code: 'SC-TPL',
-    name: 'Sub-Centre Tapola',
-    nameMr: 'आरोग्य उपकेंद्र तापोळा',
+    code: 'SC-NTH',
+    name: 'Sub-Centre North',
     type: 'Sub-Centre',
-    block: 'Mahabaleshwar',
+    block: 'North Block',
     beds: 2,
     doctorInCharge: 'Sister Anandi Gaikwad (ANM)',
     phone: '+91 2168 290111',

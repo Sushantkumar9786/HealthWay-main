@@ -9,7 +9,6 @@ export interface HealthCenterModel {
   name: string;
   type: 'sub-centre' | 'phc' | 'rural-hospital' | 'district-hospital';
   typeLabel: string;
-  typeLabelMr: string;
   location: {
     address?: string;
     village: string;
@@ -26,7 +25,6 @@ export interface HealthCenterModel {
   };
   departments: Array<{
     name: string;
-    nameMr: string;
     doctorCount: number;
     avgConsultationTime: number;
   }>;
@@ -41,10 +39,8 @@ export interface HealthCenterModel {
 export interface DoctorModel {
   _id: string;
   name: string;
-  nameMr: string;
   registrationNumber: string;
   specialization: string;
-  specializationMr: string;
   qualifications: string[];
   healthCenterId: string;
   department: string;
@@ -171,25 +167,24 @@ export const SEED_HEALTH_CENTERS: HealthCenterModel[] = [
     name: 'Primary Health Centre Baramati',
     type: 'phc',
     typeLabel: 'Primary Health Centre (PHC)',
-    typeLabelMr: 'प्राथमिक आरोग्य केंद्र (PHC)',
     location: {
-      address: 'Near Taluka Panchayat Office, Station Road',
+      address: 'Near Block Health Office, Station Road',
       village: 'Baramati Rural',
       block: 'Baramati',
-      district: 'Pune',
-      state: 'Maharashtra',
+      district: 'Central District',
+      state: 'HealthWay Care Network',
       pincode: '413102'
     },
     contact: {
       phone: '02112-224501',
       alternatePhone: '9822014589',
-      email: 'phc.baramati@health.maharashtra.gov.in'
+      email: 'phc.baramati@healthway.example.org'
     },
     departments: [
-      { name: 'General Medicine', nameMr: 'सामान्य बाह्यरुग्ण (OPD)', doctorCount: 2, avgConsultationTime: 10 },
-      { name: 'Maternal & Antenatal', nameMr: 'प्रसूतीपूर्व व माता आरोग्य (ANC)', doctorCount: 1, avgConsultationTime: 15 },
-      { name: 'Pediatrics & Immunization', nameMr: 'बालरोग व लसीकरण कक्ष', doctorCount: 1, avgConsultationTime: 10 },
-      { name: 'NCD Clinic', nameMr: 'मधुमेह व रक्तदाब कक्ष', doctorCount: 1, avgConsultationTime: 12 }
+      { name: 'General Medicine', doctorCount: 2, avgConsultationTime: 10 },
+      { name: 'Maternal & Antenatal', doctorCount: 1, avgConsultationTime: 15 },
+      { name: 'Pediatrics & Immunization', doctorCount: 1, avgConsultationTime: 10 },
+      { name: 'NCD Clinic', doctorCount: 1, avgConsultationTime: 12 }
     ],
     facilities: ['OPD', 'Emergency Ward', '24x7 Lab', 'Jan Aushadhi Pharmacy', 'Maternity Ward', 'Cold Chain'],
     totalDailyCapacity: 80,
@@ -203,12 +198,11 @@ export const SEED_HEALTH_CENTERS: HealthCenterModel[] = [
     name: 'Sub-Centre Patas',
     type: 'sub-centre',
     typeLabel: 'Sub-Centre',
-    typeLabelMr: 'उपकेंद्र',
     location: {
       village: 'Patas',
       block: 'Daund',
-      district: 'Pune',
-      state: 'Maharashtra',
+      district: 'Central District',
+      state: 'HealthWay Care Network',
       pincode: '412219'
     },
     contact: {
@@ -216,8 +210,8 @@ export const SEED_HEALTH_CENTERS: HealthCenterModel[] = [
       alternatePhone: '9860341290'
     },
     departments: [
-      { name: 'General Medicine', nameMr: 'प्राथमिक उपचार (General)', doctorCount: 1, avgConsultationTime: 8 },
-      { name: 'Immunization', nameMr: 'बाल लसीकरण', doctorCount: 1, avgConsultationTime: 10 }
+      { name: 'General Medicine', doctorCount: 1, avgConsultationTime: 8 },
+      { name: 'Immunization', doctorCount: 1, avgConsultationTime: 10 }
     ],
     facilities: ['Basic OPD', 'ASHA Rest Desk', 'Vaccine Storage', 'First Aid'],
     totalDailyCapacity: 35,
@@ -231,12 +225,11 @@ export const SEED_HEALTH_CENTERS: HealthCenterModel[] = [
     name: 'Rural Hospital Junnar',
     type: 'rural-hospital',
     typeLabel: 'Rural Hospital',
-    typeLabelMr: 'ग्रामीण रुग्णालय',
     location: {
       village: 'Junnar City',
       block: 'Junnar',
-      district: 'Pune',
-      state: 'Maharashtra',
+      district: 'Central District',
+      state: 'HealthWay Care Network',
       pincode: '410502'
     },
     contact: {
@@ -244,11 +237,11 @@ export const SEED_HEALTH_CENTERS: HealthCenterModel[] = [
       alternatePhone: '9423589012'
     },
     departments: [
-      { name: 'General Medicine', nameMr: 'सामान्य बाह्यरुग्ण (OPD)', doctorCount: 3, avgConsultationTime: 10 },
-      { name: 'Gynaecology & Maternity', nameMr: 'स्त्रीरोग व प्रसूती', doctorCount: 2, avgConsultationTime: 15 },
-      { name: 'Pediatrics', nameMr: 'बालरोग विभाग', doctorCount: 1, avgConsultationTime: 10 },
-      { name: 'Surgery & Trauma', nameMr: 'शल्यचिकित्सा व अपघात कक्ष', doctorCount: 2, avgConsultationTime: 20 },
-      { name: 'Dental Care', nameMr: 'दंत चिकित्सा कक्ष', doctorCount: 1, avgConsultationTime: 15 }
+      { name: 'General Medicine', doctorCount: 3, avgConsultationTime: 10 },
+      { name: 'Gynaecology & Maternity', doctorCount: 2, avgConsultationTime: 15 },
+      { name: 'Pediatrics', doctorCount: 1, avgConsultationTime: 10 },
+      { name: 'Surgery & Trauma', doctorCount: 2, avgConsultationTime: 20 },
+      { name: 'Dental Care', doctorCount: 1, avgConsultationTime: 15 }
     ],
     facilities: ['Emergency OT', 'X-Ray & Sonography', 'Pathology Lab', 'Blood Storage', '24x7 Ambulance'],
     totalDailyCapacity: 160,
@@ -258,31 +251,30 @@ export const SEED_HEALTH_CENTERS: HealthCenterModel[] = [
     totalReviews: 215
   },
   {
-    _id: 'dh_satara',
-    name: 'District Civil Hospital Satara',
+    _id: 'dh_central',
+    name: 'Central District Hospital',
     type: 'district-hospital',
     typeLabel: 'District Hospital',
-    typeLabelMr: 'जिल्हा सामान्य रुग्णालय',
     location: {
-      address: 'Sadar Bazar, Civil Lines',
-      village: 'Satara',
-      block: 'Satara',
-      district: 'Satara',
-      state: 'Maharashtra',
+      address: 'Civil Lines',
+      village: 'Central Zone',
+      block: 'Central',
+      district: 'Central District',
+      state: 'HealthWay Care Network',
       pincode: '415001'
     },
     contact: {
       phone: '02162-234200',
       alternatePhone: '02162-234201',
-      email: 'civilhospital.satara@health.maharashtra.gov.in'
+      email: 'civilhospital@healthway.example.org'
     },
     departments: [
-      { name: 'General Medicine', nameMr: 'सामान्य बाह्यरुग्ण (OPD)', doctorCount: 5, avgConsultationTime: 10 },
-      { name: 'Cardiology & NCD', nameMr: 'हृदयरोग व गंभीर आजार कक्ष', doctorCount: 2, avgConsultationTime: 15 },
-      { name: 'Orthopaedics', nameMr: 'अस्थिरोग विभाग', doctorCount: 2, avgConsultationTime: 12 },
-      { name: 'Obstetrics & Gynaecology', nameMr: 'प्रसूती व स्त्रीरोग विभाग', doctorCount: 3, avgConsultationTime: 15 },
-      { name: 'Ophthalmology', nameMr: 'नेत्रचिकित्सा विभाग', doctorCount: 2, avgConsultationTime: 10 },
-      { name: 'TB & Chest Clinic', nameMr: 'क्षयरोग व श्वसनरोग (NTEP)', doctorCount: 1, avgConsultationTime: 12 }
+      { name: 'General Medicine', doctorCount: 5, avgConsultationTime: 10 },
+      { name: 'Cardiology & NCD', doctorCount: 2, avgConsultationTime: 15 },
+      { name: 'Orthopaedics', doctorCount: 2, avgConsultationTime: 12 },
+      { name: 'Obstetrics & Gynaecology', doctorCount: 3, avgConsultationTime: 15 },
+      { name: 'Ophthalmology', doctorCount: 2, avgConsultationTime: 10 },
+      { name: 'TB & Chest Clinic', doctorCount: 1, avgConsultationTime: 12 }
     ],
     facilities: ['ICU & NICU', 'CT Scan & Dialysis', 'Blood Bank', 'Advanced Pathology', 'Tele-ICU Hub', 'ABHA Kiosk'],
     totalDailyCapacity: 350,
@@ -297,10 +289,8 @@ export const SEED_DOCTORS: DoctorModel[] = [
   {
     _id: 'doc_1',
     name: 'Dr. Anand Kulkarni',
-    nameMr: 'डॉ. आनंद कुलकर्णी',
     registrationNumber: 'MCI-2015-88421',
     specialization: 'General Medicine',
-    specializationMr: 'सामान्य वैद्यकशास्त्र (MBBS)',
     qualifications: ['MBBS', 'MD (Gen Med)'],
     healthCenterId: 'phc_baramati',
     department: 'General Medicine',
@@ -319,15 +309,13 @@ export const SEED_DOCTORS: DoctorModel[] = [
     ],
     avgConsultationTime: 10,
     isAvailable: true,
-    languages: ['Marathi', 'Hindi', 'English']
+    languages: ['English']
   },
   {
     _id: 'doc_2',
     name: 'Dr. Sunita Deshpande',
-    nameMr: 'डॉ. सुनिता देशपांडे',
     registrationNumber: 'MCI-2012-39401',
     specialization: 'Obstetrics & Gynaecology',
-    specializationMr: 'प्रसूती व स्त्रीरोगतज्ज्ञ (DGO)',
     qualifications: ['MBBS', 'DGO'],
     healthCenterId: 'phc_baramati',
     department: 'Maternal & Antenatal',
@@ -343,15 +331,13 @@ export const SEED_DOCTORS: DoctorModel[] = [
     ],
     avgConsultationTime: 15,
     isAvailable: true,
-    languages: ['Marathi', 'Hindi']
+    languages: ['English']
   },
   {
     _id: 'doc_3',
     name: 'Dr. Rajesh Gaikwad',
-    nameMr: 'डॉ. राजेश गायकवाड',
     registrationNumber: 'MCI-2018-99014',
     specialization: 'Pediatrics',
-    specializationMr: 'बालरोगतज्ज्ञ (DCH)',
     qualifications: ['MBBS', 'DCH'],
     healthCenterId: 'rh_junnar',
     department: 'Pediatrics',
@@ -366,7 +352,7 @@ export const SEED_DOCTORS: DoctorModel[] = [
     ],
     avgConsultationTime: 10,
     isAvailable: true,
-    languages: ['Marathi', 'Hindi', 'English']
+    languages: ['English']
   }
 ];
 
@@ -393,7 +379,7 @@ const SEED_APPOINTMENTS: AppointmentModel[] = [
     type: 'regular',
     status: 'completed',
     priority: 'normal',
-    symptoms: ['Fever / ताप', 'Headache / डोकेदुखी'],
+    symptoms: ['Fever', 'Headache'],
     chiefComplaint: 'Continuous viral fever since 2 days',
     checkInTime: new Date(Date.now() - 65 * 60000).toISOString(),
     consultationStartTime: new Date(Date.now() - 40 * 60000).toISOString(),
@@ -420,7 +406,7 @@ const SEED_APPOINTMENTS: AppointmentModel[] = [
     type: 'regular',
     status: 'in-consultation',
     priority: 'normal',
-    symptoms: ['Body Pain / अंगदुखी', 'Weakness / अशक्तपणा'],
+    symptoms: ['Body Pain', 'Weakness'],
     chiefComplaint: 'Generalized weakness and mild dehydration',
     checkInTime: new Date(Date.now() - 45 * 60000).toISOString(),
     consultationStartTime: new Date(Date.now() - 10 * 60000).toISOString()
@@ -445,7 +431,7 @@ const SEED_APPOINTMENTS: AppointmentModel[] = [
     type: 'emergency',
     status: 'waiting',
     priority: 'emergency',
-    symptoms: ['Chest Tightness / छातीत भरून येणे', 'Breathlessness'],
+    symptoms: ['Chest Tightness', 'Breathlessness'],
     chiefComplaint: 'Sudden shortness of breath while walking',
     queuePosition: 1,
     estimatedWaitTime: 3,
@@ -471,7 +457,7 @@ const SEED_APPOINTMENTS: AppointmentModel[] = [
     type: 'follow-up',
     status: 'waiting',
     priority: 'urgent',
-    symptoms: ['High Blood Pressure / उच्च रक्तदाब'],
+    symptoms: ['High Blood Pressure'],
     chiefComplaint: 'Routine hypertension follow-up',
     queuePosition: 2,
     estimatedWaitTime: 12,
@@ -496,7 +482,7 @@ const SEED_APPOINTMENTS: AppointmentModel[] = [
     type: 'regular',
     status: 'waiting',
     priority: 'normal',
-    symptoms: ['Cough / खोकला'],
+    symptoms: ['Cough'],
     chiefComplaint: 'Productive cough since 5 days',
     queuePosition: 3,
     estimatedWaitTime: 22,
@@ -900,7 +886,7 @@ class QueueEngineService {
       },
       type: data.priority === 'emergency' ? 'emergency' : 'regular',
       priority: data.priority,
-      symptoms: ['Walk-in Intake / थेट नोंदणी'],
+      symptoms: ['Walk-in Intake'],
       chiefComplaint: 'Walk-in registration at health center reception'
     });
 

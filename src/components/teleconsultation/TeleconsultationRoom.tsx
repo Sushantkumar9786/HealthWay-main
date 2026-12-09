@@ -39,7 +39,6 @@ import {
   Thermometer,
   BellRing
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { WebRTCHandler } from '../../services/webrtcHandler';
 import { 
   aiConsultationService, 
@@ -79,13 +78,12 @@ interface TranscriptItem {
 
 export default function TeleconsultationRoom({
   userRole = 'doctor',
-  roomId = 'tele_mh_phc_402',
+  roomId = 'tele_hw_phc_402',
   patientName = CURRENT_PATIENT.nameEn,
   patientAge = CURRENT_PATIENT.age,
   onExit
 }: TeleconsultationRoomProps) {
   const navigate = useNavigate();
-  const { lang } = useLanguage();
 
   // Media refs
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -114,22 +112,20 @@ export default function TeleconsultationRoom({
       id: 'msg_1',
       sender: 'ASHA Worker Priya',
       role: 'asha',
-      message: 'नमस्कार डॉक्टर, रुग्ण संगीता कांबळे उपस्थित आहेत. ७वा महिना सुरू आहे.',
-      translation: 'Hello doctor, patient Sangeeta Kamble is present. 7th month of pregnancy.',
+      message: 'Hello doctor, patient Sangeeta Kamble is present. She is in her 7th month of pregnancy.',
       timestamp: '10:32 AM'
     },
     {
       id: 'msg_2',
       sender: 'Dr. Rajesh Kulkarni',
       role: 'doctor',
-      message: 'नमस्ते आशा ताई. कृपया रुग्णाचे आजचे रक्तदाब आणि तापमान सांगा.',
-      translation: 'Hello ASHA sister. Please provide the patient\'s blood pressure and temperature today.',
+      message: 'Hello ASHA Priya. Please share the patient\'s blood pressure and temperature readings today.',
       timestamp: '10:33 AM'
     }
   ]);
   const [inputChat, setInputChat] = useState('');
   const [autoTranslate, setAutoTranslate] = useState(true);
-  const [selectedTranslateLang, setSelectedTranslateLang] = useState('mr');
+  const [selectedTranslateLang, setSelectedTranslateLang] = useState('en');
   const [isVoiceTyping, setIsVoiceTyping] = useState(false);
 
   // Live Transcription State
@@ -138,20 +134,20 @@ export default function TeleconsultationRoom({
     {
       id: 'tr_1',
       speaker: 'doctor',
-      text: 'संगीता ताई, पायावर सूज कधीपासून जाणवत आहे?',
+      text: 'Sangeeta, since when have you noticed swelling in your feet?',
       isFinal: true,
       timestamp: '10:33 AM'
     },
     {
       id: 'tr_2',
       speaker: 'patient',
-      text: 'डॉक्टर साहेब, गेल्या ३-४ दिवसांपासून संध्याकाळी पाय थोडे जड वाटतात.',
+      text: 'Doctor, my feet feel slightly heavy in the evenings for the last 3-4 days.',
       isFinal: true,
       timestamp: '10:34 AM'
     }
   ]);
   const [clinicalNotes, setClinicalNotes] = useState(
-    'रुग्ण ७व्या महिन्यात आहे. गर्भाचे ठोके सामान्य (१४४ bpm). हिमोग्लोबिन १०.२ g/dL थोडे कमी आहे. आहारात गूळ, शेंगदाणे, हिरव्या भाज्या वाढवण्याचा सल्ला दिला.'
+    'Patient is in 7th month of gestation. Fetal heart rate normal (144 bpm). Hemoglobin 10.2 g/dL (mildly low). Advised iron-rich diet including leafy greens, legumes, and jaggery.'
   );
 
   // AI Symptom Checker State
@@ -185,7 +181,13 @@ export default function TeleconsultationRoom({
   const [summaryData, setSummaryData] = useState<ConsultationSummaryResult | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [bandwidthAlertMessage, setBandwidthAlertMessage] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [incomingCallBanner, setIncomingCallBanner] = useState(false);
+
+  const showNotice = (msg: string) => {
+    setStatusNotice(msg);
+    setTimeout(() => setStatusNotice(null), 4000);
+  };
 
   // 1. Initialize WebRTC & Media
   useEffect(() => {
@@ -322,7 +324,7 @@ export default function TeleconsultationRoom({
 
     if (!stt) {
       setIsVoiceTyping(false);
-      alert('Voice recognition not supported in this browser. Please use Chrome.');
+      showNotice('Voice recognition is not supported in this browser. Please use Chrome.');
     }
   };
 
@@ -343,7 +345,7 @@ export default function TeleconsultationRoom({
     if (symptomTags.length === 0) return;
     setIsCheckingSymptoms(true);
     try {
-      const res = await aiConsultationService.preAssessSymptoms(symptomTags, patientAge, 'female', lang);
+      const res = await aiConsultationService.preAssessSymptoms(symptomTags, patientAge, 'female', 'en');
       setSymptomResult(res);
     } finally {
       setIsCheckingSymptoms(false);
@@ -355,7 +357,7 @@ export default function TeleconsultationRoom({
     if (!prescriptionInput.trim()) return;
     setIsSimplifyingRx(true);
     try {
-      const res = await aiConsultationService.simplifyPrescription(prescriptionInput, lang);
+      const res = await aiConsultationService.simplifyPrescription(prescriptionInput, 'en');
       setSimplifiedPrescription(res);
     } finally {
       setIsSimplifyingRx(false);
@@ -470,7 +472,7 @@ export default function TeleconsultationRoom({
   };
 
   const handleEndCall = () => {
-    if (window.confirm(lang === 'mr' ? 'सल्लामसलत पूर्ण करायची आहे का?' : 'Are you sure you want to end the consultation?')) {
+    if (window.confirm('Are you sure you want to end the consultation?')) {
       handleOpenSummaryModal();
       if (webrtcRef.current) {
         webrtcRef.current.hangup();
@@ -480,11 +482,9 @@ export default function TeleconsultationRoom({
 
   const handleReadSummaryAloud = () => {
     if (!summaryData) return;
-    const textToRead = lang === 'mr'
-      ? `रुग्ण नाव: ${patientName}. प्राथमिक तक्रार: ${summaryData.chiefComplaint}. डॉक्टर निष्कर्ष: ${summaryData.doctorFindings}. पुढील सूचना: ${summaryData.patientInstructions.join('. ')}`
-      : `Patient: ${patientName}. Chief complaint: ${summaryData.chiefComplaint}. Doctor findings: ${summaryData.doctorFindings}. Instructions: ${summaryData.patientInstructions.join('. ')}`;
+    const textToRead = `Patient: ${patientName}. Chief complaint: ${summaryData.chiefComplaint}. Doctor findings: ${summaryData.doctorFindings}. Instructions: ${summaryData.patientInstructions.join('. ')}`;
 
-    aiConsultationService.textToSpeech(textToRead, lang);
+    aiConsultationService.textToSpeech(textToRead, 'en');
   };
 
   const handlePrintSummary = () => {
@@ -504,7 +504,7 @@ export default function TeleconsultationRoom({
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{lang === 'mr' ? 'मागे जा' : 'Back'}</span>
+            <span className="hidden sm:inline">Back</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -513,8 +513,8 @@ export default function TeleconsultationRoom({
             }`} />
             <span className="font-bold text-slate-100 hidden sm:inline">
               {connectionStatus === 'connected' 
-                ? (lang === 'mr' ? 'थेट सुरक्षित जोडणी' : 'P2P Encrypted Call') 
-                : (lang === 'mr' ? 'जोडणी करत आहे...' : 'Connecting...')}
+                ? 'P2P Encrypted Call' 
+                : 'Connecting...'}
             </span>
             <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">
               {roomId}
@@ -562,15 +562,30 @@ export default function TeleconsultationRoom({
         </div>
       </header>
 
-      {/* 2. BANDWIDTH ALERT BANNER */}
+      {/* 2. BANDWIDTH & STATUS ALERT BANNERS */}
       {bandwidthAlertMessage && (
-        <div className="bg-amber-500/90 text-slate-950 px-4 py-1.5 text-xs font-bold flex items-center justify-between shrink-0 animate-in fade-in">
+        <div className="bg-amber-500/90 text-slate-950 px-4 py-1.5 text-xs font-bold flex items-center justify-between shrink-0 animate-fadeIn">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-slate-950 shrink-0" />
             <span>{bandwidthAlertMessage}</span>
           </div>
           <button 
             onClick={() => setBandwidthAlertMessage(null)}
+            className="p-1 hover:bg-black/10 rounded"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {statusNotice && (
+        <div className="bg-emerald-600 text-white px-4 py-1.5 text-xs font-bold flex items-center justify-between shrink-0 animate-fadeIn">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{statusNotice}</span>
+          </div>
+          <button 
+            onClick={() => setStatusNotice(null)}
             className="p-1 hover:bg-black/10 rounded"
           >
             <X className="w-3.5 h-3.5" />
@@ -588,18 +603,16 @@ export default function TeleconsultationRoom({
           <div className="w-full h-full relative flex items-center justify-center">
             {isAudioOnly ? (
               // Audio-Only Low-Bandwidth Mode Graphic
-              <div className="flex flex-col items-center justify-center gap-4 text-center p-6 animate-in fade-in">
+              <div className="flex flex-col items-center justify-center gap-4 text-center p-6 animate-fadeIn">
                 <div className="w-24 h-24 rounded-full bg-blue-950/80 border-2 border-blue-500/50 flex items-center justify-center shadow-lg">
                   <Headphones className="w-10 h-10 text-blue-400 animate-pulse" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white">
-                    {lang === 'mr' ? 'ऑडिओ सल्लामसलत सक्रिय' : 'Audio-Only Consultation Active'}
+                    Audio-Only Consultation Active
                   </h3>
                   <p className="text-xs text-blue-300 mt-1">
-                    {lang === 'mr' 
-                      ? 'कमी बँडविड्थ मोड — ८५% इंटरनेट डेटा बचत आणि अखंड आवाज.' 
-                      : 'Low bandwidth mode conserving 85% data for crystal-clear audio.'}
+                    Low bandwidth mode conserving 85% data for crystal-clear audio.
                   </p>
                 </div>
                 
@@ -653,7 +666,7 @@ export default function TeleconsultationRoom({
                   className="w-full h-full object-cover scale-x-[-1]"
                 />
                 <div className="absolute bottom-1.5 left-2 text-[10px] bg-black/70 px-1.5 py-0.5 rounded text-white font-semibold">
-                  {lang === 'mr' ? 'तुम्ही (स्थानिक)' : 'You (Local)'}
+                  You (Local)
                 </div>
               </div>
             )}
@@ -667,17 +680,17 @@ export default function TeleconsultationRoom({
           <aside className="w-80 sm:w-96 bg-[#0E1E33] border-l border-blue-900/40 flex flex-col z-20 shrink-0">
             
             {/* Panel Tabs Header */}
-            <div className="flex border-b border-blue-900/40 bg-[#0A1627] text-xs">
+            <div className="flex border-b border-blue-900/40 bg-[#0A1627] text-xs overflow-x-auto">
               <button
                 onClick={() => { setActiveTab('chat'); setUnreadChatCount(0); }}
-                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 ${
+                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 whitespace-nowrap ${
                   activeTab === 'chat'
                     ? 'border-blue-500 text-blue-400 bg-blue-950/40'
                     : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'चॅट' : 'Chat'}</span>
+                <span>Chat</span>
                 {unreadChatCount > 0 && (
                   <span className="w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-mono flex items-center justify-center">
                     {unreadChatCount}
@@ -687,38 +700,38 @@ export default function TeleconsultationRoom({
 
               <button
                 onClick={() => setActiveTab('transcription')}
-                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 ${
+                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 whitespace-nowrap ${
                   activeTab === 'transcription'
                     ? 'border-blue-500 text-blue-400 bg-blue-950/40'
                     : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'नोंदी' : 'Notes'}</span>
+                <span>Notes</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('ai-assist')}
-                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 ${
+                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 whitespace-nowrap ${
                   activeTab === 'ai-assist'
                     ? 'border-blue-500 text-blue-400 bg-blue-950/40'
                     : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>{lang === 'mr' ? 'एआय' : 'AI Help'}</span>
+                <span>AI Help</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('vitals')}
-                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 ${
+                className={`flex-1 py-3 px-2 text-center font-bold flex items-center justify-center gap-1.5 transition border-b-2 whitespace-nowrap ${
                   activeTab === 'vitals'
                     ? 'border-blue-500 text-blue-400 bg-blue-950/40'
                     : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <HeartPulse className="w-3.5 h-3.5 text-rose-400" />
-                <span>{lang === 'mr' ? 'व्हायटल्स' : 'Vitals'}</span>
+                <span>Vitals</span>
               </button>
             </div>
 
@@ -737,7 +750,7 @@ export default function TeleconsultationRoom({
                         onChange={(e) => setAutoTranslate(e.target.checked)}
                         className="rounded border-slate-600 text-blue-600 focus:ring-0"
                       />
-                      <span>{lang === 'mr' ? 'स्वयंचलित भाषांतर' : 'Auto-Translate (11 Langs)'}</span>
+                      <span>Auto-Translate</span>
                     </label>
 
                     <select
@@ -782,22 +795,22 @@ export default function TeleconsultationRoom({
                   {/* Quick Phrase Chips */}
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px] whitespace-nowrap">
                     <button
-                      onClick={() => handleQuickChat(lang === 'mr' ? 'माझा आवाज येतोय का?' : 'Can you hear me clearly?')}
+                      onClick={() => handleQuickChat('Can you hear me clearly?')}
                       className="px-2 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
                     >
-                      {lang === 'mr' ? 'आवाज येतोय का?' : 'Hear me?'}
+                      Hear me?
                     </button>
                     <button
-                      onClick={() => handleQuickChat(lang === 'mr' ? 'व्हायटल्स तपासा' : 'Check vitals now')}
+                      onClick={() => handleQuickChat('Check vitals now')}
                       className="px-2 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
                     >
-                      {lang === 'mr' ? 'व्हायटल्स तपासा' : 'Check Vitals'}
+                      Check Vitals
                     </button>
                     <button
-                      onClick={() => handleQuickChat(lang === 'mr' ? 'प्रिस्क्रिप्शन तयार आहे' : 'Prescription is ready')}
+                      onClick={() => handleQuickChat('Prescription is ready')}
                       className="px-2 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
                     >
-                      {lang === 'mr' ? 'प्रिस्क्रिप्शन तयार' : 'Rx Ready'}
+                      Rx Ready
                     </button>
                   </div>
 
@@ -818,7 +831,7 @@ export default function TeleconsultationRoom({
                       value={inputChat}
                       onChange={(e) => setInputChat(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                      placeholder={lang === 'mr' ? 'संदेश टाइप करा किंवा बोला...' : 'Type message or use voice...'}
+                      placeholder="Type message or use voice..."
                       className="flex-1 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
                     />
 
@@ -837,7 +850,7 @@ export default function TeleconsultationRoom({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-200">
-                      {lang === 'mr' ? 'थेट ऑडिओ ट्रान्सक्रिप्शन' : 'Live Speech Transcription'}
+                      Live Speech Transcription
                     </span>
                     <button
                       onClick={() => setIsTranscribing(!isTranscribing)}
@@ -857,7 +870,7 @@ export default function TeleconsultationRoom({
                   <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3 max-h-48 overflow-y-auto space-y-2 text-xs">
                     {transcripts.map(t => (
                       <div key={t.id} className="leading-relaxed">
-                        <span className={`text-[10px] font-bold font-mono uppercase px-1.5 py-0.2 rounded mr-1.5 ${
+                        <span className={`text-[10px] font-bold font-mono uppercase px-1.5 py-0.5 rounded mr-1.5 ${
                           t.speaker === 'doctor' ? 'bg-blue-900 text-blue-300' : 'bg-emerald-900 text-emerald-300'
                         }`}>
                           {t.speaker}
@@ -877,7 +890,7 @@ export default function TeleconsultationRoom({
                   <div className="space-y-2 pt-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-200">
-                        {lang === 'mr' ? 'वैद्यकीय अधिकाऱ्याच्या नोंदी' : 'Clinical Officer Notes'}
+                        Clinical Officer Notes
                       </span>
                       <span className="text-[10px] text-slate-400">ABHA Auto-Sync</span>
                     </div>
@@ -890,11 +903,11 @@ export default function TeleconsultationRoom({
                     />
 
                     <button
-                      onClick={() => alert('Notes saved to patient longitudinal record!')}
+                      onClick={() => showNotice('Clinical notes saved to patient longitudinal record!')}
                       className="w-full py-2 rounded-xl bg-[#1A4B8C] hover:bg-blue-600 text-white text-xs font-bold transition flex items-center justify-center gap-2"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{lang === 'mr' ? 'नोंदी जतन करा' : 'Save Notes to EHR'}</span>
+                      <span>Save Notes to EHR</span>
                     </button>
                   </div>
                 </div>
@@ -907,7 +920,7 @@ export default function TeleconsultationRoom({
                   <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
                       <Stethoscope className="w-4 h-4" />
-                      <span>{lang === 'mr' ? 'लक्षण पूर्व-मूल्यांकन' : 'AI Symptom Pre-Assessment'}</span>
+                      <span>AI Symptom Pre-Assessment</span>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -945,7 +958,7 @@ export default function TeleconsultationRoom({
                       className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>{isCheckingSymptoms ? 'Evaluating...' : (lang === 'mr' ? 'लक्षणे विश्लेषित करा' : 'Analyze Symptoms')}</span>
+                      <span>{isCheckingSymptoms ? 'Evaluating...' : 'Analyze Symptoms'}</span>
                     </button>
 
                     {/* Symptom Results Card */}
@@ -990,7 +1003,7 @@ export default function TeleconsultationRoom({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
                         <Pill className="w-4 h-4" />
-                        <span>{lang === 'mr' ? 'प्रिस्क्रिप्शन सुलभ करा' : 'Prescription Simplifier'}</span>
+                        <span>Prescription Simplifier</span>
                       </div>
                     </div>
 
@@ -1007,7 +1020,7 @@ export default function TeleconsultationRoom({
                       className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-2"
                     >
                       <Pill className="w-3.5 h-3.5" />
-                      <span>{isSimplifyingRx ? 'Processing...' : (lang === 'mr' ? 'सुलभ औषध तक्ता तयार करा' : 'Generate Visual Patient Cards')}</span>
+                      <span>{isSimplifyingRx ? 'Processing...' : 'Generate Visual Patient Cards'}</span>
                     </button>
 
                     {/* Simplified Prescription Output */}
@@ -1032,21 +1045,21 @@ export default function TeleconsultationRoom({
                                 m.timingCues.morning ? 'bg-amber-900/60 text-amber-300 border border-amber-700' : 'bg-slate-900 text-slate-500'
                               }`}>
                                 <Sun className="w-3 h-3" />
-                                {lang === 'mr' ? 'सकाळी' : 'Morning'}
+                                Morning
                               </span>
 
                               <span className={`px-2 py-0.5 rounded flex items-center gap-1 ${
                                 m.timingCues.afternoon ? 'bg-amber-900/60 text-amber-300 border border-amber-700' : 'bg-slate-900 text-slate-500'
                               }`}>
                                 <Sun className="w-3 h-3" />
-                                {lang === 'mr' ? 'दुपारी' : 'Afternoon'}
+                                Afternoon
                               </span>
 
                               <span className={`px-2 py-0.5 rounded flex items-center gap-1 ${
                                 m.timingCues.night ? 'bg-blue-900/60 text-blue-300 border border-blue-700' : 'bg-slate-900 text-slate-500'
                               }`}>
                                 <Moon className="w-3 h-3" />
-                                {lang === 'mr' ? 'रात्री' : 'Night'}
+                                Night
                               </span>
                             </div>
 
@@ -1061,12 +1074,12 @@ export default function TeleconsultationRoom({
                             const text = simplifiedPrescription.medicines
                               .map(m => `${m.name}: ${m.howManyTablets}, ${m.whenToTake}`)
                               .join('. ');
-                            aiConsultationService.textToSpeech(text, lang);
+                            aiConsultationService.textToSpeech(text, 'en');
                           }}
                           className="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-semibold flex items-center justify-center gap-1.5"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
-                          <span>{lang === 'mr' ? 'मराठीत वाचून दाखवा (Audio)' : 'Read Aloud in Local Language'}</span>
+                          <span>Read Aloud</span>
                         </button>
                       </div>
                     )}
@@ -1079,7 +1092,7 @@ export default function TeleconsultationRoom({
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-200">
-                      {lang === 'mr' ? 'रुग्ण शारीरिक तपासणी (Vitals)' : 'Frontline Patient Vitals'}
+                      Frontline Patient Vitals
                     </span>
                     <span className="text-[10px] text-emerald-400">Live Telemetry</span>
                   </div>
@@ -1172,7 +1185,7 @@ export default function TeleconsultationRoom({
                     className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-2"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>{lang === 'mr' ? 'डॉक्टरांशी शेअर करा व विश्लेषित करा' : 'Share & AI Analyze Vitals'}</span>
+                    <span>Share & AI Analyze Vitals</span>
                   </button>
 
                   {/* AI Vitals Analysis Result */}
@@ -1261,7 +1274,7 @@ export default function TeleconsultationRoom({
         {/* Center: Bandwidth Controls & Audio-Only mode */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden md:flex items-center gap-2 text-xs bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800">
-            <span className="text-slate-400 font-semibold">{lang === 'mr' ? 'गुणवत्ता:' : 'Quality:'}</span>
+            <span className="text-slate-400 font-semibold">Quality:</span>
             <select
               value={currentQuality}
               onChange={(e) => handleQualityChange(e.target.value as any)}
@@ -1282,7 +1295,7 @@ export default function TeleconsultationRoom({
           >
             <Headphones className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">
-              {isAudioOnly ? (lang === 'mr' ? 'ऑडिओ मोड सुरू' : 'Audio Only Active') : (lang === 'mr' ? 'कमी डेटा मोड' : 'Audio Mode')}
+              {isAudioOnly ? 'Audio Only Active' : 'Audio Mode'}
             </span>
           </button>
         </div>
@@ -1294,7 +1307,7 @@ export default function TeleconsultationRoom({
             className="px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden sm:inline">{lang === 'mr' ? 'एआय सारांश' : 'AI Summary'}</span>
+            <span className="hidden sm:inline">AI Summary</span>
           </button>
 
           <button
@@ -1302,7 +1315,7 @@ export default function TeleconsultationRoom({
             className="px-4 sm:px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md active:scale-95"
           >
             <PhoneOff className="w-4 h-4" />
-            <span>{lang === 'mr' ? 'कॉल समाप्त' : 'End Call'}</span>
+            <span>End Call</span>
           </button>
         </div>
 
@@ -1311,7 +1324,7 @@ export default function TeleconsultationRoom({
       {/* 5. AI CONSULTATION SUMMARY MODAL */}
       {isSummaryModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0E1E33] border border-blue-900/60 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
+          <div className="bg-[#0E1E33] border border-blue-900/60 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
             
             {/* Modal Header */}
             <div className="p-4 sm:p-5 bg-gradient-to-r from-[#1A4B8C] to-blue-900 text-white flex items-center justify-between border-b border-blue-800">
@@ -1319,7 +1332,7 @@ export default function TeleconsultationRoom({
                 <FileText className="w-5 h-5 text-emerald-400" />
                 <div>
                   <h3 className="font-bold text-sm sm:text-base">
-                    {lang === 'mr' ? 'डिजिटल सल्लामसलत सारांश (AI Summary)' : 'Official Teleconsultation Clinical Summary'}
+                    Official Teleconsultation Clinical Summary
                   </h3>
                   <p className="text-[10px] text-blue-200">
                     ABDM M2 Compliant FHIR R4 Bundle Record
@@ -1359,7 +1372,7 @@ export default function TeleconsultationRoom({
                   {/* Chief Complaint */}
                   <div className="space-y-1">
                     <h4 className="font-bold text-blue-300 uppercase tracking-wider text-[11px]">
-                      Chief Complaint / मुख्य तक्रार
+                      Chief Complaint
                     </h4>
                     <p className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-slate-200 leading-relaxed">
                       {summaryData.chiefComplaint}
@@ -1390,7 +1403,7 @@ export default function TeleconsultationRoom({
                   {/* Prescribed Medications */}
                   <div className="space-y-1.5">
                     <h4 className="font-bold text-blue-300 uppercase tracking-wider text-[11px]">
-                      Prescribed Medications / औषधोपचार
+                      Prescribed Medications
                     </h4>
                     <div className="space-y-1.5">
                       {summaryData.prescriptions.map((rx, i) => (
@@ -1407,10 +1420,10 @@ export default function TeleconsultationRoom({
                     </div>
                   </div>
 
-                  {/* Patient Instructions in Local Language */}
+                  {/* Patient Instructions */}
                   <div className="space-y-1">
                     <h4 className="font-bold text-blue-300 uppercase tracking-wider text-[11px]">
-                      Patient Instructions / रुग्णासाठी सूचना
+                      Patient Instructions
                     </h4>
                     <ul className="list-disc pl-5 text-slate-200 space-y-1 text-[11px] leading-relaxed">
                       {summaryData.patientInstructions.map((ins, i) => (
@@ -1442,7 +1455,7 @@ export default function TeleconsultationRoom({
                   className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-300 transition flex items-center gap-1.5 font-semibold"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
-                  <span>{lang === 'mr' ? 'वाचून दाखवा (Audio)' : 'Read Aloud'}</span>
+                  <span>Read Aloud</span>
                 </button>
 
                 <button
@@ -1450,19 +1463,19 @@ export default function TeleconsultationRoom({
                   className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5 font-semibold"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>{lang === 'mr' ? 'प्रिंट करा' : 'Print'}</span>
+                  <span>Print</span>
                 </button>
               </div>
 
               <button
                 onClick={() => {
-                  alert('Consultation record successfully synchronized with Ayushman Bharat ABHA Health Locker!');
                   setIsSummaryModalOpen(false);
+                  showNotice('Consultation record synchronized with ABHA Health Locker!');
                 }}
                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1.5 shadow-sm"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'ABHA रेकॉर्डमध्ये सिंक करा' : 'Sync to ABHA EHR'}</span>
+                <span>Sync to ABHA EHR</span>
               </button>
             </div>
 

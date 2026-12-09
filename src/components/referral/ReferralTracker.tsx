@@ -16,7 +16,6 @@ import {
   Send,
   X 
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { referralService, ReferralItem, ReferralStage } from '../../services/referralService';
 import { reminderService } from '../../services/reminderService';
 import ReferralCard from './ReferralCard';
@@ -25,16 +24,20 @@ import CreateReferral from './CreateReferral';
 import DoctorFeedback from './DoctorFeedback';
 
 export default function ReferralTracker() {
-  const { lang } = useLanguage();
-
   const [referrals, setReferrals] = useState<ReferralItem[]>(() => referralService.getAllReferrals());
   const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'OVERDUE' | 'COMPLETED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [feedbackReferral, setFeedbackReferral] = useState<ReferralItem | null>(null);
   const [selectedReferral, setSelectedReferral] = useState<ReferralItem | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 4000);
+  };
 
   const reloadData = () => {
     referralService.runOverdueCheck();
@@ -55,17 +58,16 @@ export default function ReferralTracker() {
     referralService.triggerReminder(
       ref.id,
       'ASHA',
-      `तातडीचा इशारा: रुग्ण ${ref.patientNameMr} यांचा रेफरल वेळ ओलांडला आहे. कृपया तात्काळ पाठपुरावा करा.`,
       `URGENT ALERT: Referral for ${ref.patientNameEn} is overdue. Please assist.`
     );
     reloadData();
-    alert(lang === 'mr' ? 'आशा कार्यकर्तीस एसएमएस पाठवला गेला आहे.' : 'High-priority SMS alert sent to ASHA worker.');
+    showToast('High-priority SMS alert sent to ASHA worker.');
   };
 
-  const handleEscalateDho = (ref: ReferralItem) => {
+  const handleEscalateAdmin = (ref: ReferralItem) => {
     const ticket = reminderService.escalateToDho(ref);
     reloadData();
-    alert(lang === 'mr' ? `जिल्हा आरोग्य अधिकाऱ्यांना एस्कलेट केले: ${ticket.ticketId}` : `Escalated to District Health Officer. Ticket: ${ticket.ticketId}`);
+    showToast(`Escalated to Regional Health Admin. Ticket: ${ticket.ticketId}`);
   };
 
   // Filter logic
@@ -79,11 +81,10 @@ export default function ReferralTracker() {
     const q = searchQuery.toLowerCase().trim();
     const matchesSearch = 
       q === '' ||
-      r.patientNameMr.toLowerCase().includes(q) ||
       r.patientNameEn.toLowerCase().includes(q) ||
       r.id.toLowerCase().includes(q) ||
       r.abhaId.toLowerCase().includes(q) ||
-      r.targetHospitalNameMr.toLowerCase().includes(q);
+      r.targetHospitalNameEn.toLowerCase().includes(q);
 
     return matchesFilter && matchesSearch;
   });
@@ -94,22 +95,29 @@ export default function ReferralTracker() {
 
   return (
     <div className="space-y-6">
+
+      {toastMsg && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900 shadow-xs animate-fadeIn">
+          <div className="flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{toastMsg}</span>
+          </div>
+          <button onClick={() => setToastMsg(null)} className="text-emerald-700 hover:text-emerald-900 p-1">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       
       {/* Header & Stats Banner */}
       <div className="bg-white rounded-2xl border border-[#CFD8DC] p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold text-[#1C2B3A]">
-              {lang === 'mr' ? 'तज्ञ रेफरल ट्रॅकिंग व आंतररुग्णालय समन्वय' : 'Specialist Referral Pipeline & Inter-Facility Tracker'}
+              Specialist Referral Pipeline & Inter-Facility Tracker
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#1A4B8C] border border-blue-200">
-              Demand 5
-            </span>
           </div>
           <p className="text-xs text-[#546E7A] mt-1">
-            {lang === 'mr'
-              ? '७-टप्पे स्थिती ट्रॅकिंग (CREATED -> COMPLETED), निकड SLA, ऑटो ओव्हरड्यू अलर्ट्स आणि क्लोज्ड-लूप डॉक्टर फीडबॅक'
-              : '7-stage state machine (CREATED to COMPLETED), urgency SLA monitoring, auto overdue alerts & closed-loop counter-referrals'}
+            7-stage state machine (CREATED to COMPLETED), urgency SLA monitoring, auto overdue alerts & closed-loop counter-referrals
           </p>
         </div>
 
@@ -127,7 +135,7 @@ export default function ReferralTracker() {
             className="px-4 py-2.5 rounded-xl bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>{lang === 'mr' ? 'नवीन रेफरल तयार करा' : 'New Referral Slip'}</span>
+            <span>New Referral Slip</span>
           </button>
         </div>
       </div>
@@ -135,13 +143,13 @@ export default function ReferralTracker() {
       {/* KPI Stats Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-4 rounded-xl bg-white border border-[#CFD8DC] shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase text-[#546E7A]">{lang === 'mr' ? 'एकूण रेफरल्स' : 'Total Referrals'}</span>
+          <span className="text-[10px] font-bold uppercase text-[#546E7A]">Total Referrals</span>
           <div className="text-2xl font-bold text-[#1C2B3A]">{referrals.length}</div>
-          <span className="text-[11px] text-slate-500">Government Network</span>
+          <span className="text-[11px] text-slate-500">HealthWay Care Network</span>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-[#CFD8DC] shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase text-[#546E7A]">{lang === 'mr' ? 'प्रक्रियेत / सक्रिय' : 'Active Pipeline'}</span>
+          <span className="text-[10px] font-bold uppercase text-[#546E7A]">Active Pipeline</span>
           <div className="text-2xl font-bold text-[#1A4B8C]">{activeCount}</div>
           <span className="text-[11px] text-blue-600 font-semibold">Under Transport / Review</span>
         </div>
@@ -151,14 +159,14 @@ export default function ReferralTracker() {
         }`}>
           <span className="text-[10px] font-bold uppercase text-red-700 flex items-center gap-1">
             <AlertTriangle className="w-3 h-3 text-red-600" />
-            <span>{lang === 'mr' ? 'मुदत ओलांडलेले' : 'Overdue SLA Alerts'}</span>
+            <span>Overdue SLA Alerts</span>
           </span>
           <div className="text-2xl font-bold text-red-700">{overdueCount}</div>
-          <span className="text-[11px] text-red-600 font-medium">Requires ASHA / DHO Action</span>
+          <span className="text-[11px] text-red-600 font-medium">Requires ASHA / Admin Action</span>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-[#CFD8DC] shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase text-[#546E7A]">{lang === 'mr' ? 'उपचार पूर्ण' : 'Completed & Counter-Referred'}</span>
+          <span className="text-[10px] font-bold uppercase text-[#546E7A]">Completed & Counter-Referred</span>
           <div className="text-2xl font-bold text-emerald-700">{completedCount}</div>
           <span className="text-[11px] text-emerald-600 font-semibold">Feedback Synchronized</span>
         </div>
@@ -166,12 +174,12 @@ export default function ReferralTracker() {
 
       {/* Selected Referral Focus Inspector (if open) */}
       {selectedReferral && (
-        <div className="bg-white rounded-2xl border-2 border-[#1A4B8C] p-5 sm:p-6 shadow-md space-y-4 animate-in fade-in">
+        <div className="bg-white rounded-2xl border-2 border-[#1A4B8C] p-5 sm:p-6 shadow-md space-y-4 animate-fadeIn">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div className="flex items-center gap-2">
               <Hospital className="w-5 h-5 text-[#1A4B8C]" />
               <h3 className="text-sm sm:text-base font-bold text-[#1C2B3A]">
-                {lang === 'mr' ? `रेफरल तपशील: ${selectedReferral.patientNameMr} (${selectedReferral.id})` : `Pipeline Detail: ${selectedReferral.patientNameEn} (${selectedReferral.id})`}
+                {`Pipeline Detail: ${selectedReferral.patientNameEn} (${selectedReferral.id})`}
               </h3>
             </div>
             <button
@@ -195,33 +203,31 @@ export default function ReferralTracker() {
               <div className="flex items-center gap-2 text-red-900 font-semibold">
                 <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
                 <span>
-                  {lang === 'mr' 
-                    ? `हा रेफरल ${selectedReferral.overdueHours || 1} तासाने मुदत ओलांडलेला आहे. त्वरित कृती करा:` 
-                    : `This case exceeded urgency SLA by ${selectedReferral.overdueHours || 1} hours. Rapid intervention options:`}
+                  {`This case exceeded urgency SLA by ${selectedReferral.overdueHours || 1} hours. Rapid intervention options:`}
                 </span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <a
                   href={`tel:${selectedReferral.patientPhone}`}
                   className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold flex items-center gap-1.5 shadow-xs"
-                  title={lang === 'mr' ? `रुग्णास कॉल करा (${selectedReferral.patientPhone})` : `Call Patient (${selectedReferral.patientPhone})`}
+                  title={`Call Patient (${selectedReferral.patientPhone})`}
                 >
                   <PhoneCall className="w-3.5 h-3.5" />
-                  <span>{lang === 'mr' ? 'रुग्णास कॉल' : 'Call Patient'}</span>
+                  <span>Call Patient</span>
                 </a>
                 <button
                   onClick={() => handleAlertAsha(selectedReferral)}
                   className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold flex items-center gap-1.5 shadow-xs"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{lang === 'mr' ? 'आशा अलर्ट' : 'Alert ASHA Escort'}</span>
+                  <span>Alert ASHA Escort</span>
                 </button>
                 <button
-                  onClick={() => handleEscalateDho(selectedReferral)}
+                  onClick={() => handleEscalateAdmin(selectedReferral)}
                   className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold flex items-center gap-1.5 shadow-xs"
                 >
                   <ShieldAlert className="w-3.5 h-3.5" />
-                  <span>{lang === 'mr' ? 'DHO एस्कलेट करा' : 'Escalate to DHO'}</span>
+                  <span>Escalate to Admin</span>
                 </button>
               </div>
             </div>
@@ -231,14 +237,14 @@ export default function ReferralTracker() {
           {selectedReferral.reminders.length > 0 && (
             <div className="space-y-1.5 pt-2">
               <span className="text-[11px] font-bold uppercase text-[#546E7A]">
-                {lang === 'mr' ? 'स्वयंचलित एसएमएस स्मरणपत्रे (SMS Dispatch Log)' : 'Automated Reminder & Escalation Audit Trail'}
+                Automated Reminder & Escalation Audit Trail
               </span>
               <div className="space-y-1">
                 {selectedReferral.reminders.map(rem => (
                   <div key={rem.id} className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex items-center justify-between gap-2">
                     <div>
                       <span className="font-bold text-slate-700">{rem.recipientName} ({rem.recipient}): </span>
-                      <span className="text-slate-600">{lang === 'mr' ? rem.messageMr : (rem.messageEn || rem.messageMr)}</span>
+                      <span className="text-slate-600">{rem.messageEn}</span>
                     </div>
                     <span className="text-[10px] font-mono text-slate-400 shrink-0">{rem.timestamp}</span>
                   </div>
@@ -259,7 +265,7 @@ export default function ReferralTracker() {
               filter === 'ALL' ? 'bg-white text-[#1A4B8C] shadow-xs' : 'text-[#546E7A] hover:text-[#1C2B3A]'
             }`}
           >
-            {lang === 'mr' ? 'सर्व' : 'All'} ({referrals.length})
+            All ({referrals.length})
           </button>
           <button
             onClick={() => setFilter('ACTIVE')}
@@ -267,7 +273,7 @@ export default function ReferralTracker() {
               filter === 'ACTIVE' ? 'bg-white text-[#1A4B8C] shadow-xs' : 'text-[#546E7A] hover:text-[#1C2B3A]'
             }`}
           >
-            {lang === 'mr' ? 'सक्रिय' : 'Active'} ({activeCount})
+            Active ({activeCount})
           </button>
           <button
             onClick={() => setFilter('OVERDUE')}
@@ -276,7 +282,7 @@ export default function ReferralTracker() {
             }`}
           >
             <AlertTriangle className="w-3 h-3 text-red-600" />
-            <span>{lang === 'mr' ? 'मुदत ओलांडलेले' : 'Overdue'} ({overdueCount})</span>
+            <span>Overdue ({overdueCount})</span>
           </button>
           <button
             onClick={() => setFilter('COMPLETED')}
@@ -284,7 +290,7 @@ export default function ReferralTracker() {
               filter === 'COMPLETED' ? 'bg-white text-emerald-700 shadow-xs' : 'text-[#546E7A] hover:text-[#1C2B3A]'
             }`}
           >
-            {lang === 'mr' ? 'पूर्ण' : 'Completed'} ({completedCount})
+            Completed ({completedCount})
           </button>
         </div>
 
@@ -293,7 +299,7 @@ export default function ReferralTracker() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder={lang === 'mr' ? 'रुग्ण, टोकन किंवा रुग्णालय शोधा...' : 'Search patient, token, hospital...'}
+            placeholder="Search patient, token, hospital..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 pr-4 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#1A4B8C]"
@@ -305,7 +311,7 @@ export default function ReferralTracker() {
       <div className="space-y-3">
         {filteredReferrals.length === 0 ? (
           <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-400 text-xs">
-            {lang === 'mr' ? 'कोणतेही रेफरल्स आढळले नाहीत.' : 'No referrals found matching current filter.'}
+            No referrals found matching current filter.
           </div>
         ) : (
           filteredReferrals.map(ref => (

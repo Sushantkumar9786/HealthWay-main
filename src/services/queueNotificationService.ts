@@ -48,31 +48,27 @@ class QueueNotificationService {
   }
 
   // Generate downloadable text ticket
-  public downloadTicket(appointment: AppointmentModel, lang: 'mr' | 'en' | 'hi' = 'en') {
-    const isMr = lang === 'mr';
-    const isHi = lang === 'hi';
+  public downloadTicket(appointment: AppointmentModel, _lang: string = 'en') {
     const content = `
 =====================================================
-      HEALTHWAY - GOVT OF MAHARASHTRA
+      HEALTHWAY HEALTHCARE PLATFORM
       INTEGRATED RURAL HEALTHCARE ACCESS
 =====================================================
-${isMr ? 'अपॉइंटमेंट पावती / APPOINTMENT TICKET' : 'APPOINTMENT BOOKING TICKET'}
+APPOINTMENT BOOKING TICKET
 -----------------------------------------------------
-${isMr ? 'अपॉइंटमेंट आयडी' : 'Appointment ID'} : ${appointment.appointmentId}
-${isMr ? 'टोकन क्रमांक' : 'Token Number'}   : ${appointment.tokenNumber ? '#' + appointment.tokenNumber : isMr ? 'केंद्रावर दिला जाईल' : 'Assigned at Check-in'}
-${isMr ? 'रुग्णाचे नाव' : 'Patient Name'}   : ${appointment.patient.name}
-${isMr ? 'वय / लिंग' : 'Age / Gender'}     : ${appointment.patient.age} yrs / ${appointment.patient.gender}
-${isMr ? 'मोबाईल' : 'Mobile'}             : +91 ${appointment.patient.phone}
-${appointment.patient.abhaId ? (isMr ? 'आभा आयडी' : 'ABHA ID') + '           : ' + appointment.patient.abhaId + '\n' : ''}
+Appointment ID : ${appointment.appointmentId}
+Token Number   : ${appointment.tokenNumber ? '#' + appointment.tokenNumber : 'Assigned at Check-in'}
+Patient Name   : ${appointment.patient.name}
+Age / Gender   : ${appointment.patient.age} yrs / ${appointment.patient.gender}
+Mobile         : +91 ${appointment.patient.phone}
+${appointment.patient.abhaId ? 'ABHA ID        : ' + appointment.patient.abhaId + '\n' : ''}-----------------------------------------------------
+Health Center  : ${appointment.healthCenterName}
+Department     : ${appointment.department}
+${appointment.doctorName ? 'Doctor         : ' + appointment.doctorName + '\n' : ''}Date           : ${new Date(appointment.appointmentDate).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+Time Slot      : ${appointment.timeSlot.startTime} - ${appointment.timeSlot.endTime}
+Priority       : ${appointment.priority.toUpperCase()}
 -----------------------------------------------------
-${isMr ? 'आरोग्य केंद्र' : 'Health Center'}   : ${appointment.healthCenterName}
-${isMr ? 'विभाग' : 'Department'}          : ${appointment.department}
-${appointment.doctorName ? (isMr ? 'डॉक्टर' : 'Doctor') + '              : ' + appointment.doctorName + '\n' : ''}
-${isMr ? 'दिनांक' : 'Date'}                : ${new Date(appointment.appointmentDate).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-${isMr ? 'वेळ' : 'Time Slot'}            : ${appointment.timeSlot.startTime} - ${appointment.timeSlot.endTime}
-${isMr ? 'प्राधान्य' : 'Priority'}          : ${appointment.priority.toUpperCase()}
------------------------------------------------------
-${isMr ? 'सूचना' : 'INSTRUCTIONS'}:
+INSTRUCTIONS:
 1. Please arrive 15 minutes before your scheduled slot.
 2. Bring your Aadhaar Card or ABHA Health Card.
 3. Show this ticket or appointment SMS at the reception counter.
@@ -91,7 +87,7 @@ ${isMr ? 'सूचना' : 'INSTRUCTIONS'}:
     URL.revokeObjectURL(url);
   }
 
-  // Simulated SMS dispatcher for demo feedback
+  // Simulated SMS dispatcher
   public logSimulatedSMS(type: string, phone: string, text: string) {
     console.log(`[HealthWay SMS Service] [${type}] To: +91-${phone} => ${text}`);
   }

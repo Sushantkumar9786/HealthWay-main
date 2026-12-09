@@ -10,138 +10,116 @@ export type SymptomCategoryKey = 'critical' | 'urgent' | 'semiUrgent' | 'nonUrge
 export interface TriageLevelConfig {
   level: TriageLevelKey;
   labelEn: string;
-  labelMr: string;
   descriptionEn: string;
-  descriptionMr: string;
   waitTimeEn: string;
-  waitTimeMr: string;
   color: string;
   bgColor: string;
   borderColor: string;
   actionEn: string;
-  actionMr: string;
 }
 
 export const TRIAGE_LEVELS: Record<TriageLevelKey, TriageLevelConfig> = {
   RED: {
     level: 'RED',
     labelEn: 'Emergency / Critical',
-    labelMr: 'तातडीची आणीबाणी (Emergency)',
     descriptionEn: 'Immediate life-saving medical intervention required without delay',
-    descriptionMr: 'विलंब न करता तातडीने वैद्यकीय उपचारांची आवश्यकता',
     waitTimeEn: 'IMMEDIATE',
-    waitTimeMr: 'तात्काळ',
     color: '#DC2626',
     bgColor: '#FEF2F2',
     borderColor: '#FCA5A5',
     actionEn: 'Call 108 emergency ambulance immediately or proceed to Emergency Room',
-    actionMr: 'त्वरित १०८ रुग्णवाहिकेला कॉल करा किंवा आपत्कालीन विभागात जा',
   },
   ORANGE: {
     level: 'ORANGE',
     labelEn: 'Urgent Priority',
-    labelMr: 'तातडीचे प्राधान्य (Urgent)',
     descriptionEn: 'Needs urgent clinical evaluation within 30 minutes',
-    descriptionMr: '३० मिनिटांच्या आत वैद्यकीय तपासणी आवश्यक',
     waitTimeEn: '< 30 mins',
-    waitTimeMr: '< ३० मिनिटे',
     color: '#EA580C',
     bgColor: '#FFF7ED',
     borderColor: '#FDBA74',
     actionEn: 'Proceed to nearest PHC/Hospital OPD immediately & alert duty nurse',
-    actionMr: 'तातडीने आरोग्य केंद्रात जा आणि उपस्थित परिचारिकेला माहिती द्या',
   },
   YELLOW: {
     level: 'YELLOW',
     labelEn: 'Semi-Urgent',
-    labelMr: 'मध्यम तातडीचे (Semi-Urgent)',
     descriptionEn: 'Patient is stable, can wait up to 2 hours for consultation',
-    descriptionMr: 'रुग्ण स्थिर आहे, २ तासांपर्यंत वाट पाहू शकतात',
     waitTimeEn: '< 2 hours',
-    waitTimeMr: '< २ तास',
     color: '#D97706',
     bgColor: '#FFFBEB',
     borderColor: '#FDE68A',
     actionEn: 'Register in OPD queue and await doctor consultation today',
-    actionMr: 'ओपीडी रांगेत नोंदणी करा आणि आपल्या नंबरची वाट पहा',
   },
   GREEN: {
     level: 'GREEN',
     labelEn: 'Non-Urgent / Routine',
-    labelMr: 'नियमित / गैर-तातडीचे (Non-Urgent)',
     descriptionEn: 'Can be managed with primary home care advice or routine appointment',
-    descriptionMr: 'प्राथमिक घरगुती काळजी किंवा नियमित तपासणीने व्यवस्थापित केले जाऊ शकते',
     waitTimeEn: 'Scheduled / Routine',
-    waitTimeMr: 'नियमित वेळ',
     color: '#16A34A',
     bgColor: '#F0FDF4',
     borderColor: '#86EFAC',
     actionEn: 'Follow home care guidance. Visit PHC if symptoms persist after 48 hours',
-    actionMr: 'घरगुती काळजी सूचनांचे पालन करा. ४८ तासांपेक्षा जास्त त्रास राहिल्यास केंद्राला भेट द्या',
   },
 };
 
 export interface SymptomItem {
   id: string;
   labelEn: string;
-  labelMr: string;
   weight: number;
   category: SymptomCategoryKey;
   descriptionEn?: string;
-  descriptionMr?: string;
 }
 
 export const SYMPTOM_DATABASE: Record<SymptomCategoryKey, SymptomItem[]> = {
   critical: [
-    { id: 'chest_pain', labelEn: 'Severe Chest Pain / Heavy Pressure', labelMr: 'छातीत तीव्र कळ किंवा असह्य दाब', weight: 10, category: 'critical' },
-    { id: 'difficulty_breathing', labelEn: 'Severe Shortness of Breath / Gasping', labelMr: 'श्वास घेण्यास तीव्र त्रास / धाप लागणे', weight: 10, category: 'critical' },
-    { id: 'unconscious', labelEn: 'Loss of Consciousness / Unresponsive', labelMr: 'अचानक बेशुद्ध होणे / प्रतिसाद न देणे', weight: 10, category: 'critical' },
-    { id: 'heavy_bleeding', labelEn: 'Uncontrolled Severe Bleeding', labelMr: 'अनियंत्रित तीव्र रक्तस्त्राव', weight: 10, category: 'critical' },
-    { id: 'stroke_symptoms', labelEn: 'Facial Drooping / Slurred Speech / Sudden Weakness', labelMr: 'तोंड वाकडे होणे / बोलण्यात अडखळणे / पक्षाघात', weight: 10, category: 'critical' },
-    { id: 'seizure', labelEn: 'Active Seizures / Convulsions / Fits', labelMr: 'फिट्स / झटके येणे / आकडी', weight: 10, category: 'critical' },
-    { id: 'severe_allergic', labelEn: 'Severe Allergic Reaction / Throat Swelling', labelMr: 'तीव्र ॲलर्जी / घसा सुजणे / गुदमरणे', weight: 10, category: 'critical' },
+    { id: 'chest_pain', labelEn: 'Severe Chest Pain / Heavy Pressure', weight: 10, category: 'critical' },
+    { id: 'difficulty_breathing', labelEn: 'Severe Shortness of Breath / Gasping', weight: 10, category: 'critical' },
+    { id: 'unconscious', labelEn: 'Loss of Consciousness / Unresponsive', weight: 10, category: 'critical' },
+    { id: 'heavy_bleeding', labelEn: 'Uncontrolled Severe Bleeding', weight: 10, category: 'critical' },
+    { id: 'stroke_symptoms', labelEn: 'Facial Drooping / Slurred Speech / Sudden Weakness', weight: 10, category: 'critical' },
+    { id: 'seizure', labelEn: 'Active Seizures / Convulsions / Fits', weight: 10, category: 'critical' },
+    { id: 'severe_allergic', labelEn: 'Severe Allergic Reaction / Throat Swelling', weight: 10, category: 'critical' },
   ],
   urgent: [
-    { id: 'high_fever', labelEn: 'High Grade Fever (>103°F / 39.4°C) with Chills', labelMr: 'तीव्र ताप (>१०३°F) व तीव्र हुडहुडी', weight: 7, category: 'urgent' },
-    { id: 'vomiting_blood', labelEn: 'Vomiting Blood or Black Stool', labelMr: 'उलटीतून रक्त किंवा काळी संडास', weight: 8, category: 'urgent' },
-    { id: 'severe_abdominal', labelEn: 'Severe Acute Abdominal Pain / Rigidity', labelMr: 'पोटात असह्य तीव्र कळ व कडकपणा', weight: 7, category: 'urgent' },
-    { id: 'confusion', labelEn: 'Sudden Confusion / Disorientation', labelMr: 'अचानक गोंधळलेपणा / असंबद्ध बोलणे', weight: 8, category: 'urgent' },
-    { id: 'fracture_suspected', labelEn: 'Suspected Bone Fracture / Severe Trauma', labelMr: 'हाड मोडल्याचा संशय / तीव्र दुखापत', weight: 7, category: 'urgent' },
-    { id: 'pregnancy_emergency', labelEn: 'Maternal Emergency (Fluid Leak, Vaginal Bleeding, Severe Cramps)', labelMr: 'गर्भावस्थेतील धोक्याची लक्षणे (रक्तस्त्राव, पाणी जाणे)', weight: 9, category: 'urgent' },
-    { id: 'eye_injury', labelEn: 'Eye Injury / Chemical Burn / Sudden Vision Loss', labelMr: 'डोळ्याला गंभीर इजा / अचानक दृष्टी जाणे', weight: 7, category: 'urgent' },
-    { id: 'diabetic_emergency', labelEn: 'Diabetic Emergency (Extreme Dizziness / Shaking)', labelMr: 'साखरेचे प्रमाण तीव्र कमी/जास्त होणे', weight: 8, category: 'urgent' },
-    { id: 'pediatric_lethargy', labelEn: 'Infant / Child Unable to Feed, Excessively Drowsy', labelMr: 'लहान मूल दूध न पिणे / अतिसुस्त असणे', weight: 8, category: 'urgent' },
+    { id: 'high_fever', labelEn: 'High Grade Fever (>103°F / 39.4°C) with Chills', weight: 7, category: 'urgent' },
+    { id: 'vomiting_blood', labelEn: 'Vomiting Blood or Black Stool', weight: 8, category: 'urgent' },
+    { id: 'severe_abdominal', labelEn: 'Severe Acute Abdominal Pain / Rigidity', weight: 7, category: 'urgent' },
+    { id: 'confusion', labelEn: 'Sudden Confusion / Disorientation', weight: 8, category: 'urgent' },
+    { id: 'fracture_suspected', labelEn: 'Suspected Bone Fracture / Severe Trauma', weight: 7, category: 'urgent' },
+    { id: 'pregnancy_emergency', labelEn: 'Maternal Emergency (Fluid Leak, Vaginal Bleeding, Severe Cramps)', weight: 9, category: 'urgent' },
+    { id: 'eye_injury', labelEn: 'Eye Injury / Chemical Burn / Sudden Vision Loss', weight: 7, category: 'urgent' },
+    { id: 'diabetic_emergency', labelEn: 'Diabetic Emergency (Extreme Dizziness / Shaking)', weight: 8, category: 'urgent' },
+    { id: 'pediatric_lethargy', labelEn: 'Infant / Child Unable to Feed, Excessively Drowsy', weight: 8, category: 'urgent' },
   ],
   semiUrgent: [
-    { id: 'moderate_fever', labelEn: 'Moderate Fever (100°F - 103°F) for 2+ Days', labelMr: 'मध्यम ताप (१००°-१०३°F) २ दिवसांहून अधिक', weight: 4, category: 'semiUrgent' },
-    { id: 'mild_breathing', labelEn: 'Mild Wheezing or Persistent Productive Cough', labelMr: 'हलकी धाप किंवा कफयुक्त खोकला', weight: 5, category: 'semiUrgent' },
-    { id: 'ear_pain', labelEn: 'Severe Earache with Pus or Fluid Discharge', labelMr: 'कानात तीव्र वेदना किंवा पू वाहणे', weight: 4, category: 'semiUrgent' },
-    { id: 'urinary_pain', labelEn: 'Burning / Painful Urination with Low Back Pain', labelMr: 'लघवी करताना तीव्र जळजळ किंवा पाठीत दुखणे', weight: 4, category: 'semiUrgent' },
-    { id: 'persistent_vomiting', labelEn: 'Repeated Vomiting / Diarrhea (4+ times, Signs of Dehydration)', labelMr: 'वारंवार उलट्या किंवा जुलाब (पाणी कमी होणे)', weight: 4, category: 'semiUrgent' },
-    { id: 'spreading_rash', labelEn: 'Rapidly Spreading Skin Rash or Welts', labelMr: 'त्वचेवर वेगाने पसरणारे लाल पुरळ किंवा पित्त', weight: 5, category: 'semiUrgent' },
-    { id: 'severe_dental', labelEn: 'Severe Dental Infection with Cheek Swelling', labelMr: 'दातांचे तीव्र इन्फेक्शन किंवा गालावर सूज', weight: 4, category: 'semiUrgent' },
-    { id: 'joint_swelling', labelEn: 'Painful Joint Swelling / Inability to Walk', labelMr: 'सांध्यावर अचानक सूज व चालता न येणे', weight: 4, category: 'semiUrgent' },
+    { id: 'moderate_fever', labelEn: 'Moderate Fever (100°F - 103°F) for 2+ Days', weight: 4, category: 'semiUrgent' },
+    { id: 'mild_breathing', labelEn: 'Mild Wheezing or Persistent Productive Cough', weight: 5, category: 'semiUrgent' },
+    { id: 'ear_pain', labelEn: 'Severe Earache with Pus or Fluid Discharge', weight: 4, category: 'semiUrgent' },
+    { id: 'urinary_pain', labelEn: 'Burning / Painful Urination with Low Back Pain', weight: 4, category: 'semiUrgent' },
+    { id: 'persistent_vomiting', labelEn: 'Repeated Vomiting / Diarrhea (4+ times, Signs of Dehydration)', weight: 4, category: 'semiUrgent' },
+    { id: 'spreading_rash', labelEn: 'Rapidly Spreading Skin Rash or Welts', weight: 5, category: 'semiUrgent' },
+    { id: 'severe_dental', labelEn: 'Severe Dental Infection with Cheek Swelling', weight: 4, category: 'semiUrgent' },
+    { id: 'joint_swelling', labelEn: 'Painful Joint Swelling / Inability to Walk', weight: 4, category: 'semiUrgent' },
   ],
   nonUrgent: [
-    { id: 'mild_cold', labelEn: 'Common Cold / Runny Nose / Sneezing', labelMr: 'सामान्य सर्दी, शिंका किंवा नाक वाहणे', weight: 1, category: 'nonUrgent' },
-    { id: 'mild_cough', labelEn: 'Mild Dry Cough (< 3 days)', labelMr: 'हलका कोरडा खोकला (< ३ दिवस)', weight: 1, category: 'nonUrgent' },
-    { id: 'minor_cut', labelEn: 'Minor Scrape / Superficial Scratch', labelMr: 'किरकोळ खरचटणे किंवा छोटी जखम', weight: 1, category: 'nonUrgent' },
-    { id: 'mild_headache', labelEn: 'Mild Tension Headache / Fatigue', labelMr: 'हलके डोकेदुखी किंवा थकवा', weight: 2, category: 'nonUrgent' },
-    { id: 'insomnia', labelEn: 'Sleep Difficulty / Mild Anxiety', labelMr: 'शांत झोप न येणे किंवा किरकोळ काळजी', weight: 1, category: 'nonUrgent' },
-    { id: 'mild_rash', labelEn: 'Localized Dry Skin / Minor Itching', labelMr: 'स्थानिक कोरडी त्वचा किंवा खाज', weight: 2, category: 'nonUrgent' },
-    { id: 'backache', labelEn: 'Mild Postural Backache', labelMr: 'नियमित हलकी पाठदुखी', weight: 1, category: 'nonUrgent' },
-    { id: 'prescription_refill', labelEn: 'Routine Chronic Medicine Refill / Routine BP Check', labelMr: 'नियमित औषधांचा रिफिल किंवा सामान्य बीपी तपासणी', weight: 1, category: 'nonUrgent' },
+    { id: 'mild_cold', labelEn: 'Common Cold / Runny Nose / Sneezing', weight: 1, category: 'nonUrgent' },
+    { id: 'mild_cough', labelEn: 'Mild Dry Cough (< 3 days)', weight: 1, category: 'nonUrgent' },
+    { id: 'minor_cut', labelEn: 'Minor Scrape / Superficial Scratch', weight: 1, category: 'nonUrgent' },
+    { id: 'mild_headache', labelEn: 'Mild Tension Headache / Fatigue', weight: 2, category: 'nonUrgent' },
+    { id: 'insomnia', labelEn: 'Sleep Difficulty / Mild Anxiety', weight: 1, category: 'nonUrgent' },
+    { id: 'mild_rash', labelEn: 'Localized Dry Skin / Minor Itching', weight: 2, category: 'nonUrgent' },
+    { id: 'backache', labelEn: 'Mild Postural Backache', weight: 1, category: 'nonUrgent' },
+    { id: 'prescription_refill', labelEn: 'Routine Chronic Medicine Refill / Routine BP Check', weight: 1, category: 'nonUrgent' },
   ],
 };
 
 export const CHRONIC_CONDITIONS = [
-  { id: 'diabetes', labelEn: 'Diabetes (Type 1 / 2)', labelMr: 'मधुमेह (डायबेटिस)' },
-  { id: 'hypertension', labelEn: 'High Blood Pressure', labelMr: 'उच्च रक्तदाब (हायपरटेंशन)' },
-  { id: 'heart_disease', labelEn: 'Heart Disease / CAD', labelMr: 'हृदयरोग / ब्लॉकेज' },
-  { id: 'copd', labelEn: 'Asthma / COPD / Lung Disease', labelMr: 'दमा / श्वासनलिकेचा विकार' },
-  { id: 'kidney_disease', labelEn: 'Kidney Disease', labelMr: 'किडनीचे विकार' },
-  { id: 'cancer', labelEn: 'Cancer (Under Treatment)', labelMr: 'कर्करोग (कॅन्सर उपचार सुरू)' },
-  { id: 'immunocompromised', labelEn: 'Immunocompromised State / Steroids', labelMr: 'रोगप्रतिकारशक्ती कमी असणे' },
+  { id: 'diabetes', labelEn: 'Diabetes (Type 1 / 2)' },
+  { id: 'hypertension', labelEn: 'High Blood Pressure' },
+  { id: 'heart_disease', labelEn: 'Heart Disease / CAD' },
+  { id: 'copd', labelEn: 'Asthma / COPD / Lung Disease' },
+  { id: 'kidney_disease', labelEn: 'Kidney Disease' },
+  { id: 'cancer', labelEn: 'Cancer (Under Treatment)' },
+  { id: 'immunocompromised', labelEn: 'Immunocompromised State / Steroids' },
 ];
 
 export interface VitalSigns {
@@ -173,9 +151,7 @@ export interface TriageResult {
   symptomDetails: SymptomItem[];
   vitalFlags: string[];
   recommendationsEn: string[];
-  recommendationsMr: string[];
   urgencyAdviceEn: string;
-  urgencyAdviceMr: string;
   patientSummary: {
     name: string;
     age: number;
@@ -188,11 +164,11 @@ export interface TriageResult {
 }
 
 export const getAgeModifier = (age: number): number => {
-  if (age < 1) return 2.0;    // Infants - very high risk
-  if (age < 5) return 1.7;    // Young children
-  if (age >= 65) return 1.5;  // Elderly
-  if (age >= 50) return 1.2;  // Middle-aged
-  return 1.0;                 // Standard adult
+  if (age < 1) return 2.0;
+  if (age < 5) return 1.7;
+  if (age >= 65) return 1.5;
+  if (age >= 50) return 1.2;
+  return 1.0;
 };
 
 export const getDurationModifier = (duration: string): number => {
@@ -234,7 +210,6 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
     }
   });
 
-  // Evaluate Vitals
   let vitalScore = 0;
   const vitalFlags: string[] = [];
 
@@ -282,20 +257,16 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
     }
   }
 
-  // Multiply by age and duration
   let totalScore = (rawScore + vitalScore) * ageMod * durMod;
 
-  // Chronic conditions modifier
   const highRiskConditions = ['diabetes', 'heart_disease', 'copd', 'cancer', 'kidney_disease', 'immunocompromised'];
   const hasHighRisk = formData.existingConditions?.some(c => highRiskConditions.includes(c));
   if (hasHighRisk) {
     totalScore *= 1.25;
   }
 
-  // Maternal pregnancy safety escalation
   if (formData.isPregnant) {
     totalScore *= 1.2;
-    // If pregnant woman has fever or headache or swelling, escalate
     const maternalTriggers = ['pregnancy_emergency', 'severe_abdominal', 'headache', 'high_fever', 'heavy_bleeding'];
     const hasMaternalRisk = formData.symptoms.some(s => maternalTriggers.includes(s));
     if (hasMaternalRisk) {
@@ -304,7 +275,6 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
     }
   }
 
-  // Determine Triage Level
   let levelKey: TriageLevelKey;
   if (hasCritical || totalScore >= 15) {
     levelKey = 'RED';
@@ -317,25 +287,15 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
   }
 
   const triageLevel = TRIAGE_LEVELS[levelKey];
-
-  // Recommendations
   const recommendationsEn: string[] = [];
-  const recommendationsMr: string[] = [];
 
   if (levelKey === 'RED') {
     recommendationsEn.push(
-      'Dial 108 immediately for government emergency ambulance transport',
+      'Dial 108 immediately for emergency ambulance transport',
       'Keep patient resting flat with airway open; do NOT offer solid food or oral liquids',
       'If patient is unconscious, turn them gently into the lateral recovery position',
       'Alert nearest Rural Hospital or Sub-District Hospital Emergency Casualty before arrival',
       'Carry existing prescriptions and medical records with the emergency team'
-    );
-    recommendationsMr.push(
-      'तातडीने १०८ रुग्णवाहिकेला फोन करून इमर्जन्सी सेवेची मदत घ्या',
-      'रुग्णाला शांत झोपवून ठेवा, तोंडात काहीही खायला किंवा पिण्यास देऊ नका',
-      'रुग्ण बेशुद्ध असल्यास एका कुशीवर (Recovery Position) वळवून ठेवा',
-      'जवळच्या ग्रामीण रुग्णालय किंवा उपजिल्हा रुग्णालयाला पोहचण्यापूर्वी पूर्वसूचना द्या',
-      'रुग्णाचे मागील सर्व रिपोर्ट आणि औषधांची कागदपत्रे सोबत ठेवा'
     );
   } else if (levelKey === 'ORANGE') {
     recommendationsEn.push(
@@ -345,13 +305,6 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
       'Do not delay seeking care as symptoms may progress rapidly',
       'Prepare ABHA ID or Aadhaar card for expedited OPD registration'
     );
-    recommendationsMr.push(
-      'पुढील ३० मिनिटांच्या आत प्राथमिक आरोग्य केंद्र किंवा ग्रामीण रुग्णालयात पोहोचा',
-      'केंद्रात पोहोचल्यावर उपस्थित परिचारिकेला त्वरित धोक्याच्या लक्षणांची माहिती द्या',
-      'रुग्णाला विश्रांती द्या, जड हालचाली टाळा आणि हलके कोमट पाणी द्या',
-      'उशीर करू नका, दुर्लक्ष केल्यास प्रकृती अचानक खालावू शकते',
-      'त्वरित उपचारासाठी आधार कार्ड किंवा आभा (ABHA) आयडी तयार ठेवा'
-    );
   } else if (levelKey === 'YELLOW') {
     recommendationsEn.push(
       'Visit the nearest PHC or Sub-Centre OPD for clinical checkup today',
@@ -359,13 +312,6 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
       'Drink plenty of clean boiled water or ORS to prevent dehydration',
       'Note down symptom timeline and exact medications taken',
       'Seek emergency escalation immediately if high fever, breathing distress, or vomiting blood develops'
-    );
-    recommendationsMr.push(
-      'आजच जवळच्या प्राथमिक आरोग्य केंद्रात किंवा उपकेंद्रात जाऊन डॉक्टरांना दाखवा',
-      'ओपीडी रांगेत टोकन नोंदवून नियमित तपासणी करून घ्या',
-      'पुरेसे उकळून थंड केलेले पाणी किंवा ओआरएस (ORS) घ्या',
-      'त्रास कधीपासून सुरू झाला व घेतलेली औषधे लिहून ठेवा',
-      'ताप वाढल्यास किंवा धाप लागल्यास ताबडतोब १०८ रुग्णवाहिकेला संपर्क करा'
     );
   } else {
     recommendationsEn.push(
@@ -375,17 +321,9 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
       'Book a routine PHC teleconsultation if condition does not improve within 48 hours',
       'Maintain good hygiene, clean hands, and balanced nutritious food'
     );
-    recommendationsMr.push(
-      'पुरेशी विश्रांती आणि योग्य आहारासह घरी काळजी घेणे सुरक्षित आहे',
-      'आशा ताई किंवा फार्मासिस्टच्या सल्ल्याने प्राथमिक पॅरासिटामॉल किंवा ओआरएस घ्या',
-      'दर ८ तासांनी रुग्णाचा ताप व लक्षणे तपासा',
-      '४८ तासांत आराम न पडल्यास आरोग्य केंद्रात फोनद्वारे किंवा समक्ष डॉक्टरांचा सल्ला घ्या',
-      'स्वच्छतेची काळजी घ्या आणि सकस हलका आहार द्या'
-    );
   }
 
   const roundedScore = Math.round(totalScore);
-
   const refId = `TRG-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
 
   return {
@@ -396,9 +334,7 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
     symptomDetails,
     vitalFlags,
     recommendationsEn,
-    recommendationsMr,
     urgencyAdviceEn: triageLevel.actionEn,
-    urgencyAdviceMr: triageLevel.actionMr,
     patientSummary: {
       name: formData.patientName || 'Patient',
       age: ageNum,
@@ -411,9 +347,6 @@ export const calculateTriage = (formData: TriageFormData): TriageResult => {
   };
 };
 
-/**
- * Duty Nurse / Clinic Real-Time Triage Queue
- */
 export interface TriageQueueEntry {
   id: string;
   referenceId: string;
@@ -425,7 +358,6 @@ export interface TriageQueueEntry {
   score: number;
   symptomsCount: number;
   topSymptomEn: string;
-  topSymptomMr: string;
   waitTime: string;
   timestamp: string;
   status: 'waiting' | 'in-progress' | 'discharged' | 'referred';
@@ -440,7 +372,6 @@ export const getTriageQueue = (): TriageQueueEntry[] => {
   try {
     const raw = localStorage.getItem(TRIAGE_QUEUE_KEY);
     if (!raw) {
-      // Provide realistic default entries for immediate demonstration
       const initial: TriageQueueEntry[] = [
         {
           id: 'TQ-901',
@@ -453,7 +384,6 @@ export const getTriageQueue = (): TriageQueueEntry[] => {
           score: 14,
           symptomsCount: 3,
           topSymptomEn: 'Maternal Emergency & High Fever',
-          topSymptomMr: 'गर्भावस्थेतील धोक्याची लक्षणे व तीव्र ताप',
           waitTime: '< 30 mins',
           timestamp: new Date(Date.now() - 12 * 60000).toISOString(),
           status: 'waiting',
@@ -471,7 +401,6 @@ export const getTriageQueue = (): TriageQueueEntry[] => {
           score: 22,
           symptomsCount: 4,
           topSymptomEn: 'Severe Chest Pain & Low SpO2',
-          topSymptomMr: 'छातीत तीव्र कळ व ऑक्सिजन कमी',
           waitTime: 'IMMEDIATE',
           timestamp: new Date(Date.now() - 5 * 60000).toISOString(),
           status: 'in-progress',
@@ -489,7 +418,6 @@ export const getTriageQueue = (): TriageQueueEntry[] => {
           score: 6,
           symptomsCount: 2,
           topSymptomEn: 'Moderate Fever & Vomiting',
-          topSymptomMr: 'मध्यम ताप व उलट्या',
           waitTime: '< 2 hours',
           timestamp: new Date(Date.now() - 35 * 60000).toISOString(),
           status: 'waiting',
@@ -521,7 +449,6 @@ export const saveTriageEntry = (result: TriageResult, assignedFacility = 'PHC Sh
     score: result.score,
     symptomsCount: result.symptomDetails.length,
     topSymptomEn: topSymptom ? topSymptom.labelEn : 'General Malaise',
-    topSymptomMr: topSymptom ? topSymptom.labelMr : 'सामान्य अस्वस्थता',
     waitTime: result.triageLevel.waitTimeEn,
     timestamp: result.timestamp,
     status: 'waiting',
@@ -529,7 +456,6 @@ export const saveTriageEntry = (result: TriageResult, assignedFacility = 'PHC Sh
     assignedFacility,
   };
 
-  // Prepend or insert according to priority
   if (entry.triageLevel === 'RED') {
     queue.unshift(entry);
   } else if (entry.triageLevel === 'ORANGE') {

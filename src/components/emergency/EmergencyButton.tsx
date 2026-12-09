@@ -1,6 +1,6 @@
 /**
- * HealthWay - Emergency Escalation One-Tap / Hold SOS Button (Demand 12)
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Emergency Escalation One-Tap / Hold SOS Button
+ * HealthWay Emergency Services - Integrated Rural Health Platform
  * 2-Second Press & Hold with Animated SVG Progress Ring, Vibration Telemetry,
  * and 108 Central Ambulance ERSS Dispatch.
  * Strictly zero unicode emojis.
@@ -24,12 +24,9 @@ import {
   CheckCircle2,
   X
 } from 'lucide-react';
-import { useLanguage } from '../../i18n/LanguageContext';
 import {
   triggerEmergency,
-  EMERGENCY_SERVICES,
   NEARBY_HOSPITALS,
-  formatLocationForSharing,
   EmergencyDispatchResult
 } from '../../services/emergencyService';
 import EmergencyAlert from './EmergencyAlert';
@@ -42,7 +39,6 @@ interface EmergencyButtonProps {
 }
 
 export default function EmergencyButton({ patientData, compact = false }: EmergencyButtonProps) {
-  const { t, language } = useLanguage();
   const [phase, setPhase] = useState<'idle' | 'holding' | 'activating' | 'active' | 'cancelled'>('idle');
   const [holdProgress, setHoldProgress] = useState(0);
   const [emergencyData, setEmergencyData] = useState<EmergencyDispatchResult | null>(null);
@@ -95,7 +91,7 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
   }, [phase]);
 
   const cancelEmergencySession = () => {
-    if (typeof window !== 'undefined' && window.confirm(t('emergency.confirmCancel'))) {
+    if (typeof window !== 'undefined' && window.confirm('Are you sure you want to cancel this emergency alert?')) {
       setPhase('cancelled');
       setHoldProgress(0);
       setEmergencyData(null);
@@ -125,7 +121,7 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
         onTouchStart={(e) => { e.preventDefault(); startHold(); }}
         onTouchEnd={cancelHold}
         className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition flex items-center gap-1.5 shadow-sm active:scale-95"
-        title={t('emergency.buttonSubtext')}
+        title="Press and hold for 2 seconds to trigger 108 SOS"
       >
         <AlertOctagon className="w-3.5 h-3.5 fill-white/20" />
         <span>108 SOS</span>
@@ -156,7 +152,7 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
               phase === 'active'
                 ? 'bg-gradient-to-br from-rose-900 to-rose-700 shadow-2xl shadow-rose-900/50'
                 : phase === 'holding'
-                ? 'bg-gradient-to-br from-rose-700 to-rose-600 scale-95 shadow-2xl ring-12 ring-rose-500/20'
+                ? 'bg-gradient-to-br from-rose-700 to-rose-600 scale-95 shadow-2xl ring-8 ring-rose-500/20'
                 : 'bg-gradient-to-br from-rose-600 to-red-700 hover:to-rose-600 shadow-xl shadow-rose-600/40 ring-4 ring-rose-600/10'
             }`}
           >
@@ -189,23 +185,23 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
             <div className="flex flex-col items-center gap-2 text-center z-10 px-4">
               {phase === 'activating' ? (
                 <>
-                  <div className="w-8 h-8 rounded-full border-3 border-white border-t-transparent animate-spin mb-1" />
+                  <div className="w-8 h-8 rounded-full border-4 border-white border-t-transparent animate-spin mb-1" />
                   <span className="text-xs font-black tracking-wider uppercase">
-                    {t('emergency.activating')}
+                    Activating SOS
                   </span>
                 </>
               ) : phase === 'active' ? (
                 <>
                   <CheckCircle2 className="w-10 h-10" />
                   <span className="text-sm font-black tracking-wider uppercase">
-                    {t('emergency.alertSent')}
+                    Alert Sent
                   </span>
                 </>
               ) : (
                 <>
                   <AlertOctagon className="w-11 h-11 stroke-[2.2]" />
                   <span className="text-base font-black tracking-wider uppercase">
-                    {t('emergency.buttonText')}
+                    108 SOS
                   </span>
                 </>
               )}
@@ -216,7 +212,7 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
         {/* Hold Instructions Feedback */}
         {phase === 'idle' && (
           <p className="text-xs font-semibold text-[#546E7A] text-center max-w-xs">
-            {t('emergency.buttonSubtext')}
+            Press &amp; hold for 2 seconds to dispatch 108 ambulance with GPS
           </p>
         )}
 
@@ -246,23 +242,21 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
         </a>
       </div>
 
-      {/* Emergency Contacts Directory */}
+      {/* Additional Emergency Contacts Directory */}
       <div className="w-full space-y-2.5">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#546E7A]">
-            {t('emergency.emergencyContacts')}
+            Additional Emergency Helplines
           </h4>
-          <span className="text-[10px] text-slate-400">Maharashtra Toll-Free</span>
+          <span className="text-[10px] text-slate-400">24x7 Toll-Free</span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
-            { number: '108', label: t('emergency.ambulance'), icon: Hospital },
-            { number: '100', label: t('emergency.police'), icon: Shield },
-            { number: '101', label: t('emergency.fireStation'), icon: Flame },
-            { number: '181', label: t('emergency.womenHelpline'), icon: HeartHandshake },
-            { number: '1098', label: t('emergency.childHelpline'), icon: Baby },
-            { number: '1077', label: 'Disaster / आपत्ती', icon: LifeBuoy }
+            { number: '101', label: 'Fire Rescue', icon: Flame },
+            { number: '181', label: 'Women Help', icon: HeartHandshake },
+            { number: '1098', label: 'Childline', icon: Baby },
+            { number: '1077', label: 'Disaster', icon: LifeBuoy }
           ].map((srv) => {
             const Icon = srv.icon;
             return (
@@ -290,7 +284,7 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
           <div className="flex items-center gap-2">
             <Hospital className="w-4 h-4 text-[#1A4B8C]" />
             <span className="text-xs font-bold text-[#1C2B3A]">
-              {t('emergency.nearestHospital')}
+              Nearest Emergency Hospital
             </span>
           </div>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
@@ -300,7 +294,7 @@ export default function EmergencyButton({ patientData, compact = false }: Emerge
 
         <div>
           <h4 className="font-extrabold text-sm text-[#1C2B3A]">
-            {language === 'mr' ? NEARBY_HOSPITALS[0].nameMr : language === 'hi' ? NEARBY_HOSPITALS[0].nameHi : NEARBY_HOSPITALS[0].name}
+            {NEARBY_HOSPITALS[0].name}
           </h4>
           <p className="text-xs text-[#546E7A] flex items-center gap-1 mt-0.5">
             <MapPin className="w-3 h-3 text-rose-600" />

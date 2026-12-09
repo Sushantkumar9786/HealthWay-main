@@ -1,6 +1,6 @@
 /**
- * HealthWay Multilingual System - English (en) Translation Dictionary
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay Translation System - English (en) Dictionary
+ * HealthWay - Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -39,11 +39,9 @@ const en = {
     settings: 'Settings'
   },
   language: {
-    title: 'Select Language',
-    subtitle: 'Choose your preferred language for Maharashtra Health Portal',
+    title: 'Language',
+    subtitle: 'HealthWay Platform (English)',
     english: 'English',
-    marathi: 'Marathi',
-    hindi: 'Hindi',
     selected: 'Selected',
     voiceLanguage: 'Voice Language',
     listenIn: 'Listen in'
@@ -144,10 +142,10 @@ const en = {
     voiceCommands: 'Voice Commands',
     sayCommand: 'Say a command...'
   },
-  govt_name: 'Government of Maharashtra',
-  govt_dept: 'Department of Public Health | National Health Mission',
+  govt_name: 'HealthWay',
+  govt_dept: 'Integrated Healthcare Network',
   tagline: 'One Digital Bridge for Rural Health',
-  sub_tagline: 'Integrated Rural Healthcare Access Platform by Government of Maharashtra',
+  sub_tagline: 'Integrated Rural Healthcare Access Platform by HealthWay',
   emergency_call: 'Emergency — Call 108',
   emergency_desc: 'Toll-free 24/7 Ambulance Service',
   helpline: 'Health Helpline: 104 (Toll Free)',

@@ -20,7 +20,6 @@ import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import {
   DEFAULT_PATIENT_PROFILE,
@@ -34,7 +33,6 @@ import {
 export const PatientDashboardScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { session } = useAuth();
-  const { language } = useLanguage();
 
   const [refreshing, setRefreshing] = useState(false);
   const [appointments, setAppointments] = useState<UpcomingAppointment[]>(INITIAL_UPCOMING_APPOINTMENTS);
@@ -56,7 +54,7 @@ export const PatientDashboardScreen: React.FC = () => {
   const patientName = session.user?.name || DEFAULT_PATIENT_PROFILE.patientName;
   const abhaId = session.user?.abhaId || DEFAULT_PATIENT_PROFILE.abhaId;
   const aadhaarLast4 = DEFAULT_PATIENT_PROFILE.aadhaarLast4;
-  const qrPayload = `https://healthway.gov.in/phr/${abhaId}`;
+  const qrPayload = `https://healthway.example.org/phr/${abhaId}`;
 
   const loadCachedData = useCallback(async () => {
     try {
@@ -105,7 +103,6 @@ export const PatientDashboardScreen: React.FC = () => {
     {
       id: 'EMERGENCY_SOS',
       titleEn: '108 SOS',
-      titleMr: '१०८ एसओएस',
       icon: 'phoneEmergency',
       color: colors.status.error,
       bg: '#FEE2E2',
@@ -114,7 +111,6 @@ export const PatientDashboardScreen: React.FC = () => {
     {
       id: 'BOOK_APPOINTMENT',
       titleEn: 'Book Doctor',
-      titleMr: 'नोंदणी करा',
       icon: 'calendar',
       color: colors.primary.DEFAULT,
       bg: '#E0F2FE',
@@ -123,7 +119,6 @@ export const PatientDashboardScreen: React.FC = () => {
     {
       id: 'TRACK_VITALS',
       titleEn: 'Vitals Tracker',
-      titleMr: 'वाइटल्स ट्रॅकर',
       icon: 'heartPulse',
       color: '#16A34A',
       bg: '#DCFCE7',
@@ -132,7 +127,6 @@ export const PatientDashboardScreen: React.FC = () => {
     {
       id: 'MY_RECORDS',
       titleEn: 'PHR Locker',
-      titleMr: 'आरोग्य लॉकर',
       icon: 'records',
       color: '#7B1FA2',
       bg: '#F3E8FF',
@@ -141,7 +135,6 @@ export const PatientDashboardScreen: React.FC = () => {
     {
       id: 'SYMPTOM_TRIAGE',
       titleEn: 'AI Triage',
-      titleMr: 'लक्षण ट्रायज',
       icon: 'triage',
       color: colors.accent.DEFAULT,
       bg: '#FEF3C7',
@@ -150,7 +143,6 @@ export const PatientDashboardScreen: React.FC = () => {
     {
       id: 'OPD_QUEUE',
       titleEn: 'Live Queue',
-      titleMr: 'ओपीडी रांग',
       icon: 'queue',
       color: '#0D9488',
       bg: '#CCFBF1',
@@ -162,7 +154,7 @@ export const PatientDashboardScreen: React.FC = () => {
     <View style={styles.container}>
       <Header
         title="HealthWay"
-        subtitle={language === 'mr' ? 'नागरिक व रुग्ण पोर्टल' : 'Patient & Citizen Portal'}
+        subtitle="Patient & Citizen Portal"
         showBack={false}
         showSosButton={true}
         onSosPress={() => navigation.navigate('EmergencySOS')}
@@ -177,7 +169,7 @@ export const PatientDashboardScreen: React.FC = () => {
           <View style={styles.abhaHeaderRow}>
             <View style={styles.govSealBox}>
               <AppIcon name="admin" size={18} color="#93C5FD" />
-              <Text style={styles.govSealText}>ABDM CERTIFIED · MAHARASHTRA</Text>
+              <Text style={styles.govSealText}>ABDM CERTIFIED · HEALTHWAY</Text>
             </View>
             <Badge label="Active" variant="success" size="sm" />
           </View>
@@ -187,14 +179,12 @@ export const PatientDashboardScreen: React.FC = () => {
               <AppIcon name="patient" size={32} color={colors.white} />
             </View>
             <View style={styles.abhaDetails}>
-              <Text style={styles.abhaPatientName}>
-                {language === 'mr' ? DEFAULT_PATIENT_PROFILE.nameMr : patientName}
-              </Text>
+              <Text style={styles.abhaPatientName}>{patientName}</Text>
               <Text style={styles.abhaIdNumber}>{abhaId}</Text>
               <View style={styles.abhaMetaRow}>
                 <Text style={styles.abhaMetaText}>Aadhaar: **** {aadhaarLast4}</Text>
                 <Text style={styles.abhaMetaText}>· 28 Yrs, Female</Text>
-                <Text style={styles.abhaMetaText}>· Satara</Text>
+                <Text style={styles.abhaMetaText}>· Central District</Text>
               </View>
             </View>
           </View>
@@ -210,9 +200,7 @@ export const PatientDashboardScreen: React.FC = () => {
                 {qrPayload}
               </Text>
               <Text style={styles.qrHelpText}>
-                {language === 'mr'
-                  ? 'रुग्णालयात त्वरित OPD नोंदणीसाठी स्कॅन करा'
-                  : 'Scan for rapid paperless OPD registration'}
+                Scan for rapid paperless OPD registration
               </Text>
             </View>
           </View>
@@ -223,9 +211,7 @@ export const PatientDashboardScreen: React.FC = () => {
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleWrap}>
               <AppIcon name="heartPulse" size={18} color="#16A34A" />
-              <Text style={styles.sectionTitle}>
-                {language === 'mr' ? 'आरोग्य निर्देशक सारांश' : 'Recent Vitals Summary'}
-              </Text>
+              <Text style={styles.sectionTitle}>Recent Vitals Summary</Text>
             </View>
             <Badge
               label={latestVitals.color === 'RED' ? 'CRITICAL' : latestVitals.color === 'YELLOW' ? 'ELEVATED' : 'NORMAL'}
@@ -255,7 +241,7 @@ export const PatientDashboardScreen: React.FC = () => {
           </View>
 
           <Button
-            title={language === 'mr' ? 'सर्व निर्देशक पहा व नोंदवा' : 'Track & Log Vitals'}
+            title="Track & Log Vitals"
             variant="outline"
             size="sm"
             onPress={() => navigation.navigate('VitalsTracker')}
@@ -268,12 +254,10 @@ export const PatientDashboardScreen: React.FC = () => {
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleWrap}>
               <AppIcon name="calendar" size={18} color={colors.primary.DEFAULT} />
-              <Text style={styles.sectionTitle}>
-                {language === 'mr' ? 'नियोजित डॉक्टरांची भेट' : 'Upcoming Consultations'}
-              </Text>
+              <Text style={styles.sectionTitle}>Upcoming Consultations</Text>
             </View>
             <TouchableOpacity onPress={() => navigation.navigate('AppointmentBooking')}>
-              <Text style={styles.linkText}>{language === 'mr' ? '+ नवीन नोंदणी' : '+ Book'}</Text>
+              <Text style={styles.linkText}>+ Book</Text>
             </TouchableOpacity>
           </View>
 
@@ -305,12 +289,10 @@ export const PatientDashboardScreen: React.FC = () => {
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleWrap}>
               <AppIcon name="medicine" size={18} color="#7B1FA2" />
-              <Text style={styles.sectionTitle}>
-                {language === 'mr' ? 'सक्रिय डिजिटल औषधोपचार' : 'Active Prescriptions'}
-              </Text>
+              <Text style={styles.sectionTitle}>Active Prescriptions</Text>
             </View>
             <TouchableOpacity onPress={() => navigation.navigate('PhrLocker')}>
-              <Text style={styles.linkText}>{language === 'mr' ? 'सर्व पहा' : 'View All'}</Text>
+              <Text style={styles.linkText}>View All</Text>
             </TouchableOpacity>
           </View>
 
@@ -336,9 +318,7 @@ export const PatientDashboardScreen: React.FC = () => {
         </Card>
 
         {/* 5. Quick Action Shortcuts Grid (F21-5) */}
-        <Text style={styles.gridSectionHeader}>
-          {language === 'mr' ? 'द्रुत कृती शॉर्टकट' : 'QUICK ACTION SHORTCUTS'}
-        </Text>
+        <Text style={styles.gridSectionHeader}>QUICK ACTION SHORTCUTS</Text>
         <View style={styles.quickActionGrid}>
           {quickActions.map((action) => (
             <TouchableOpacity
@@ -350,17 +330,13 @@ export const PatientDashboardScreen: React.FC = () => {
               <View style={[styles.quickActionIconCircle, { backgroundColor: action.bg }]}>
                 <AppIcon name={action.icon as any} size={22} color={action.color} />
               </View>
-              <Text style={styles.quickActionTitle}>
-                {language === 'mr' ? action.titleMr : action.titleEn}
-              </Text>
+              <Text style={styles.quickActionTitle}>{action.titleEn}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* 6. Healthcare Operational Hubs */}
-        <Text style={styles.gridSectionHeader}>
-          {language === 'mr' ? 'आरोग्य कार्यप्रणाली केंद्रे' : 'HEALTHCARE OPERATIONAL HUBS'}
-        </Text>
+        <Text style={styles.gridSectionHeader}>HEALTHCARE OPERATIONAL HUBS</Text>
         <TouchableOpacity
           style={styles.hubTileRow}
           onPress={() => navigation.navigate('DiagnosticsHub')}
@@ -401,7 +377,7 @@ export const PatientDashboardScreen: React.FC = () => {
           </View>
           <View style={styles.hubTileInfo}>
             <Text style={styles.hubTileTitle}>Essential Drug Stock (EDL)</Text>
-            <Text style={styles.hubTileSubtitle}>Real-time medicine availability across Satara PHCs</Text>
+            <Text style={styles.hubTileSubtitle}>Real-time medicine availability across Regional PHCs</Text>
           </View>
           <AppIcon name="chevronRight" size={16} color="#94A3B8" />
         </TouchableOpacity>

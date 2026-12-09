@@ -1,6 +1,6 @@
 /**
  * HealthWay Referrals Hub
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Complies with Features 13-14, Tier 1, and Tier 4 requirements.
  */
 import React, { useState, useMemo } from 'react';
@@ -24,7 +24,6 @@ import { Modal } from '../../components/Modal';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import {
   REFERRAL_STAGES_LIST,
   INITIAL_REFERRALS_DATA,
@@ -34,7 +33,6 @@ import { Referral, ReferralStage, ReferralUrgency } from '../../types/referral';
 
 export const ReferralsHubScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
 
   const [referrals, setReferrals] = useState<Referral[]>(INITIAL_REFERRALS_DATA);
   const [stageFilter, setStageFilter] = useState<string>('ALL');
@@ -103,8 +101,8 @@ export const ReferralsHubScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'संदर्भ सेवा ट्रॅकर' : 'Referral Pipeline'}
-        subtitle={language === 'mr' ? '७-टप्प्यांची संदर्भ सेवा व SLA' : '7-Stage Referral Tracking & SLAs'}
+        title="Referral Pipeline"
+        subtitle="7-Stage Referral Tracking & SLAs"
         showBack={true}
         onBack={() => navigation.goBack()}
         showSosButton={true}
@@ -114,15 +112,15 @@ export const ReferralsHubScreen: React.FC = () => {
       {/* Metric Strip */}
       <View style={styles.metricStrip}>
         <View style={styles.metricBox}>
-          <Text style={styles.metricLabel}>{language === 'mr' ? 'सक्रिय' : 'Active'}</Text>
+          <Text style={styles.metricLabel}>Active</Text>
           <Text style={styles.metricVal}>{totalActive}</Text>
         </View>
         <View style={styles.metricBox}>
-          <Text style={styles.metricLabel}>{language === 'mr' ? 'मार्गावर' : 'In Transit'}</Text>
+          <Text style={styles.metricLabel}>In Transit</Text>
           <Text style={[styles.metricVal, { color: colors.accent.DEFAULT }]}>{inTransitCount}</Text>
         </View>
         <View style={styles.metricBox}>
-          <Text style={styles.metricLabel}>{language === 'mr' ? 'मुदत संपली' : 'Overdue'}</Text>
+          <Text style={styles.metricLabel}>Overdue</Text>
           <Text style={[styles.metricVal, { color: overdueCount > 0 ? colors.status.error : colors.status.success }]}>
             {overdueCount}
           </Text>
@@ -136,7 +134,7 @@ export const ReferralsHubScreen: React.FC = () => {
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder={language === 'mr' ? 'रुग्ण, आयडी किंवा रुग्णालय शोधा...' : 'Search patient, ID, or hospital...'}
+            placeholder="Search patient, ID, or hospital..."
             placeholderTextColor={colors.slate.muted}
             style={styles.searchInput}
           />

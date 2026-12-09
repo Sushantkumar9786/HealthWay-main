@@ -21,21 +21,19 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import {
   SYMPTOM_PATHWAYS,
   SymptomPathwayKey,
   evaluateTriageLevel,
   TriageEvaluation,
-  TRIAGE_TRILINGUAL_GUIDANCE,
+  TRIAGE_GUIDANCE,
 } from '../../services/triageService';
 import { VitalsReading } from '../../services/vitalsService';
 import { VitalsHistoryRecord } from '../../data/patientData';
 
 export const SymptomTriageScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
 
   // 4 Steps: 1: Pathway -> 2: Symptoms & Severity -> 3: Vitals -> 4: Assessment
   const [step, setStep] = useState<number>(1);
@@ -133,7 +131,7 @@ export const SymptomTriageScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'एआय लक्षण ट्रायज' : 'AI Symptom Triage'}
+        title="AI Symptom Triage"
         subtitle="Clinical Urgency & Escalation Protocol"
         showBack={true}
         onBack={() => {
@@ -190,7 +188,7 @@ export const SymptomTriageScreen: React.FC = () => {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.pathwayTitle, isSelected && styles.pathwayTitleSelected]}>
-                      {language === 'mr' ? path.nameMr : path.nameEn}
+                      {path.nameEn}
                     </Text>
                     <Text style={styles.pathwaySub}>{path.options.length} clinical questions</Text>
                   </View>
@@ -234,7 +232,7 @@ export const SymptomTriageScreen: React.FC = () => {
                   <View style={[styles.radioDot, isSelected && styles.radioDotSelected]} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.symptomOptionText, isSelected && styles.symptomOptionTextSelected]}>
-                      {language === 'mr' ? opt.nameMr : opt.nameEn}
+                      {opt.nameEn}
                     </Text>
                     {opt.isRedFlag && (
                       <Badge label="Emergency Red Flag" variant="danger" size="sm" style={{ marginTop: 4 }} />
@@ -424,23 +422,12 @@ export const SymptomTriageScreen: React.FC = () => {
                 </View>
               </View>
 
-              {/* Trilingual Guidance (F25-5) */}
+              {/* Clinical Guidance */}
               <View style={styles.trilingualBox}>
-                <Text style={styles.trilingualHeader}>CLINICAL GUIDANCE / वैद्यकीय सल्ला</Text>
+                <Text style={styles.trilingualHeader}>CLINICAL GUIDANCE</Text>
 
                 <View style={styles.langItem}>
-                  <Text style={styles.langLabel}>English:</Text>
-                  <Text style={styles.langText}>{TRIAGE_TRILINGUAL_GUIDANCE[evaluation.level].en}</Text>
-                </View>
-
-                <View style={styles.langItem}>
-                  <Text style={styles.langLabel}>मराठी:</Text>
-                  <Text style={styles.langText}>{TRIAGE_TRILINGUAL_GUIDANCE[evaluation.level].mr}</Text>
-                </View>
-
-                <View style={styles.langItem}>
-                  <Text style={styles.langLabel}>हिन्दी:</Text>
-                  <Text style={styles.langText}>{TRIAGE_TRILINGUAL_GUIDANCE[evaluation.level].hi}</Text>
+                  <Text style={styles.langText}>{TRIAGE_GUIDANCE[evaluation.level].en}</Text>
                 </View>
               </View>
 

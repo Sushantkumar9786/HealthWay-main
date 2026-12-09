@@ -1,6 +1,6 @@
 /**
  * HealthWay Diagnostics Hub
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Complies with Features 10-12, Tier 1, and Tier 2 boundary requirements.
  */
 import React, { useState, useMemo } from 'react';
@@ -25,7 +25,6 @@ import { Modal } from '../../components/Modal';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import {
   DIAGNOSTIC_CATEGORIES,
   DIAGNOSTIC_CATALOG_48,
@@ -37,7 +36,6 @@ import { LabTest, TestOrderStatus } from '../../types/diagnostics';
 
 export const DiagnosticsHubScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language, t } = useLanguage();
 
   // Mode: Directory vs Sample Tracker
   const [activeTab, setActiveTab] = useState<'DIRECTORY' | 'TRACKER'>('DIRECTORY');
@@ -65,7 +63,6 @@ export const DiagnosticsHubScreen: React.FC = () => {
       const matchSearch =
         !q ||
         test.name.toLowerCase().includes(q) ||
-        test.nameMr.toLowerCase().includes(q) ||
         test.code.toLowerCase().includes(q) ||
         test.category.toLowerCase().includes(q);
       return matchCat && matchFasting && matchSearch;
@@ -114,7 +111,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
         r => `
       <tr style="border-bottom: 1px solid #E2E8F0;">
         <td style="padding: 10px 8px; font-weight: 600; color: #1C2B3A;">
-          ${r.name}<br/><span style="font-size: 11px; color: #64748B;">${r.nameMr || ''}</span>
+          ${r.name}
         </td>
         <td style="padding: 10px 8px; font-weight: 700; color: ${r.flag === 'CRITICAL' ? '#DC2626' : '#1C2B3A'};">
           ${r.value} ${r.unit}
@@ -158,7 +155,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
       </head>
       <body>
         <div class="header">
-          <div class="gov-title">Government of Maharashtra • Public Health Department</div>
+          <div class="gov-title">HealthWay • Diagnostic Laboratory Network</div>
           <div class="sub-title">HealthWay Integrated Rural Laboratory Diagnostic Network (NABL Empanelled)</div>
         </div>
         <div class="meta-grid">
@@ -224,8 +221,8 @@ export const DiagnosticsHubScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'तपासणी केंद्र' : 'Diagnostics Hub'}
-        subtitle={language === 'mr' ? '४८ चाचण्या सूची व नमुना ट्रॅकर' : '48-Test Directory & Sample Tracker'}
+        title="Diagnostics Hub"
+        subtitle="48-Test Directory & Sample Tracker"
         showBack={true}
         onBack={() => navigation.goBack()}
         showSosButton={true}
@@ -245,7 +242,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
             color={activeTab === 'DIRECTORY' ? colors.white : colors.slate.gray}
           />
           <Text style={[styles.modeTabText, activeTab === 'DIRECTORY' && styles.modeTabTextActive]}>
-            {language === 'mr' ? 'चाचणी सूची (४८)' : 'Test Directory (48)'}
+            Test Directory (48)
           </Text>
         </TouchableOpacity>
 
@@ -260,7 +257,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
             color={activeTab === 'TRACKER' ? colors.white : colors.slate.gray}
           />
           <Text style={[styles.modeTabText, activeTab === 'TRACKER' && styles.modeTabTextActive]}>
-            {language === 'mr' ? 'नमुना ट्रॅकर' : 'Sample Tracker'}
+            Sample Tracker
           </Text>
         </TouchableOpacity>
       </View>
@@ -275,7 +272,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
-                placeholder={language === 'mr' ? 'चाचणी किंवा कोड शोधा...' : 'Search test name or code...'}
+                placeholder="Search test name or code..."
                 placeholderTextColor={colors.slate.muted}
                 style={styles.searchInput}
               />
@@ -291,7 +288,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
               onPress={() => setFastingOnly(!fastingOnly)}
             >
               <Text style={[styles.fastingText, fastingOnly && styles.fastingTextActive]}>
-                {language === 'mr' ? 'उपाशी' : 'Fasting'}
+                Fasting
               </Text>
             </TouchableOpacity>
           </View>
@@ -307,7 +304,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
               onPress={() => setSelectedCategory('ALL')}
             >
               <Text style={[styles.catPillText, selectedCategory === 'ALL' && styles.catPillTextActive]}>
-                {language === 'mr' ? 'सर्व (४८)' : 'All (48)'}
+                All (48)
               </Text>
             </TouchableOpacity>
             {DIAGNOSTIC_CATEGORIES.map(cat => (
@@ -344,7 +341,6 @@ export const DiagnosticsHubScreen: React.FC = () => {
                 </View>
 
                 <Text style={styles.testName}>{item.name}</Text>
-                <Text style={styles.testNameMr}>{item.nameMr}</Text>
 
                 <View style={styles.metaRow}>
                   <View style={styles.metaCol}>
@@ -359,7 +355,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
 
                 <View style={styles.cardActions}>
                   <Button
-                    title={language === 'mr' ? 'चाचणी नोंदवा' : 'Order Test'}
+                    title="Order Test"
                     variant="primary"
                     size="sm"
                     onPress={() =>
@@ -386,7 +382,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
               <TextInput
                 value={barcodeSearch}
                 onChangeText={setBarcodeSearch}
-                placeholder="MH-LAB-XXXXXX or patient name..."
+                placeholder="HW-LAB-XXXXXX or patient name..."
                 placeholderTextColor={colors.slate.muted}
                 style={styles.searchInput}
               />
@@ -532,7 +528,7 @@ export const DiagnosticsHubScreen: React.FC = () => {
             {/* Header info */}
             <View style={styles.reportHeaderCard}>
               <Text style={styles.reportGovTitle}>
-                GOVERNMENT OF MAHARASHTRA · HEALTH DEPARTMENT
+                HEALTHWAY · CLINICAL DIAGNOSTICS NETWORK
               </Text>
               <Text style={styles.reportTestName}>{selectedReport.testName}</Text>
               <Text style={styles.reportBarcode}>Barcode: {selectedReport.barcode}</Text>
@@ -563,7 +559,6 @@ export const DiagnosticsHubScreen: React.FC = () => {
               <View key={res.parameterId} style={styles.parameterRow}>
                 <View style={styles.paramLeft}>
                   <Text style={styles.paramName}>{res.name}</Text>
-                  {res.nameMr && <Text style={styles.paramNameMr}>{res.nameMr}</Text>}
                   <Text style={styles.paramRef}>Normal: {res.referenceRange}</Text>
                 </View>
 
@@ -750,11 +745,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     color: colors.slate.dark,
-  },
-  testNameMr: {
-    fontSize: 12,
-    color: colors.slate.gray,
-    marginTop: 1,
   },
   metaRow: {
     marginTop: spacing.xs,
@@ -950,10 +940,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: colors.slate.dark,
-  },
-  paramNameMr: {
-    fontSize: 11,
-    color: colors.slate.gray,
   },
   paramRef: {
     fontSize: 11,

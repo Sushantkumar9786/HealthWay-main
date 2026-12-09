@@ -1,6 +1,6 @@
 /**
  * HealthWay Admin Outbreak Tracker & Heatmap Screen
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Feature 35: Outbreak Surveillance, Severity Classification & Resource Mobilization
  */
 import React, { useState } from 'react';
@@ -21,14 +21,13 @@ import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import { DISTRICT_FACILITIES } from '../../data/facilitiesData';
 
 interface OutbreakCluster {
   id: string;
   disease: 'Dengue' | 'Malaria' | 'Cholera' | 'Leptospirosis';
-  taluka: string;
+  block: string;
   casesCount: number;
   activeContainmentZone: boolean;
   lat: number;
@@ -39,13 +38,12 @@ interface OutbreakCluster {
 export const OutbreakTrackerScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { session } = useAuth();
-  const { language } = useLanguage();
 
   const [clusters, setClusters] = useState<OutbreakCluster[]>([
     {
       id: 'OUT-01',
       disease: 'Dengue',
-      taluka: 'Karad',
+      block: 'South Block',
       casesCount: 28,
       activeContainmentZone: true,
       lat: 17.2885,
@@ -55,7 +53,7 @@ export const OutbreakTrackerScreen: React.FC = () => {
     {
       id: 'OUT-02',
       disease: 'Malaria',
-      taluka: 'Jawali',
+      block: 'Valley Block',
       casesCount: 5,
       activeContainmentZone: false,
       lat: 17.7214,
@@ -65,7 +63,7 @@ export const OutbreakTrackerScreen: React.FC = () => {
     {
       id: 'OUT-03',
       disease: 'Cholera',
-      taluka: 'Wai',
+      block: 'West Block',
       casesCount: 14,
       activeContainmentZone: true,
       lat: 17.9493,
@@ -75,7 +73,7 @@ export const OutbreakTrackerScreen: React.FC = () => {
     {
       id: 'OUT-04',
       disease: 'Leptospirosis',
-      taluka: 'Mahabaleshwar',
+      block: 'North Block',
       casesCount: 3,
       activeContainmentZone: false,
       lat: 17.9237,
@@ -108,7 +106,7 @@ export const OutbreakTrackerScreen: React.FC = () => {
     try {
       const containmentPayload = {
         clusterId: cluster.id,
-        taluka: cluster.taluka,
+        block: cluster.block,
         disease: cluster.disease,
         rapidDengueKitsDispatched: 500,
         mobileFeverClinicsDeployed: 2,
@@ -121,10 +119,8 @@ export const OutbreakTrackerScreen: React.FC = () => {
       await storageEngine.enqueueSync('/api/v1/containment/mobilize', 'POST', containmentPayload);
 
       Alert.alert(
-        language === 'mr' ? 'आपत्कालीन सामग्री पाठवली!' : 'Containment Mobilized',
-        language === 'mr'
-          ? `${cluster.taluka} तालुक्यासाठी ५०० NS1 टेस्ट किट्स आणि २ मोबाईल क्लिनिक्स तैनात करण्यात आली.`
-          : `Emergency supplies dispatched to ${cluster.taluka} Taluka:\n- 500 NS1 Rapid Test Kits\n- 2 Mobile Fever Units\n- 100 Units IV Fluids`,
+        'Containment Mobilized',
+        `Emergency supplies dispatched to ${cluster.block}:\n- 500 NS1 Rapid Test Kits\n- 2 Mobile Fever Units\n- 100 Units IV Fluids`,
         [{ text: 'OK' }]
       );
     } catch (err) {
@@ -140,11 +136,10 @@ export const OutbreakTrackerScreen: React.FC = () => {
     setIsBroadcasting(true);
     try {
       const advisoryPayload = {
-        targetBlock: cluster.taluka,
+        targetBlock: cluster.block,
         disease: cluster.disease,
         title: `${cluster.disease} Prevention & Surveillance Drive`,
-        messageEn: `Priority vector-borne surveillance active in ${cluster.taluka}. All ASHA workers must conduct daily fever surveys.`,
-        messageMr: `सर्व आशा कार्यकर्तींनी ${cluster.taluka} तालुक्यात तातडीने डास प्रतिबंधक व ताप सर्वेक्षण मोहीम राबवावी.`,
+        messageEn: `Priority vector-borne surveillance active in ${cluster.block}. All ASHA workers must conduct daily fever surveys.`,
         sender: session.user.name,
         timestamp: new Date().toISOString(),
       };
@@ -152,10 +147,8 @@ export const OutbreakTrackerScreen: React.FC = () => {
       await storageEngine.enqueueSync('/api/v1/advisories/broadcast', 'POST', advisoryPayload);
 
       Alert.alert(
-        language === 'mr' ? 'आशा कार्यकर्तींना सूचना प्रसारित!' : 'ASHA Advisory Broadcast',
-        language === 'mr'
-          ? `${cluster.taluka} तालुक्यातील सर्व आशा कार्यकर्तींना मोबाईल सूचना यशस्वीरीत्या पाठवण्यात आली.`
-          : `Mobile alert broadcast to all 45 ASHA workers in ${cluster.taluka} block.`,
+        'ASHA Advisory Broadcast',
+        `Mobile alert broadcast to all 45 ASHA workers in ${cluster.block}.`,
         [{ text: 'OK' }]
       );
     } catch (err) {
@@ -189,7 +182,7 @@ export const OutbreakTrackerScreen: React.FC = () => {
           </View>
           <View style={[styles.statBox, { borderLeftColor: colors.role.doctor }]}>
             <Text style={styles.statVal}>4</Text>
-            <Text style={styles.statLabel}>Talukas Tracked</Text>
+            <Text style={styles.statLabel}>Blocks Tracked</Text>
           </View>
         </View>
 
@@ -257,7 +250,7 @@ export const OutbreakTrackerScreen: React.FC = () => {
                   />
                 </View>
                 <Text style={styles.clusterMeta}>
-                  Taluka: <Text style={styles.boldText}>{cluster.taluka}</Text> · {cluster.lastUpdated}
+                  Block: <Text style={styles.boldText}>{cluster.block}</Text> · {cluster.lastUpdated}
                 </Text>
               </View>
 

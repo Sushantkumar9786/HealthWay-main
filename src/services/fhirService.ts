@@ -4,7 +4,7 @@
  * Strictly zero unicode emojis.
  */
 
-import { ABDM_STANDARDS, FHIR_DOCUMENT_TYPES } from './interopStandards';
+import { ABDM_STANDARDS } from './interopStandards';
 
 export interface FhirResourceSummary {
   id: string;
@@ -17,9 +17,7 @@ export interface FhirResourceSummary {
   facility: string;
   doctor: string;
   title: string;
-  titleMr: string;
   summary: string;
-  summaryMr: string;
   coding: {
     system: string;
     code: string;
@@ -40,9 +38,7 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
     facility: 'PHC Wagholi (Haveli Block)',
     doctor: 'Dr. Rahul Shinde (MBBS, DNB)',
     title: 'Second Trimester Antenatal Care Consultation',
-    titleMr: 'दुसरा तिमाही प्रसूतीपूर्व तपासणी गोषवारा',
     summary: '24-week ANC follow-up. Gestational hypertension observed (BP 142/92). IFA and Calcium supplements prescribed.',
-    summaryMr: '२४ आठवड्यांची प्रसूतीपूर्व तपासणी. सौम्य उच्च रक्तदाब (१४२/९२). आयर्न-फॉलिक अॅसिड व कॅल्शियम गोळ्या देण्यात आल्या.',
     coding: {
       system: ABDM_STANDARDS.terminologies.SNOMED_CT,
       code: '371530004',
@@ -65,7 +61,7 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
       },
       subject: { reference: 'Patient/14-2536-7890-1234', display: 'Sunita D. Patil' },
       encounter: { reference: 'Encounter/ENC-2024-0982' },
-      author: [{ reference: 'Practitioner/DOC-MH-4421', display: 'Dr. Rahul Shinde' }],
+      author: [{ reference: 'Practitioner/DOC-HW-4421', display: 'Dr. Rahul Shinde' }],
       title: 'OPD Antenatal Clinical Summary',
       section: [
         {
@@ -90,9 +86,7 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
     facility: 'PHC Wagholi (Haveli Block)',
     doctor: 'Dr. Rahul Shinde (MBBS)',
     title: 'Blood Pressure & Maternal Vitals Observation',
-    titleMr: 'रक्तदाब व माता आरोग्य मानके निरीक्षण',
     summary: 'Systolic 142 mmHg, Diastolic 92 mmHg, Heart Rate 82 bpm, SpO2 98%.',
-    summaryMr: 'सिस्टोलिक १४२ मिमी, डायस्टोलिक ९२ मिमी, नाडी ८२/मिनिट, ऑक्सिजन ९८%.',
     coding: {
       system: ABDM_STANDARDS.terminologies.LOINC,
       code: '8480-6',
@@ -126,12 +120,10 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
     patientName: 'Sunita D. Patil',
     patientAbhaId: '14-2536-7890-1234',
     date: '2024-11-19T14:15:00Z',
-    facility: 'District Hospital Pune Central Lab',
+    facility: 'Central District Hospital Lab',
     doctor: 'Dr. Smita Kulkarni (Pathologist)',
     title: 'Complete Hemogram & Blood Glucose Diagnostic Report',
-    titleMr: 'रक्त तपासणी व साखर निदान प्रयोगशाळा अहवाल',
     summary: 'Hemoglobin 9.4 g/dL (Mild Anemia flagged). Fasting Blood Glucose 98 mg/dL. Urine Albumin trace.',
-    summaryMr: 'हिमोग्लोबिन ९.४ ग्रॅम/डेली (अशक्तपणा). उपाशीपोटी रक्त शर्करा ९८ मिग्रॅ/डेली. लघवीत अल्ब्युमिन सूक्ष्म.',
     coding: {
       system: ABDM_STANDARDS.terminologies.LOINC,
       code: '718-7',
@@ -164,9 +156,7 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
     facility: 'PHC Wagholi (Haveli Block)',
     doctor: 'Dr. Rahul Shinde (MBBS)',
     title: 'Maternal Micronutrient & Iron Supplementation Prescription',
-    titleMr: 'आयर्न व कॅल्शियम पोषण पूरक औषधोपचार',
     summary: 'Iron Folic Acid (100mg elemental iron + 500mcg folic acid) 1 OD x 60 days, Calcium Carbonate 500mg 1 BD x 60 days.',
-    summaryMr: 'आयर्न फोलिक अॅसिड गोळी रोज १ x ६० दिवस, कॅल्शियम ५०० मिग्रॅ रोज २ वेळेस x ६० दिवस.',
     coding: {
       system: ABDM_STANDARDS.terminologies.RxNorm,
       code: '310430',
@@ -198,12 +188,10 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
     patientName: 'Sunita D. Patil',
     patientAbhaId: '14-2536-7890-1234',
     date: '2024-09-14T11:00:00Z',
-    facility: 'Sub-Centre Vadgaon (Haveli)',
+    facility: 'Sub-Centre Vadgaon',
     doctor: 'ASHA Surekha Jadhav / ANM Kavita More',
     title: 'Tetanus and Adult Diphtheria (Td-1) Maternal Vaccine',
-    titleMr: 'धनुर्वात व घटसर्प (Td-1) माता लसीकरण',
-    summary: 'Td Booster Dose 1 administered in left deltoid. Batch: TD-MH-9942. No adverse events observed.',
-    summaryMr: 'डाव्या हातावर Td डोस १ देण्यात आला. बॅच: TD-MH-9942. कोणतीही दुष्परिणाम तक्रार नाही.',
+    summary: 'Td Booster Dose 1 administered in left deltoid. Batch: TD-HW-9942. No adverse events observed.',
     coding: {
       system: 'http://hl7.org/fhir/sid/cvx',
       code: '138',
@@ -219,7 +207,7 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
       },
       patient: { reference: 'Patient/14-2536-7890-1234' },
       occurrenceDateTime: '2024-09-14T11:00:00Z',
-      lotNumber: 'TD-MH-9942',
+      lotNumber: 'TD-HW-9942',
       site: { coding: [{ system: ABDM_STANDARDS.terminologies.SNOMED_CT, code: '368209003', display: 'Left upper arm' }] }
     }
   },
@@ -231,12 +219,10 @@ export const MOCK_FHIR_RESOURCES: FhirResourceSummary[] = [
     patientName: 'Kishore B. Chavan',
     patientAbhaId: '91-4432-1109-8765',
     date: '2024-10-18T16:00:00Z',
-    facility: 'District Hospital Pune',
+    facility: 'Central District Hospital',
     doctor: 'Dr. Anand Deshmukh (MD General Medicine)',
     title: 'Acute Gastroenteritis Hospital Inpatient Discharge Summary',
-    titleMr: 'तीव्र गॅस्ट्रोइंटेस्टाइनल आजार डिस्चार्ज सारांश',
     summary: '3-day in-patient stabilization with IV Ringer Lactate and oral rehydration. Vitals normal at discharge.',
-    summaryMr: '३ दिवस रुग्णालय भरती, आयव्ही फ्लुइड्स आणि ओआरएस उपचार. सुट्टीच्या वेळी प्रकृती स्थिर.',
     coding: {
       system: ABDM_STANDARDS.terminologies.SNOMED_CT,
       code: '373942005',
@@ -263,7 +249,7 @@ export class FhirService {
   public static filterRecords(docType?: string, search?: string): FhirResourceSummary[] {
     return MOCK_FHIR_RESOURCES.filter(r => {
       const matchType = !docType || docType === 'ALL' || r.documentType === docType;
-      const matchSearch = !search || 
+      const matchSearch = !search ||
         r.patientName.toLowerCase().includes(search.toLowerCase()) ||
         r.patientAbhaId.includes(search) ||
         r.id.toLowerCase().includes(search.toLowerCase()) ||

@@ -1,6 +1,6 @@
 /**
  * HealthWay OPD Priority Queue Management Hub
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Complies with PROJECT.md Feature 15 & Tier 1/4 tests
  */
 import React, { useState, useMemo } from 'react';
@@ -25,13 +25,11 @@ import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Modal } from '../../components/Modal';
 import { FormInput } from '../../components/FormInput';
-import { useLanguage } from '../../context/LanguageContext';
 import { QueueToken, QueuePriority } from '../../types/queue';
 import { INITIAL_QUEUE_TOKENS, DEPARTMENTS, QUEUE_PRIORITIES } from '../../data/mockQueue';
 
 export const QueueHubScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
 
   const [tokens, setTokens] = useState<QueueToken[]>(INITIAL_QUEUE_TOKENS);
   const [selectedDept, setSelectedDept] = useState<string>('ALL');
@@ -178,12 +176,8 @@ export const QueueHubScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'ओपीडी रांग व्यवस्थापन' : 'OPD Queue Hub'}
-        subtitle={
-          language === 'mr'
-            ? 'जिल्हा रुग्णालय सातारा · थेट स्थिती'
-            : 'District Hospital Satara · Live Status'
-        }
+        title="OPD Queue Hub"
+        subtitle="Central District Hospital · Live Status"
         showBack={true}
         onBack={() => navigation.goBack()}
         showSosButton={true}
@@ -193,33 +187,27 @@ export const QueueHubScreen: React.FC = () => {
       {/* Live Stats Bar */}
       <View style={styles.statsBar}>
         <View style={styles.statBox}>
-          <Text style={styles.statLabel}>{language === 'mr' ? 'सध्या सुरू' : 'Now Serving'}</Text>
+          <Text style={styles.statLabel}>Now Serving</Text>
           <Text style={styles.statValueHighlight}>
             {inConsultToken ? inConsultToken.tokenNumber : '--'}
           </Text>
           <Text style={styles.statSub} numberOfLines={1}>
-            {inConsultToken ? inConsultToken.patientName : language === 'mr' ? 'कोणी नाही' : 'None'}
+            {inConsultToken ? inConsultToken.patientName : 'None'}
           </Text>
         </View>
 
         <View style={styles.statBox}>
-          <Text style={styles.statLabel}>{language === 'mr' ? 'प्रतिक्षेत' : 'Waiting'}</Text>
+          <Text style={styles.statLabel}>Waiting</Text>
           <Text style={styles.statValue}>{activeCount}</Text>
           <Text style={styles.statSub}>
-            {emergencyCount > 0
-              ? `${emergencyCount} ${language === 'mr' ? 'तातडीचे' : 'Emergency'}`
-              : language === 'mr'
-              ? 'सामान्य'
-              : 'Normal'}
+            {emergencyCount > 0 ? `${emergencyCount} Emergency` : 'Normal'}
           </Text>
         </View>
 
         <View style={styles.statBox}>
-          <Text style={styles.statLabel}>{language === 'mr' ? 'सरासरी वेळ' : 'Avg Wait'}</Text>
+          <Text style={styles.statLabel}>Avg Wait</Text>
           <Text style={styles.statValue}>{avgWait}m</Text>
-          <Text style={styles.statSub}>
-            {avgConsultDuration}m / {language === 'mr' ? 'रुग्ण' : 'patient'}
-          </Text>
+          <Text style={styles.statSub}>{avgConsultDuration}m / patient</Text>
         </View>
       </View>
 
@@ -235,13 +223,9 @@ export const QueueHubScreen: React.FC = () => {
               <AppIcon name="queue" size={22} color={colors.white} />
             </View>
             <View>
-              <Text style={styles.tvBannerTitle}>
-                {language === 'mr' ? 'प्रतीक्षा कक्ष टीव्ही डिस्प्ले' : 'Waiting Room TV Mode'}
-              </Text>
+              <Text style={styles.tvBannerTitle}>Waiting Room TV Mode</Text>
               <Text style={styles.tvBannerSub}>
-                {language === 'mr'
-                  ? 'मोठ्या स्क्रीनवर टोकन व ऑडिओ कॉलआउट'
-                  : 'High-contrast display & trilingual voice chime'}
+                High-contrast display & voice chime
               </Text>
             </View>
           </View>
@@ -255,11 +239,7 @@ export const QueueHubScreen: React.FC = () => {
           <AppIcon name="search" size={16} color={colors.slate.gray} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder={
-              language === 'mr'
-                ? 'रुग्णाचे नाव किंवा टोकन शोधा...'
-                : 'Search patient name or token...'
-            }
+            placeholder="Search patient name or token..."
             placeholderTextColor={colors.slate.muted}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -267,7 +247,7 @@ export const QueueHubScreen: React.FC = () => {
         </View>
 
         <Button
-          title={language === 'mr' ? '+ टोकन' : '+ Issue'}
+          title="+ Issue"
           size="sm"
           variant="primary"
           onPress={() => setIsModalOpen(true)}
@@ -287,7 +267,7 @@ export const QueueHubScreen: React.FC = () => {
           <Text
             style={[styles.deptChipText, selectedDept === 'ALL' && styles.deptChipTextActive]}
           >
-            {language === 'mr' ? 'सर्व विभाग' : 'All Depts'}
+            All Depts
           </Text>
         </TouchableOpacity>
         {DEPARTMENTS.map(d => (
@@ -317,15 +297,9 @@ export const QueueHubScreen: React.FC = () => {
               style={[styles.statusTabText, statusTab === tab && styles.statusTabTextActive]}
             >
               {tab === 'ACTIVE'
-                ? language === 'mr'
-                  ? 'सक्रिय रांग'
-                  : 'Active Queue'
+                ? 'Active Queue'
                 : tab === 'COMPLETED'
-                ? language === 'mr'
-                  ? 'पूर्ण झालेले'
-                  : 'Completed'
-                : language === 'mr'
-                ? 'सर्व'
+                ? 'Completed'
                 : 'All'}
             </Text>
           </TouchableOpacity>
@@ -373,11 +347,7 @@ export const QueueHubScreen: React.FC = () => {
 
                 <View style={styles.headerBadges}>
                   <Badge
-                    label={
-                      language === 'mr'
-                        ? priorityCfg.labelMr
-                        : priorityCfg.labelEn.split(' ')[0]
-                    }
+                    label={priorityCfg.labelEn.split(' ')[0]}
                     variant={getPriorityBadgeVariant(item.priority)}
                     size="sm"
                   />
@@ -409,15 +379,9 @@ export const QueueHubScreen: React.FC = () => {
                     <AppIcon name="clock" size={14} color={colors.slate.gray} />
                     <Text style={styles.metaText}>
                       {isWaiting
-                        ? `${language === 'mr' ? 'अंदाजे वेळ' : 'Est. Wait'}: ${
-                            item.estWaitMinutes
-                          } mins`
+                        ? `Est. Wait: ${item.estWaitMinutes} mins`
                         : isInConsult
-                        ? language === 'mr'
-                          ? 'सध्या सुरू आहे'
-                          : 'Consulting now'
-                        : language === 'mr'
-                        ? 'पूर्ण'
+                        ? 'Consulting now'
                         : 'Finished'}
                     </Text>
                   </View>
@@ -437,7 +401,7 @@ export const QueueHubScreen: React.FC = () => {
               <View style={styles.tokenActions}>
                 {isWaiting && (
                   <Button
-                    title={language === 'mr' ? 'बोलवा' : 'Call Next'}
+                    title="Call Next"
                     size="sm"
                     variant="primary"
                     onPress={() => handleCallToken(item)}
@@ -445,7 +409,7 @@ export const QueueHubScreen: React.FC = () => {
                 )}
                 {isInConsult && (
                   <Button
-                    title={language === 'mr' ? 'पूर्ण करा' : 'Mark Completed'}
+                    title="Mark Completed"
                     size="sm"
                     variant="accent"
                     onPress={() => handleCompleteToken(item.id)}
@@ -453,7 +417,7 @@ export const QueueHubScreen: React.FC = () => {
                 )}
                 {isWaiting && (
                   <Button
-                    title={language === 'mr' ? 'वगळा' : 'Skip'}
+                    title="Skip"
                     size="sm"
                     variant="secondary"
                     onPress={() => handleSkipToken(item.id)}
@@ -466,9 +430,7 @@ export const QueueHubScreen: React.FC = () => {
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
             <AppIcon name="queue" size={48} color={colors.slate.muted} />
-            <Text style={styles.emptyText}>
-              {language === 'mr' ? 'रांगेत कोणतेही टोकन नाही' : 'No tokens found in this view'}
-            </Text>
+            <Text style={styles.emptyText}>No tokens found in this view</Text>
           </View>
         }
       />
@@ -477,19 +439,17 @@ export const QueueHubScreen: React.FC = () => {
       <Modal
         visible={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={language === 'mr' ? 'नवीन ओपीडी टोकन तयार करा' : 'Issue New OPD Token'}
+        title="Issue New OPD Token"
       >
         <FormInput
-          label={language === 'mr' ? 'रुग्णाचे नाव' : 'Patient Full Name'}
+          label="Patient Full Name"
           placeholder="e.g. Ramesh Shankar Patil"
           value={patientName}
           onChangeText={setPatientName}
           required
         />
 
-        <Text style={styles.modalFieldLabel}>
-          {language === 'mr' ? 'विभाग निवडा' : 'Select Department'}
-        </Text>
+        <Text style={styles.modalFieldLabel}>Select Department</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.modalChips}>
           {DEPARTMENTS.map(d => (
             <TouchableOpacity
@@ -506,9 +466,7 @@ export const QueueHubScreen: React.FC = () => {
           ))}
         </ScrollView>
 
-        <Text style={styles.modalFieldLabel}>
-          {language === 'mr' ? 'प्राधान्य श्रेणी' : 'Priority Category'}
-        </Text>
+        <Text style={styles.modalFieldLabel}>Priority Category</Text>
         <View style={styles.priorityGrid}>
           {(['emergency', 'antenatal', 'senior', 'general'] as QueuePriority[]).map(p => {
             const cfg = QUEUE_PRIORITIES[p];
@@ -533,7 +491,7 @@ export const QueueHubScreen: React.FC = () => {
                     isSelected && { color: colors.slate.dark, fontWeight: '700' },
                   ]}
                 >
-                  {language === 'mr' ? cfg.labelMr : cfg.labelEn}
+                  {cfg.labelEn}
                 </Text>
               </TouchableOpacity>
             );
@@ -541,7 +499,7 @@ export const QueueHubScreen: React.FC = () => {
         </View>
 
         <Button
-          title={language === 'mr' ? 'टोकन जारी करा' : 'Issue Token'}
+          title="Issue Token"
           variant="primary"
           fullWidth
           style={{ marginTop: spacing.md }}

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import PortalSwitcher from './components/common/PortalSwitcher';
 import OfflineIndicator from './components/offline/OfflineIndicator';
 import RoleGuard from './components/common/RoleGuard';
 
@@ -35,7 +34,7 @@ import DoctorCall from './pages/doctor/DoctorCall';
 import DoctorPatients from './pages/doctor/DoctorPatients';
 import DoctorReferrals from './pages/doctor/DoctorReferrals';
 
-// Dedicated Referral & Diagnostic Hubs (Demand 5 & 6)
+// Dedicated Referral & Diagnostic Hubs
 import ReferralPage from './pages/ReferralPage';
 import DiagnosticPage from './pages/DiagnosticPage';
 
@@ -46,7 +45,7 @@ import UniversalConsultation from './pages/teleconsultation/UniversalConsultatio
 import QueueDisplay from './pages/queue/QueueDisplay';
 import HealthCenterDashboard from './pages/queue/HealthCenterDashboard';
 
-// Admin Portal & Facility Dashboards (Demand 9 & 13)
+// Admin Portal & Facility Dashboards
 import AdminOverview from './pages/admin/AdminOverview';
 import FacilitiesPage from './pages/admin/FacilitiesPage';
 import DistrictDashboardPage from './pages/admin/DistrictDashboardPage';
@@ -57,10 +56,7 @@ import InteroperabilityPage from './pages/admin/InteroperabilityPage';
 export default function App() {
   return (
     <div className="min-h-screen bg-[#F5F7FA] font-sans antialiased text-[#1C2B3A] selection:bg-[#1A4B8C] selection:text-white flex flex-col">
-      {/* Persistent Evaluator Portal Switcher Bar */}
-      <PortalSwitcher />
-
-      {/* Global Offline / Low-Connectivity PWA Indicator Bar (Demand 10) */}
+      {/* Global Offline / Low-Connectivity PWA Indicator Bar */}
       <OfflineIndicator />
 
       {/* Main Application Routes */}
@@ -95,7 +91,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Citizen & Patient Portal"
-                requiredPortalNameMr="नागरिक व रुग्ण पोर्टल"
               >
                 <PatientDashboard />
               </RoleGuard>
@@ -107,7 +102,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Citizen & Patient Portal"
-                requiredPortalNameMr="नागरिक व रुग्ण पोर्टल"
               >
                 <PatientDashboard />
               </RoleGuard>
@@ -119,7 +113,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Patient Teleconsultation"
-                requiredPortalNameMr="रुग्ण दूरध्वनी सल्लामसलत"
               >
                 <PatientConsultation />
               </RoleGuard>
@@ -131,7 +124,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Book Appointment"
-                requiredPortalNameMr="तपासणी वेळ नोंदवा"
               >
                 <BookAppointment />
               </RoleGuard>
@@ -143,7 +135,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Book Appointment"
-                requiredPortalNameMr="तपासणी वेळ नोंदवा"
               >
                 <BookAppointment />
               </RoleGuard>
@@ -155,7 +146,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="My Health Records (ABHA)"
-                requiredPortalNameMr="माझ्या आरोग्य नोंदी (आभा)"
               >
                 <MyRecords />
               </RoleGuard>
@@ -167,7 +157,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="My Health Records (ABHA)"
-                requiredPortalNameMr="माझ्या आरोग्य नोंदी (आभा)"
               >
                 <MyRecords />
               </RoleGuard>
@@ -179,7 +168,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Medicine Availability"
-                requiredPortalNameMr="औषध साठा उपलब्धता"
               >
                 <MedicineCheck />
               </RoleGuard>
@@ -191,7 +179,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Medicine Availability"
-                requiredPortalNameMr="औषध साठा उपलब्धता"
               >
                 <MedicineCheck />
               </RoleGuard>
@@ -203,7 +190,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Referral Tracking"
-                requiredPortalNameMr="रेफरल सद्यस्थिती"
               >
                 <ReferralStatus />
               </RoleGuard>
@@ -215,7 +201,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Referral Tracking"
-                requiredPortalNameMr="रेफरल सद्यस्थिती"
               >
                 <ReferralStatus />
               </RoleGuard>
@@ -227,7 +212,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['patient', 'asha']}
                 requiredPortalNameEn="Symptom Triage & Intake"
-                requiredPortalNameMr="लक्षण तपासणी व ट्रायज"
               >
                 <Triage />
               </RoleGuard>
@@ -239,7 +223,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="New Patient Registration & Intake"
-                requiredPortalNameMr="नवीन रुग्ण नोंदणी व तपासणी"
               >
                 <AshaRegister />
               </RoleGuard>
@@ -251,7 +234,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="Patient Intake & Frontline Screening"
-                requiredPortalNameMr="रुग्ण नोंदणी व तपासणी"
               >
                 <AshaRegister />
               </RoleGuard>
@@ -302,7 +284,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Field Worker Portal"
-                requiredPortalNameMr="आशा कार्यकर्ती पोर्टल"
               >
                 <AshaDashboard />
               </RoleGuard>
@@ -314,7 +295,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Field Worker Portal"
-                requiredPortalNameMr="आशा कार्यकर्ती पोर्टल"
               >
                 <AshaDashboard />
               </RoleGuard>
@@ -326,7 +306,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Teleconsultation Hub"
-                requiredPortalNameMr="आशा दूरध्वनी सल्लामसलत केंद्र"
               >
                 <AshaConsultation />
               </RoleGuard>
@@ -338,7 +317,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Beneficiary Register"
-                requiredPortalNameMr="आशा लाभार्थी नोंदवही"
               >
                 <AshaPatients />
               </RoleGuard>
@@ -350,7 +328,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="New Patient Registration & Intake"
-                requiredPortalNameMr="नवीन रुग्ण नोंदणी व तपासणी"
               >
                 <AshaRegister />
               </RoleGuard>
@@ -362,7 +339,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="Frontline Clinical Triage"
-                requiredPortalNameMr="आशा प्राथमिक ट्रायज तपासणी"
               >
                 <AshaTriage />
               </RoleGuard>
@@ -374,7 +350,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Voice & Field Mode"
-                requiredPortalNameMr="आशा व्हॉइस व फील्ड मोड"
               >
                 <ASHAWorkerMode />
               </RoleGuard>
@@ -386,7 +361,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Voice & Field Mode"
-                requiredPortalNameMr="आशा व्हॉइस व फील्ड मोड"
               >
                 <ASHAWorkerMode />
               </RoleGuard>
@@ -398,7 +372,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Voice & Field Mode"
-                requiredPortalNameMr="आशा व्हॉइस व फील्ड मोड"
               >
                 <ASHAWorkerMode />
               </RoleGuard>
@@ -410,7 +383,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="ASHA Voice & Field Mode"
-                requiredPortalNameMr="आशा व्हॉइस व फील्ड मोड"
               >
                 <ASHAWorkerMode />
               </RoleGuard>
@@ -422,7 +394,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['asha']}
                 requiredPortalNameEn="High-Risk Maternal & NCD Surveillance"
-                requiredPortalNameMr="अतिजोखमीचे रुग्ण सनियंत्रण"
               >
                 <HighRiskTracker />
               </RoleGuard>
@@ -436,7 +407,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor Teleconsultation Portal"
-                requiredPortalNameMr="वैद्यकीय अधिकारी पोर्टल"
               >
                 <DoctorDashboard />
               </RoleGuard>
@@ -448,7 +418,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor Teleconsultation Portal"
-                requiredPortalNameMr="वैद्यकीय अधिकारी पोर्टल"
               >
                 <DoctorDashboard />
               </RoleGuard>
@@ -460,7 +429,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor Clinical Video Call"
-                requiredPortalNameMr="वैद्यकीय व्हिडिओ तपासणी"
               >
                 <DoctorCall />
               </RoleGuard>
@@ -472,7 +440,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor Patient Caseload"
-                requiredPortalNameMr="वैद्यकीय रुग्ण यादी"
               >
                 <DoctorPatients />
               </RoleGuard>
@@ -484,7 +451,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor Clinical Referrals"
-                requiredPortalNameMr="वैद्यकीय रेफरल व्यवस्था"
               >
                 <DoctorReferrals />
               </RoleGuard>
@@ -496,7 +462,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor High-Risk Surveillance"
-                requiredPortalNameMr="वैद्यकीय अतिजोखमीचे रुग्ण सनियंत्रण"
               >
                 <HighRiskTracker />
               </RoleGuard>
@@ -507,13 +472,13 @@ export default function App() {
           <Route path="/referral" element={<ReferralPage />} />
           <Route path="/referrals" element={<ReferralPage />} />
           <Route path="/diagnostic" element={<DiagnosticPage />} />
+          <Route path="/diagnostics" element={<DiagnosticPage />} />
           <Route
             path="/patient/diagnostics"
             element={
               <RoleGuard
                 allowedRoles={['patient']}
                 requiredPortalNameEn="Patient Diagnostic Records"
-                requiredPortalNameMr="रुग्ण निदान तपासणी"
               >
                 <DiagnosticPage />
               </RoleGuard>
@@ -525,21 +490,19 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['doctor']}
                 requiredPortalNameEn="Doctor Diagnostics Coordination"
-                requiredPortalNameMr="वैद्यकीय निदान समन्वय"
               >
                 <DiagnosticPage />
               </RoleGuard>
             }
           />
 
-          {/* District Admin Dashboard & Facility Dashboards (Role-Guarded for Admins) */}
+          {/* Regional Admin Dashboard & Facility Dashboards (Role-Guarded for Admins) */}
           <Route
             path="/admin"
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District Health Administration"
-                requiredPortalNameMr="जिल्हा आरोग्य प्रशासन"
+                requiredPortalNameEn="Regional Health Administration"
               >
                 <AdminOverview />
               </RoleGuard>
@@ -550,8 +513,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District Health Administration"
-                requiredPortalNameMr="जिल्हा आरोग्य प्रशासन"
+                requiredPortalNameEn="Regional Health Administration"
               >
                 <AdminOverview />
               </RoleGuard>
@@ -562,8 +524,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District Health Facilities Matrix"
-                requiredPortalNameMr="जिल्हा आरोग्य केंद्र संचलन"
+                requiredPortalNameEn="Health Facilities Matrix"
               >
                 <FacilitiesPage />
               </RoleGuard>
@@ -574,8 +535,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District 36-Facility Command Center"
-                requiredPortalNameMr="जिल्हा ३६-केंद्रे कमांड केंद्र"
+                requiredPortalNameEn="36-Facility Command Center"
               >
                 <DistrictDashboardPage />
               </RoleGuard>
@@ -587,7 +547,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['admin']}
                 requiredPortalNameEn="Facility Command Matrix"
-                requiredPortalNameMr="आरोग्य केंद्र कमांड मॅट्रिक्स"
               >
                 <DistrictDashboardPage />
               </RoleGuard>
@@ -598,8 +557,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District 36-Facility Command Center"
-                requiredPortalNameMr="जिल्हा ३६-केंद्रे कमांड केंद्र"
+                requiredPortalNameEn="36-Facility Command Center"
               >
                 <DistrictDashboardPage />
               </RoleGuard>
@@ -610,8 +568,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District Facilities Network"
-                requiredPortalNameMr="जिल्हा आरोग्य केंद्र नेटवर्क"
+                requiredPortalNameEn="Facilities Network"
               >
                 <FacilitiesPage />
               </RoleGuard>
@@ -622,8 +579,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District Drug Inventory Oversight"
-                requiredPortalNameMr="जिल्हा औषध पुरवठा सनियंत्रण"
+                requiredPortalNameEn="Drug Inventory Oversight"
               >
                 <MedicineStock />
               </RoleGuard>
@@ -634,8 +590,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="District High-Risk Epidemiology Surveillance"
-                requiredPortalNameMr="जिल्हा अतिजोखमीचे रुग्ण सनियंत्रण"
+                requiredPortalNameEn="High-Risk Epidemiology Surveillance"
               >
                 <HighRiskTracker />
               </RoleGuard>
@@ -647,7 +602,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['admin']}
                 requiredPortalNameEn="National Digital Health Mission (ABDM) Gateway"
-                requiredPortalNameMr="राष्ट्रीय डिजिटल आरोग्य अभियान (ABDM)"
               >
                 <InteroperabilityPage />
               </RoleGuard>
@@ -659,7 +613,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['admin']}
                 requiredPortalNameEn="National Digital Health Mission (ABDM) Gateway"
-                requiredPortalNameMr="राष्ट्रीय डिजिटल आरोग्य अभियान (ABDM)"
               >
                 <InteroperabilityPage />
               </RoleGuard>
@@ -671,7 +624,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['admin']}
                 requiredPortalNameEn="ABDM Gateway Integration"
-                requiredPortalNameMr="आयुष्मान भारत डिजिटल मिशन"
               >
                 <InteroperabilityPage />
               </RoleGuard>
@@ -683,7 +635,6 @@ export default function App() {
               <RoleGuard
                 allowedRoles={['admin']}
                 requiredPortalNameEn="HL7 FHIR R4 Interoperability Engine"
-                requiredPortalNameMr="HL7 FHIR R4 आंतरप्रणाली"
               >
                 <InteroperabilityPage />
               </RoleGuard>
@@ -694,8 +645,7 @@ export default function App() {
             element={
               <RoleGuard
                 allowedRoles={['admin']}
-                requiredPortalNameEn="NHM & HMIS National Reporting Bridge"
-                requiredPortalNameMr="राष्ट्रीय आरोग्य अभियान (NHM/HMIS)"
+                requiredPortalNameEn="HMIS Reporting Bridge"
               >
                 <InteroperabilityPage />
               </RoleGuard>

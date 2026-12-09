@@ -1,6 +1,6 @@
 /**
  * HealthWay Emergency 1-Tap SOS & Live ALS Ambulance Tracking
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Complies with PROJECT.md Features 19-20 & Tier 1/4 tests
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -22,7 +22,6 @@ import { AppIcon } from '../../theme/icons';
 import { Header } from '../../components/Header';
 import { Card } from '../../components/Card';
 import { Badge } from '../../components/Badge';
-import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { EmergencyStatus } from '../../types/emergency';
 import { storageEngine } from '../../storage/storageEngine';
@@ -34,7 +33,6 @@ import {
 
 export const EmergencySOSScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
   const { session } = useAuth();
 
   // SOS Activation States
@@ -186,10 +184,8 @@ export const EmergencySOSScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'तातडीची आणीबाणी एसओएस' : 'Emergency 1-Tap SOS'}
-        subtitle={
-          language === 'mr' ? '१०८ रुग्णवाहिका व ट्रामा केंद्र' : '108 Ambulance & Trauma Network'
-        }
+        title="Emergency 1-Tap SOS"
+        subtitle="108 Ambulance & Trauma Network"
         showBack={true}
         onBack={() => navigation.goBack()}
         showSosButton={false}
@@ -201,9 +197,7 @@ export const EmergencySOSScreen: React.FC = () => {
           <View style={styles.beaconHeader}>
             <View style={styles.beaconTitleRow}>
               <AppIcon name="location" size={20} color={colors.status.red} />
-              <Text style={styles.beaconTitle}>
-                {language === 'mr' ? 'थेट जीपीएस बीकन' : 'Live GPS Emergency Beacon'}
-              </Text>
+              <Text style={styles.beaconTitle}>Live GPS Emergency Beacon</Text>
             </View>
             <Badge
               label={gpsLocation.isFallback ? 'RURAL MESH FALLBACK' : 'GPS LOCKED'}
@@ -224,9 +218,7 @@ export const EmergencySOSScreen: React.FC = () => {
         {!isDispatched ? (
           <View style={styles.heroSosSection}>
             <Text style={styles.sosInstructions}>
-              {language === 'mr'
-                ? 'वैद्यकीय आणीबाणीसाठी तात्काळ खालील बटण दाबा'
-                : 'Tap once for immediate 108 ALS Ambulance Dispatch'}
+              Tap once for immediate 108 ALS Ambulance Dispatch
             </Text>
 
             <Animated.View style={{ transform: [{ scale: isActivated ? pulseAnim : 1 }] }}>
@@ -237,9 +229,7 @@ export const EmergencySOSScreen: React.FC = () => {
               >
                 <AppIcon name="siren" size={56} color={colors.white} />
                 <Text style={styles.bigSosText}>108 SOS</Text>
-                <Text style={styles.bigSosSubText}>
-                  {language === 'mr' ? 'तात्काळ मदत' : 'TAP TO DISPATCH'}
-                </Text>
+                <Text style={styles.bigSosSubText}>TAP TO DISPATCH</Text>
               </TouchableOpacity>
             </Animated.View>
 
@@ -248,16 +238,10 @@ export const EmergencySOSScreen: React.FC = () => {
               <View style={styles.graceBanner}>
                 <View style={styles.graceLeft}>
                   <Text style={styles.graceTimerText}>{graceRemaining}s</Text>
-                  <Text style={styles.graceLabel}>
-                    {language === 'mr'
-                      ? 'रवाना होत आहे... रद्द करण्यासाठी टॅप करा'
-                      : 'Dispatching... Tap to cancel false alarm'}
-                  </Text>
+                  <Text style={styles.graceLabel}>Dispatching... Tap to cancel false alarm</Text>
                 </View>
                 <TouchableOpacity style={styles.cancelGraceBtn} onPress={handleCancelSOS}>
-                  <Text style={styles.cancelGraceText}>
-                    {language === 'mr' ? 'रद्द करा' : 'Cancel'}
-                  </Text>
+                  <Text style={styles.cancelGraceText}>Cancel</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -273,9 +257,7 @@ export const EmergencySOSScreen: React.FC = () => {
 
               <View style={styles.timerRow}>
                 <Text style={styles.timerNumber}>{formatTime(etaSeconds)}</Text>
-                <Text style={styles.timerUnit}>
-                  {language === 'mr' ? 'मिनिटे (अंदाजे आगमन)' : 'MINUTES (EST. ARRIVAL)'}
-                </Text>
+                <Text style={styles.timerUnit}>MINUTES (EST. ARRIVAL)</Text>
               </View>
 
               {/* 5-Stage Status Telemetry Bar */}
@@ -300,7 +282,7 @@ export const EmergencySOSScreen: React.FC = () => {
                           isCurrent && styles.stepLabelCurrent,
                         ]}
                       >
-                        {language === 'mr' ? s.labelMr : s.labelEn}
+                        {s.labelEn}
                       </Text>
                     </View>
                   );
@@ -314,9 +296,9 @@ export const EmergencySOSScreen: React.FC = () => {
                 <View style={styles.unitTitleRow}>
                   <AppIcon name="ambulance" size={22} color={colors.primary.navy} />
                   <View>
-                    <Text style={styles.unitId}>MH-12-HE-1080 (ALS Unit)</Text>
+                    <Text style={styles.unitId}>AMB-12-1080 (ALS Unit)</Text>
                     <Text style={styles.unitType}>
-                      Advanced Life Support · Satara Rural EOC
+                      Advanced Life Support · HealthWay Rural EOC
                     </Text>
                   </View>
                 </View>
@@ -331,9 +313,7 @@ export const EmergencySOSScreen: React.FC = () => {
               </View>
 
               <View style={styles.equipmentRow}>
-                <Text style={styles.equipHeading}>
-                  {language === 'mr' ? 'सज्ज वैद्यकीय उपकरणे:' : 'Onboard Life Support:'}
-                </Text>
+                <Text style={styles.equipHeading}>Onboard Life Support:</Text>
                 <View style={styles.equipBadges}>
                   <Badge label="Oxygen 100%" variant="success" size="sm" />
                   <Badge label="Defibrillator AED" variant="danger" size="sm" />
@@ -347,15 +327,11 @@ export const EmergencySOSScreen: React.FC = () => {
             <Card style={styles.casualtyCard}>
               <View style={styles.casualtyHeader}>
                 <AppIcon name="hospital" size={20} color={colors.primary.saffron} />
-                <Text style={styles.casualtyTitle}>
-                  {language === 'mr'
-                    ? 'रुग्णालय पूर्व सूचना (कॅज्युअल्टी)'
-                    : 'Pre-Arrival Hospital Casualty Alert'}
-                </Text>
+                <Text style={styles.casualtyTitle}>Pre-Arrival Hospital Casualty Alert</Text>
               </View>
 
               <Text style={styles.hospitalDest}>
-                District Hospital Satara (Level 2 Trauma Centre)
+                Central District Hospital (Level 2 Trauma Centre)
               </Text>
               <Text style={styles.casualtySub}>
                 Casualty Ward Token: <Text style={{ fontWeight: '800' }}>CODE_RED_TRAUMA</Text> · Trauma Bay 1 Reserved
@@ -378,9 +354,7 @@ export const EmergencySOSScreen: React.FC = () => {
 
         {/* 24/7 HELPLINES DIRECT DIAL GRID */}
         <View style={styles.helplinesSection}>
-          <Text style={styles.sectionHeading}>
-            {language === 'mr' ? '२४x७ आपत्कालीन थेट हेल्पलाइन' : '24x7 Emergency Helplines'}
-          </Text>
+          <Text style={styles.sectionHeading}>24x7 Emergency Helplines</Text>
 
           <View style={styles.helplinesGrid}>
             {EMERGENCY_HELPLINES.map(line => (
@@ -395,9 +369,7 @@ export const EmergencySOSScreen: React.FC = () => {
                 </View>
                 <View style={styles.helplineContent}>
                   <Text style={styles.helplineNumber}>{line.number}</Text>
-                  <Text style={styles.helplineTitle}>
-                    {language === 'mr' ? line.titleMr : line.titleEn}
-                  </Text>
+                  <Text style={styles.helplineTitle}>{line.titleEn}</Text>
                   <Text style={styles.helplineDesc}>{line.desc}</Text>
                 </View>
                 <AppIcon name="chevronRight" size={16} color={colors.slate.muted} />

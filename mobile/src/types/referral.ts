@@ -38,7 +38,6 @@ export interface Referral {
   id: string; // REF-YYYYMMDD-RANDOM
   patientId: string;
   patientName: string;
-  patientNameMr?: string;
   patientPhone: string;
   patientVillage: string;
   patientAge: number;

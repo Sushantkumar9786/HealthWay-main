@@ -23,7 +23,6 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { storageEngine } from '../../storage/storageEngine';
 import {
@@ -38,7 +37,6 @@ import { DEFAULT_PATIENT_PROFILE } from '../../data/patientData';
 export const FieldTriageScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { language } = useLanguage();
   const { session } = useAuth();
 
   // Patient parameters
@@ -115,7 +113,7 @@ export const FieldTriageScreen: React.FC = () => {
         primaryComplaint: complaint,
         ashaId: session.user?.id || 'ASHA-01',
         ashaName: session.user?.name || 'Sister Anandi Gaikwad',
-        fromFacilityId: 'FAC007', // Sub-Centre Tapola
+        fromFacilityId: 'FAC007', // Sub-Centre North
       };
 
       const result = evaluateFieldTriage(triageInput);
@@ -178,7 +176,7 @@ export const FieldTriageScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'फील्ड ट्रायज व संदर्भ' : 'Community Field Triage'}
+        title="Community Field Triage"
         subtitle="ETAT Rapid Assessment & Priority Referral Slip"
         showBack={true}
         onBack={() => navigation.goBack()}
@@ -237,10 +235,10 @@ export const FieldTriageScreen: React.FC = () => {
           <View style={styles.avpuRow}>
             {(
               [
-                { code: 'A', label: 'Alert (सजग)', isNormal: true },
-                { code: 'V', label: 'Voice (आवाजाला प्रतिसाद)', isNormal: false },
-                { code: 'P', label: 'Pain (वेदनेला प्रतिसाद)', isNormal: false },
-                { code: 'U', label: 'Unresponsive (बेशुद्ध)', isNormal: false },
+                { code: 'A', label: 'Alert', isNormal: true },
+                { code: 'V', label: 'Voice', isNormal: false },
+                { code: 'P', label: 'Pain', isNormal: false },
+                { code: 'U', label: 'Unresponsive', isNormal: false },
               ] as const
             ).map((item) => (
               <TouchableOpacity
@@ -344,7 +342,6 @@ export const FieldTriageScreen: React.FC = () => {
                   <Text style={[styles.dangerLabel, isChecked && styles.dangerLabelChecked]}>
                     {sign.labelEn}
                   </Text>
-                  <Text style={styles.dangerSub}>{sign.labelMr}</Text>
                 </View>
               </TouchableOpacity>
             );
@@ -382,7 +379,7 @@ export const FieldTriageScreen: React.FC = () => {
               <View style={styles.slipHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.slipTitle}>COMMUNITY PRIORITY REFERRAL SLIP</Text>
-                  <Text style={styles.slipSub}>Government of Maharashtra · Health Department</Text>
+                  <Text style={styles.slipSub}>HealthWay · Community Health Network</Text>
                 </View>
                 <Badge
                   label={generatedSlip.triageLevel}
@@ -433,7 +430,7 @@ export const FieldTriageScreen: React.FC = () => {
                   Patient: <Text style={{ fontWeight: '700' }}>{patientName}</Text> ({patientAge}y, {gender})
                 </Text>
                 <Text style={styles.detailItem}>
-                  Origin: <Text style={{ fontWeight: '700' }}>Sub-Centre Tapola (FAC007)</Text>
+                  Origin: <Text style={{ fontWeight: '700' }}>Sub-Centre North (FAC007)</Text>
                 </Text>
                 <Text style={styles.detailItem}>
                   Destination: <Text style={{ fontWeight: '700' }}>{generatedSlip.destinationFacility.name} ({generatedSlip.destinationFacility.id})</Text>

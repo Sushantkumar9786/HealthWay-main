@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Pill, CheckCircle2, Plus, Minus, ListOrdered, Calendar, Save, X } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface StockUpdateFormProps {
   medicineName: string;
@@ -29,8 +28,6 @@ export default function StockUpdateForm({
   onSubmit,
   onCancel
 }: StockUpdateFormProps) {
-  const { lang } = useLanguage();
-
   const [updateType, setUpdateType] = useState<'add' | 'set' | 'remove'>('add');
   const [quantity, setQuantity] = useState<number>(initialQuantity);
   const [batchNumber, setBatchNumber] = useState(initialBatch);
@@ -54,7 +51,7 @@ export default function StockUpdateForm({
       {/* Medicine Title Header */}
       <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200">
         <span className="text-[10px] uppercase font-bold text-[#1A4B8C] block">
-          {lang === 'mr' ? 'औषध:' : 'Target Medicine:'}
+          Target Medicine:
         </span>
         <strong className="text-sm text-[#1C2B3A] block">{medicineName}</strong>
         <span className="text-[11px] text-[#546E7A]">{medicineGeneric}</span>
@@ -63,13 +60,13 @@ export default function StockUpdateForm({
       {/* Update Type Selector */}
       <div>
         <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1.5">
-          {lang === 'mr' ? 'नोंदणी प्रकार निवडा' : 'Select Update Action'}
+          Select Update Action
         </label>
         <div className="grid grid-cols-3 gap-2">
           {[
-            { id: 'add', mr: 'साठा मिळाला (Receipt)', en: 'Add Stock (Received)', icon: Plus },
-            { id: 'set', mr: 'थेट शिल्लक नोंद (Exact Count)', en: 'Set Exact Count', icon: ListOrdered },
-            { id: 'remove', mr: 'वाटप / नष्ट (Dispensed)', en: 'Remove (Dispensed)', icon: Minus },
+            { id: 'add', en: 'Add Stock (Received)', icon: Plus },
+            { id: 'set', en: 'Set Exact Count', icon: ListOrdered },
+            { id: 'remove', en: 'Remove (Dispensed)', icon: Minus },
           ].map(t => {
             const Icon = t.icon;
             const isSelected = updateType === t.id;
@@ -85,7 +82,7 @@ export default function StockUpdateForm({
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span className="text-[10px] leading-tight">{lang === 'mr' ? t.mr : t.en}</span>
+                <span className="text-[10px] leading-tight">{t.en}</span>
               </button>
             );
           })}
@@ -95,7 +92,7 @@ export default function StockUpdateForm({
       {/* Quantity Input */}
       <div>
         <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-          {lang === 'mr' ? `प्रमाण (${unit})` : `Quantity (${unit})`}
+          {`Quantity (${unit})`}
         </label>
         <input
           type="number"
@@ -112,21 +109,21 @@ export default function StockUpdateForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-            {lang === 'mr' ? 'बॅच नंबर (Batch No)' : 'Batch Number'}
+            Batch Number
           </label>
           <input
             type="text"
             required
             value={batchNumber}
             onChange={(e) => setBatchNumber(e.target.value)}
-            placeholder="e.g. BATCH-MH-2024"
+            placeholder="e.g. BATCH-HW-2024"
             className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl font-mono focus:outline-none focus:border-[#1A4B8C]"
           />
         </div>
 
         <div>
           <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-            {lang === 'mr' ? 'कालबाह्यता दिनांक (Expiry)' : 'Expiry Date'}
+            Expiry Date
           </label>
           <input
             type="date"
@@ -141,13 +138,13 @@ export default function StockUpdateForm({
       {/* Clinical / Storekeeper Notes */}
       <div>
         <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-          {lang === 'mr' ? 'नोंदणी कारण / टिप्पणी' : 'Transaction Remarks'}
+          Transaction Remarks
         </label>
         <textarea
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder={lang === 'mr' ? 'उदा. राज्य वखार केंद्राकडून १५ बॉक्स प्राप्त झाले...' : 'e.g. Received shipment from State Medical Warehouse...'}
+          placeholder="e.g. Received shipment from Central Medical Warehouse..."
           className="w-full p-2.5 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
         />
       </div>
@@ -160,7 +157,7 @@ export default function StockUpdateForm({
             onClick={onCancel}
             className="px-4 py-2 border border-[#CFD8DC] text-xs font-bold text-[#546E7A] hover:bg-slate-50 rounded-xl transition"
           >
-            {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+            Cancel
           </button>
         )}
         <button
@@ -168,7 +165,7 @@ export default function StockUpdateForm({
           className="px-4 py-2 bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>{lang === 'mr' ? 'नोंद साठवा' : 'Save Update'}</span>
+          <span>Save Update</span>
         </button>
       </div>
 

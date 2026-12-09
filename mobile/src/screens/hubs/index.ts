@@ -1,6 +1,6 @@
 /**
  * HealthWay Shared Hub Screens Barrel Export
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  */
 
 export { DiagnosticsHubScreen } from './DiagnosticsHubScreen';

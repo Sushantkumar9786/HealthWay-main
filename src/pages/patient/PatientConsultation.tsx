@@ -9,7 +9,7 @@ export default function PatientConsultation() {
   return (
     <TeleconsultationRoom 
       userRole="patient" 
-      roomId="tele_mh_phc_402"
+      roomId="tele_hw_phc_402"
       patientName={CURRENT_PATIENT.nameEn}
       patientAge={CURRENT_PATIENT.age}
       onExit={() => navigate('/patient/dashboard')}

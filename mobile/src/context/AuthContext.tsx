@@ -1,6 +1,6 @@
 /**
  * HealthWay Native Authentication & Role-Based Session Context
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  */
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import * as SecureStore from 'expo-secure-store';
@@ -17,42 +17,34 @@ export const ROLE_PROFILES: Record<UserRole, UserSession['user']> = {
   patient: {
     id: 'PT-001',
     name: 'Ramesh Rao Jadhav',
-    nameMr: 'रमेश राव जाधव',
-    nameHi: 'रमेश राव जाधव',
     abhaId: '91-2345-6789-0123',
     phone: '+91 98201 98201',
     facilityId: 'FAC-003',
-    facilityName: 'PHC Karjat',
+    facilityName: 'PHC West',
   },
   asha: {
     id: 'ASHA-7012',
     name: 'Sunita Tai Shinde',
-    nameMr: 'सुनीता ताई शिंदे',
-    nameHi: 'सुनीता ताई शिंदे',
     phone: '+91 98223 34455',
     facilityId: 'FAC-003-SC',
-    facilityName: 'Sub-Center Kashele',
-    registrationNo: 'MH-ASHA-2018-7012',
+    facilityName: 'Sub-Centre North',
+    registrationNo: 'HW-ASHA-2018-7012',
   },
   doctor: {
     id: 'DOC-401',
     name: 'Dr. Anand S. Kulkarni, MD',
-    nameMr: 'डॉ. आनंद एस. कुलकर्णी',
-    nameHi: 'डॉ. आनंद एस. कुलकर्णी',
     phone: '+91 94220 11223',
     facilityId: 'FAC-001',
-    facilityName: 'Rural Hospital Karjat',
-    registrationNo: 'MMC-2014-08912',
+    facilityName: 'Central District Hospital',
+    registrationNo: 'HW-MED-2014-08912',
   },
   admin: {
     id: 'ADM-101',
-    name: 'Smt. Prerna Patil, IAS',
-    nameMr: 'श्रीमती प्रेरणा पाटील',
-    nameHi: 'श्रीमती प्रेरणा पाटील',
+    name: 'Prerna Patil',
     phone: '+91 98210 99887',
-    facilityId: 'DIST-RAIGAD',
-    facilityName: 'District Health Office, Raigad',
-    registrationNo: 'MH-IAS-2016-042',
+    facilityId: 'DIST-CENTRAL',
+    facilityName: 'HealthWay Regional Directorate',
+    registrationNo: 'HW-ADM-2016-042',
   },
 };
 

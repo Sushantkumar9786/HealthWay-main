@@ -13,7 +13,6 @@ import {
   MapPin, 
   AlertCircle 
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { 
   diagnosticService, 
   CatalogTestItem, 
@@ -38,7 +37,6 @@ export default function CreateTestOrder({
   preselectedPatientId,
   preselectedLabId
 }: CreateTestOrderProps) {
-  const { lang } = useLanguage();
   const allTests = diagnosticService.getAvailableTests();
   const allLabs = diagnosticService.getNearbyLabs();
 
@@ -56,6 +54,7 @@ export default function CreateTestOrder({
   const [selectedCategory, setSelectedCategory] = useState<DiagnosticCategory | 'ALL'>('ALL');
   const [searchTest, setSearchTest] = useState('');
   const [selectedTestIds, setSelectedTestIds] = useState<string[]>([allTests[0].id]);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const selectedPatient = VILLAGE_PATIENTS_REGISTRY.find(p => p.id === selectedPatientId) || VILLAGE_PATIENTS_REGISTRY[0];
   const selectedLab = allLabs.find(l => l.id === selectedLabId) || allLabs[0];
@@ -65,7 +64,6 @@ export default function CreateTestOrder({
     const q = searchTest.toLowerCase().trim();
     const matchesSearch = 
       q === '' ||
-      t.nameMr.toLowerCase().includes(q) ||
       t.nameEn.toLowerCase().includes(q) ||
       t.code.toLowerCase().includes(q);
 
@@ -73,9 +71,10 @@ export default function CreateTestOrder({
   });
 
   const toggleTest = (testId: string) => {
+    setValidationError(null);
     if (selectedTestIds.includes(testId)) {
       if (selectedTestIds.length === 1) {
-        alert(lang === 'mr' ? 'किमान एक तपासणी निवडणे आवश्यक आहे.' : 'At least one test must be selected.');
+        setValidationError('At least one diagnostic test must remain selected.');
         return;
       }
       setSelectedTestIds(selectedTestIds.filter(id => id !== testId));
@@ -91,35 +90,31 @@ export default function CreateTestOrder({
 
     const order = diagnosticService.createTestOrder({
       patientId: selectedPatient.id,
-      patientNameMr: selectedPatient.nameMr,
       patientNameEn: selectedPatient.nameEn,
       patientPhone: selectedPatient.phone,
       patientAge: selectedPatient.age,
       patientGender: selectedPatient.gender,
       abhaId: selectedPatient.abhaId,
 
-      prescribedByDoctorMr: 'डॉ. मीरा देशमुख (वैद्यकीय अधिकारी, PHC शिरूर)',
-      prescribedByDoctorEn: 'Dr. Meera Deshmukh (Medical Officer, PHC Shirur)',
-      facilityMr: 'प्राथमिक आरोग्य केंद्र शिरूर',
-      facilityEn: 'PHC Shirur',
+      prescribedByDoctorEn: 'Dr. Meera Deshmukh (Medical Officer, Shirur PHC)',
+      facilityEn: 'Shirur Primary Health Centre',
 
       targetLabId: selectedLab.id,
-      targetLabNameMr: selectedLab.nameMr,
       targetLabNameEn: selectedLab.nameEn,
 
       tests: chosenTests,
       priority,
       collectionMethod,
-      clinicalNotes: clinicalNotes || 'नैमित्तिक तपासणी व पुढील उपचार सल्ला',
+      clinicalNotes: clinicalNotes || 'Routine clinical screening & follow-up evaluation',
     });
 
     // Notify patient via SMS
     smsService.sendTestReadySms(
       selectedPatient.phone,
-      selectedPatient.nameMr,
+      selectedPatient.nameEn,
       chosenTests.map(t => t.code).join(', '),
       order.barcode,
-      lang === 'mr' ? 'mr' : 'en'
+      'en'
     );
 
     onOrderCreated(order);
@@ -128,7 +123,7 @@ export default function CreateTestOrder({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-3xl w-full border border-[#CFD8DC] shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh]">
+      <div className="bg-white rounded-2xl max-w-3xl w-full border border-[#CFD8DC] shadow-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
         
         {/* Header */}
         <div className="p-4 sm:p-5 bg-[#1A4B8C] text-white flex items-center justify-between shrink-0">
@@ -138,10 +133,10 @@ export default function CreateTestOrder({
             </div>
             <div>
               <h3 className="font-bold text-sm sm:text-base">
-                {lang === 'mr' ? 'नवीन डिजिटल लॅब टेस्ट ऑर्डर (४०+ चाचण्या)' : 'Prescribe Digital Lab Test Order (40+ Catalog)'}
+                Prescribe Digital Lab Test Order (40+ Catalog)
               </h3>
               <p className="text-[11px] text-blue-100">
-                {lang === 'mr' ? 'स्वयंचलित बारकोड, नमुना पद्धती व ABHA एकत्रीकरण' : 'Automated barcode assignment, collection method & ABHA sync'}
+                Automated barcode assignment, collection method &amp; ABHA sync
               </p>
             </div>
           </div>
@@ -156,11 +151,18 @@ export default function CreateTestOrder({
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4 text-xs">
           
+          {validationError && (
+            <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-2 text-amber-900 font-semibold">
+              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>{validationError}</span>
+            </div>
+          )}
+
           {/* Patient Selection & Target Lab */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-[#1C2B3A] mb-1">
-                {lang === 'mr' ? 'रुग्ण निवडा (Patient Registry)' : 'Select Patient'}
+                Select Patient
               </label>
               <select
                 value={selectedPatientId}
@@ -169,7 +171,7 @@ export default function CreateTestOrder({
               >
                 {VILLAGE_PATIENTS_REGISTRY.map(p => (
                   <option key={p.id} value={p.id}>
-                    {p.nameMr} ({p.nameEn}) · ABHA: {p.abhaId}
+                    {p.nameEn} · ABHA: {p.abhaId}
                   </option>
                 ))}
               </select>
@@ -177,7 +179,7 @@ export default function CreateTestOrder({
 
             <div>
               <label className="block font-bold text-[#1C2B3A] mb-1">
-                {lang === 'mr' ? 'तपासणी लॅब / केंद्र (Laboratory)' : 'Target Laboratory Facility'}
+                Target Laboratory Facility
               </label>
               <select
                 value={selectedLabId}
@@ -186,7 +188,7 @@ export default function CreateTestOrder({
               >
                 {allLabs.map(l => (
                   <option key={l.id} value={l.id}>
-                    {l.nameMr} ({l.distanceKm} km · {l.turnaroundTimeLabel})
+                    {l.nameEn} ({l.distanceKm} km · {l.turnaroundTimeLabel})
                   </option>
                 ))}
               </select>
@@ -198,7 +200,7 @@ export default function CreateTestOrder({
             {/* Priority */}
             <div>
               <label className="block font-bold text-[#1C2B3A] mb-1.5">
-                {lang === 'mr' ? 'प्राधान्यता स्तर (Priority SLA)' : 'Priority SLA Level'}
+                Priority SLA Level
               </label>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['STAT', 'URGENT', 'ROUTINE'] as TestPriority[]).map((p) => {
@@ -229,13 +231,13 @@ export default function CreateTestOrder({
             {/* Collection Method */}
             <div>
               <label className="block font-bold text-[#1C2B3A] mb-1.5">
-                {lang === 'mr' ? 'नमुना संकलन पद्धत (Sample Collection)' : 'Collection Method'}
+                Collection Method
               </label>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
-                  { key: 'VISIT_LAB', labelMr: 'लॅब भेट', labelEn: 'Visit Lab' },
-                  { key: 'HOME_COLLECTION', labelMr: 'घरपोच', labelEn: 'Home Coll.' },
-                  { key: 'AT_FACILITY', labelMr: 'आरोग्य केंद्र', labelEn: 'At Facility' },
+                  { key: 'VISIT_LAB', labelEn: 'Visit Lab' },
+                  { key: 'HOME_COLLECTION', labelEn: 'Home Coll.' },
+                  { key: 'AT_FACILITY', labelEn: 'At Facility' },
                 ].map(m => {
                   const isSel = collectionMethod === m.key;
                   return (
@@ -249,7 +251,7 @@ export default function CreateTestOrder({
                           : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
-                      {lang === 'mr' ? m.labelMr : m.labelEn}
+                      {m.labelEn}
                     </button>
                   );
                 })}
@@ -261,9 +263,9 @@ export default function CreateTestOrder({
           <div className="space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label className="font-bold text-[#1C2B3A] flex items-center gap-1.5">
-                <span>{lang === 'mr' ? 'तपासण्या निवडा (Select Tests)' : 'Select Diagnostic Tests'}</span>
+                <span>Select Diagnostic Tests</span>
                 <span className="text-[11px] font-mono text-[#1A4B8C] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                  {selectedTestIds.length} {lang === 'mr' ? 'निवडल्या' : 'Selected'}
+                  {selectedTestIds.length} Selected
                 </span>
               </label>
 
@@ -271,10 +273,10 @@ export default function CreateTestOrder({
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                 <input
                   type="text"
-                  placeholder={lang === 'mr' ? 'तपासणी नाव किंवा कोड शोधा...' : 'Search test name/code...'}
+                  placeholder="Search test name/code..."
                   value={searchTest}
                   onChange={(e) => setSearchTest(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs w-56"
+                  className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-56"
                 />
               </div>
             </div>
@@ -282,12 +284,12 @@ export default function CreateTestOrder({
             {/* Category Filter Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
               {[
-                { key: 'ALL', labelMr: 'सर्व (All)', labelEn: 'All (40+)' },
-                { key: 'Hematology', labelMr: 'रक्त (Blood)', labelEn: 'Hematology' },
-                { key: 'Biochemistry', labelMr: 'बायोकेम (Biochem)', labelEn: 'Biochemistry' },
-                { key: 'Urine', labelMr: 'लघवी (Urine)', labelEn: 'Urine & Stool' },
-                { key: 'Microbiology', labelMr: 'मायक्रोबायो (Micro)', labelEn: 'Microbiology' },
-                { key: 'Radiology', labelMr: 'इमेजिंग (Imaging)', labelEn: 'Radiology' },
+                { key: 'ALL', labelEn: 'All (40+)' },
+                { key: 'Hematology', labelEn: 'Hematology' },
+                { key: 'Biochemistry', labelEn: 'Biochemistry' },
+                { key: 'Urine', labelEn: 'Urine & Stool' },
+                { key: 'Microbiology', labelEn: 'Microbiology' },
+                { key: 'Radiology', labelEn: 'Radiology' },
               ].map(cat => (
                 <button
                   type="button"
@@ -299,7 +301,7 @@ export default function CreateTestOrder({
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  {lang === 'mr' ? cat.labelMr : cat.labelEn}
+                  {cat.labelEn}
                 </button>
               ))}
             </div>
@@ -324,7 +326,7 @@ export default function CreateTestOrder({
                           {test.code}
                         </span>
                         <h5 className="font-bold text-xs text-[#1C2B3A] line-clamp-1">
-                          {lang === 'mr' ? test.nameMr : test.nameEn}
+                          {test.nameEn}
                         </h5>
                       </div>
                       <div className="text-[10px] text-[#546E7A] flex items-center gap-2">
@@ -350,13 +352,13 @@ export default function CreateTestOrder({
           {/* Clinical Notes & Indications */}
           <div>
             <label className="block font-bold text-[#1C2B3A] mb-1">
-              {lang === 'mr' ? 'क्लिनिकल इंडिकेशन व डॉक्टरांच्या सूचना (Clinical Notes)' : 'Clinical Indications & Prescribing Notes'}
+              Clinical Indications &amp; Prescribing Notes
             </label>
             <textarea
               rows={2}
               value={clinicalNotes}
               onChange={(e) => setClinicalNotes(e.target.value)}
-              placeholder="उदा. प्रसूतीपूर्व नियमित तपासणी, रक्तातील साखर तपासणी किंवा संशयित संसर्ग..."
+              placeholder="e.g., Antenatal routine screening, blood glucose evaluation, or suspected infection..."
               className="w-full p-2.5 border border-[#CFD8DC] rounded-xl text-xs focus:ring-2 focus:ring-[#1A4B8C]"
             />
           </div>
@@ -368,14 +370,14 @@ export default function CreateTestOrder({
               onClick={onClose}
               className="px-4 py-2 rounded-xl border border-[#CFD8DC] text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
             >
-              {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+              Cancel
             </button>
             <button
               type="submit"
               className="px-6 py-2 rounded-xl bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{lang === 'mr' ? 'डिजिटल लॅब ऑर्डर पाठवा' : 'Transmit Test Order'}</span>
+              <span>Transmit Test Order</span>
             </button>
           </div>
 

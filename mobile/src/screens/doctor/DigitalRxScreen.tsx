@@ -1,6 +1,6 @@
 /**
  * HealthWay Digital Rx & Clinical Notes Screen
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Feature 33: Digital Prescription Writer with FHIR R4 & ABDM Compliance
  */
 import React, { useState } from 'react';
@@ -22,7 +22,6 @@ import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import { AUTHORITATIVE_EDL_CATALOG } from '../../data/edlMedicines';
 import { DIAGNOSTIC_CATALOG_48, DiagnosticCatalogItem } from '../../data/diagnosticCatalog';
@@ -39,11 +38,10 @@ export const DigitalRxScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { session } = useAuth();
-  const { language } = useLanguage();
 
   const patientName = route.params?.patientName || 'Sunita Suresh Gaikwad';
   const patientAbhaId = route.params?.abhaId || '14-4821-9876-5432';
-  const doctorRegNo = session.user.registrationNo || 'MCI-MH-2015-09871';
+  const doctorRegNo = session.user.registrationNo || 'MCI-HW-2015-09871';
 
   const [diagnosis, setDiagnosis] = useState<string>('Upper Respiratory Tract Infection (URTI)');
   const [selectedMedicines, setSelectedMedicines] = useState<PrescribedItem[]>([
@@ -113,7 +111,7 @@ export const DigitalRxScreen: React.FC = () => {
           reasonCode: [{ text: diagnosis }],
           medicationCodeableConcept: {
             coding: selectedMedicines.map(m => ({
-              system: 'http://healthway.gov.in/edl',
+              system: 'http://healthway.example.org/edl',
               code: m.medicineId,
               display: m.medicineName,
             })),
@@ -142,7 +140,7 @@ export const DigitalRxScreen: React.FC = () => {
         patientAbhaId,
         doctorName: session.user.name,
         doctorRegistrationNo: doctorRegNo,
-        facilityName: session.user.facilityName || 'Rural Hospital Karjat',
+        facilityName: session.user.facilityName || 'Central District Hospital',
         diagnosis,
         medicines: selectedMedicines,
         diagnosticTests: selectedTests,
@@ -156,10 +154,8 @@ export const DigitalRxScreen: React.FC = () => {
       await storageEngine.enqueueSync('/api/v1/prescriptions', 'POST', prescriptionRecord);
 
       Alert.alert(
-        language === 'mr' ? 'डिजिटल औषधोपचार स्वाक्षरीत!' : 'Prescription Signed & Issued',
-        language === 'mr'
-          ? `प्रिस्क्रिप्शन क्रमांक ${rxId} रुग्णाच्या डिजिटल लॉकरमध्ये साठवले गेले.`
-          : `Digital Rx ${rxId} issued under NMC Reg: ${doctorRegNo}. Linked to ABHA: ${patientAbhaId}.`,
+        'Prescription Signed & Issued',
+        `Digital Rx ${rxId} issued under NMC Reg: ${doctorRegNo}. Linked to ABHA: ${patientAbhaId}.`,
         [
           {
             text: 'OK',
@@ -195,9 +191,9 @@ export const DigitalRxScreen: React.FC = () => {
             <View style={styles.docInfo}>
               <Text style={styles.docName}>{session.user.name}</Text>
               <Text style={styles.docReg}>
-                Govt Reg / MCI No: <Text style={styles.boldText}>{doctorRegNo}</Text>
+                Medical Reg / MCI No: <Text style={styles.boldText}>{doctorRegNo}</Text>
               </Text>
-              <Text style={styles.docHospital}>{session.user.facilityName || 'Rural Hospital Karjat'}</Text>
+              <Text style={styles.docHospital}>{session.user.facilityName || 'Central District Hospital'}</Text>
             </View>
           </View>
         </Card>
@@ -242,7 +238,7 @@ export const DigitalRxScreen: React.FC = () => {
           ))}
 
           {/* Quick EDL Add Chips */}
-          <Text style={styles.quickAddLabel}>Add from Maharashtra EDL Formulary:</Text>
+          <Text style={styles.quickAddLabel}>Add from HealthWay EDL Formulary:</Text>
           <View style={styles.chipRow}>
             <TouchableOpacity
               style={styles.addChip}
@@ -315,9 +311,7 @@ export const DigitalRxScreen: React.FC = () => {
                 color={isReferralNeeded ? colors.status.error : colors.slate.muted}
               />
               <Text style={styles.toggleText}>
-                {language === 'mr'
-                  ? 'तृतीयक रुग्णालयात तातडीचा संदर्भ आवश्यक आहे का?'
-                  : 'Escalate & issue tertiary referral slip?'}
+                Escalate & issue tertiary referral slip?
               </Text>
             </View>
             <Badge
@@ -335,7 +329,7 @@ export const DigitalRxScreen: React.FC = () => {
                 multiline
                 value={referralNote}
                 onChangeText={setReferralNote}
-                placeholder="e.g., Transfer to District Hospital Satara for obstetric intensive monitoring..."
+                placeholder="e.g., Transfer to Central District Hospital for obstetric intensive monitoring..."
                 placeholderTextColor={colors.slate.muted}
               />
             </View>

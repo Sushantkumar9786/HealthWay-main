@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useAuth, UserRole } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { Header } from '../../components/Header';
 import { Card } from '../../components/Card';
 import { AppIcon } from '../../theme/icons';
@@ -20,7 +19,6 @@ import { spacing, borderRadius } from '../../theme/spacing';
 
 export const RoleSelectionScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { setRole } = useAuth();
-  const { language } = useLanguage();
 
   const handleSelect = async (role: UserRole) => {
     await setRole(role);
@@ -30,42 +28,38 @@ export const RoleSelectionScreen: React.FC<{ navigation: any }> = ({ navigation 
     {
       id: 'patient' as UserRole,
       title: 'Patient & Citizen Portal',
-      titleMr: 'नागरिक व रुग्ण पोर्टल',
       desc: 'ABHA Health Locker, lab reports, doctor appointment booking & 108 SOS emergency care.',
       icon: 'patient',
       color: colors.primary.DEFAULT,
       bg: '#E0F2FE',
-      profile: 'Ramesh Rao Jadhav · PHC Karjat',
+      profile: 'Ramesh Rao Jadhav · PHC West',
     },
     {
       id: 'asha' as UserRole,
       title: 'ASHA Community Worker',
-      titleMr: 'आशा कार्यकर्ती कार्यप्रणाली',
       desc: 'Doorstep maternal screening, offline beneficiary registration, voice STT intake & referral slips.',
       icon: 'asha',
       color: '#D97706',
       bg: '#FEF3C7',
-      profile: 'Sunita Tai Shinde · Sub-Center Kashele',
+      profile: 'Sunita Tai Shinde · Sub-Centre North',
     },
     {
       id: 'doctor' as UserRole,
       title: 'Doctor OPD & Teleconsultation',
-      titleMr: 'वैद्यकीय अधिकारी टेलीकन्सल्टेशन',
       desc: 'Live outpatient queue, video teleconsultation, digital Rx generator & ABDM referrals.',
       icon: 'doctor',
       color: '#15803D',
       bg: '#DCFCE7',
-      profile: 'Dr. Anand S. Kulkarni, MD · RH Karjat',
+      profile: 'Dr. Anand S. Kulkarni, MD · Central DH',
     },
     {
       id: 'admin' as UserRole,
-      title: 'District Health Administration',
-      titleMr: 'जिल्हा आरोग्य प्रशासन डॅशबोर्ड',
+      title: 'Regional Health Administration',
       desc: '7-Facility performance index, Dengue/Malaria outbreak clusters, warehouse drug stock & HMIS.',
       icon: 'admin',
       color: '#7E22CE',
       bg: '#F3E8FF',
-      profile: 'Smt. Prerna Patil, IAS · DHO Raigad',
+      profile: 'Prerna Patil · Regional Health Directorate',
     },
   ];
 
@@ -73,16 +67,14 @@ export const RoleSelectionScreen: React.FC<{ navigation: any }> = ({ navigation 
     <View style={styles.container}>
       <Header
         title="HealthWay"
-        subtitle={language === 'mr' ? 'भूमिका निवडा' : 'Select Institutional Role'}
+        subtitle="Select Institutional Role"
         showBack={true}
         onBack={() => navigation.navigate('PublicGateway')}
         showRoleBadge={false}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.sectionHeader}>
-          {language === 'mr' ? 'प्रवेशासाठी आपली भूमिका निवडा' : 'SELECT YOUR OPERATIONAL PERSONA'}
-        </Text>
+        <Text style={styles.sectionHeader}>SELECT YOUR OPERATIONAL PERSONA</Text>
 
         {roles.map((r) => (
           <TouchableOpacity
@@ -97,9 +89,7 @@ export const RoleSelectionScreen: React.FC<{ navigation: any }> = ({ navigation 
                   <AppIcon name={r.icon as any} size={24} color={r.color} />
                 </View>
                 <View style={styles.headerText}>
-                  <Text style={styles.roleTitle}>
-                    {language === 'mr' ? r.titleMr : r.title}
-                  </Text>
+                  <Text style={styles.roleTitle}>{r.title}</Text>
                   <Text style={styles.profileSnippet}>{r.profile}</Text>
                 </View>
                 <AppIcon name="chevronRight" size={18} color="#94A3B8" />

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pill, CheckCircle2, AlertTriangle, AlertCircle, XCircle, Clock, ArrowRight } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { MedicineItemModel, StockStatusConfig } from '../../utils/medicineEngine';
 
 interface MedicineCardProps {
@@ -16,8 +15,6 @@ export default function MedicineCard({
   currentQuantity, 
   onCheckAvailability 
 }: MedicineCardProps) {
-  const { lang } = useLanguage();
-
   return (
     <div className="bg-white rounded-2xl border border-[#CFD8DC] p-5 shadow-sm hover:border-[#1A4B8C]/40 transition flex flex-col justify-between space-y-4">
       <div className="space-y-3">
@@ -40,7 +37,7 @@ export default function MedicineCard({
           </div>
           <div>
             <h4 className="text-sm font-bold text-[#1C2B3A] leading-snug">
-              {lang === 'mr' ? medicine.nameMr : medicine.name}
+              {medicine.name}
             </h4>
             <p className="text-[11px] text-[#546E7A] mt-0.5 font-medium">
               {medicine.generic} • {medicine.strength}
@@ -50,7 +47,7 @@ export default function MedicineCard({
 
         {/* Usage Tags */}
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {(lang === 'mr' ? medicine.useForMr : medicine.useFor).map((u, idx) => (
+          {medicine.useFor.map((u, idx) => (
             <span key={idx} className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#475569]">
               {u}
             </span>
@@ -61,7 +58,7 @@ export default function MedicineCard({
         {stockStatus && (
           <div className="p-2.5 bg-slate-50 rounded-xl border border-[#CFD8DC]/60 flex items-center justify-between text-xs">
             <span className="text-[#546E7A] text-[11px]">
-              {lang === 'mr' ? 'उपलब्ध प्रमाण:' : 'In Stock:'} <strong className="text-[#1C2B3A] font-mono">{currentQuantity ?? 0} {lang === 'mr' ? medicine.unitMr : medicine.unit}</strong>
+              In Stock: <strong className="text-[#1C2B3A] font-mono">{currentQuantity ?? 0} {medicine.unit}</strong>
             </span>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase flex items-center gap-1 ${
               stockStatus.id === 'ADEQUATE' ? 'bg-green-100 text-green-800' :
@@ -75,7 +72,7 @@ export default function MedicineCard({
               {stockStatus.id === 'CRITICAL' && <AlertCircle className="w-3 h-3" />}
               {stockStatus.id === 'EXPIRING_SOON' && <Clock className="w-3 h-3" />}
               {stockStatus.id === 'OUT_OF_STOCK' && <XCircle className="w-3 h-3" />}
-              <span>{lang === 'mr' ? stockStatus.labelMr : stockStatus.label}</span>
+              <span>{stockStatus.label}</span>
             </span>
           </div>
         )}
@@ -86,7 +83,7 @@ export default function MedicineCard({
           onClick={() => onCheckAvailability(medicine)}
           className="w-full py-2 bg-[#1A4B8C] hover:bg-[#0D3470] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm"
         >
-          <span>{lang === 'mr' ? 'आरोग्य केंद्रात साठा तपासा' : 'Check Center Availability'}</span>
+          <span>Check Center Availability</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       )}

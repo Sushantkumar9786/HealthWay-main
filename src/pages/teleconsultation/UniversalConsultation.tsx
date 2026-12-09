@@ -7,11 +7,11 @@ export default function UniversalConsultation() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const room = searchParams.get('room') || 'tele_mh_phc_402';
+  const room = searchParams.get('room') || 'tele_hw_phc_402';
   const rawRole = searchParams.get('role') || 'patient';
   const role: 'doctor' | 'asha' | 'patient' = 
     rawRole === 'doctor' || rawRole === 'asha' ? rawRole : 'patient';
-  const name = searchParams.get('name') || (role === 'doctor' ? 'Dr. Rajesh Kulkarni' : role === 'asha' ? 'ASHA Priya' : CURRENT_PATIENT.nameEn);
+  const name = searchParams.get('name') || (role === 'doctor' ? 'Dr. Rajesh Kulkarni' : role === 'asha' ? 'ASHA Worker Priya' : CURRENT_PATIENT.nameEn);
   const age = searchParams.get('age') || CURRENT_PATIENT.age;
 
   const handleExit = () => {

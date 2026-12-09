@@ -1,6 +1,6 @@
 /**
  * HealthWay Express Backend Server Entry Point
- * Government of Maharashtra - Integrated Rural Health Platform
+ * Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -41,8 +41,8 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
     service: 'HealthWay Backend API Services',
-    state: 'Maharashtra Rural Health Telemedicine Network',
-    version: '1.0.0-MH',
+    state: 'HealthWay Telemedicine Network',
+    version: '1.0.0',
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     supportedModules: [

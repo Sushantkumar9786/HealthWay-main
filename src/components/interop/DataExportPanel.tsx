@@ -16,12 +16,10 @@ import {
   ShieldCheck,
   AlertCircle
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface ExportRecord {
   id: string;
   nameEn: string;
-  nameMr: string;
   format: 'CSV' | 'JSON' | 'XML';
   facility: string;
   period: string;
@@ -31,7 +29,6 @@ interface ExportRecord {
 }
 
 export default function DataExportPanel() {
-  const { lang } = useLanguage();
   const [selectedFormat, setSelectedFormat] = useState<'HMIS' | 'MCTS' | 'NIKSHAY' | 'FHIR'>('HMIS');
   const [selectedFacility, setSelectedFacility] = useState('ALL');
   const [selectedPeriod, setSelectedPeriod] = useState('2024-11');
@@ -43,9 +40,8 @@ export default function DataExportPanel() {
     {
       id: 'EXP-HMIS-2024-1101',
       nameEn: 'NHM HMIS Monthly Indicators (All Blocks)',
-      nameMr: 'NHM HMIS मासिक कामकाज निर्देशांक अहवाल',
       format: 'CSV',
-      facility: 'All Pune District Facilities (847)',
+      facility: 'All HealthWay Network Facilities (847)',
       period: 'October 2024',
       recordCount: 847,
       timestamp: '2024-11-05 14:30',
@@ -54,7 +50,6 @@ export default function DataExportPanel() {
     {
       id: 'EXP-MCTS-2024-1089',
       nameEn: 'MCTS / RCH Beneficiary Registration Batch',
-      nameMr: 'MCTS / RCH माता-बाल लाभार्थी नोंदणी बॅच',
       format: 'JSON',
       facility: 'PHC Wagholi (Haveli Block)',
       period: 'October 2024',
@@ -65,9 +60,8 @@ export default function DataExportPanel() {
     {
       id: 'EXP-TB-2024-0941',
       nameEn: 'Nikshay TB Case Notification Export (XML)',
-      nameMr: 'निक्षय क्षयरोग रुग्ण अधिसूचना अहवाल',
       format: 'XML',
-      facility: 'District Hospital Pune',
+      facility: 'Central District Hospital',
       period: 'Q2 2024',
       recordCount: 384,
       timestamp: '2024-11-01 09:40',
@@ -76,9 +70,8 @@ export default function DataExportPanel() {
     {
       id: 'EXP-FHIR-2024-0822',
       nameEn: 'ABDM FHIR R4 Longitudinal Bundles Export',
-      nameMr: 'ABDM FHIR R4 इलेक्ट्रॉनिक आरोग्य बंडल्स',
       format: 'JSON',
-      facility: 'All Pune District Facilities (847)',
+      facility: 'All HealthWay Network Facilities (847)',
       period: 'September 2024',
       recordCount: 12400,
       timestamp: '2024-10-28 16:50',
@@ -102,7 +95,7 @@ export default function DataExportPanel() {
             'FAC001,PHC Wagholi,Haveli,342,18,48,14,7,0\n' +
             'FAC002,CHC Kharadi,Haveli,589,45,82,31,12,1\n' +
             'FAC003,Sub-Centre Vadgaon,Haveli,124,0,22,0,4,0\n' +
-            'FAC005,District Hospital Pune,Pune City,1840,320,190,88,45,0\n';
+            'FAC005,Central District Hospital,Central Zone,1840,320,190,88,45,0\n';
         } else {
           content = 'Beneficiary_ID,Name,Type,ABHA_ID,Facility,LMP_Date,EDD_Date,Risk_Category\n' +
             'BEN-2024-001,Sunita Ramchandra Jadhav,ANC,14-8842-1928-3011,PHC Wagholi,2024-05-10,2025-02-14,HIGH_RISK_HYPERTENSION\n' +
@@ -125,7 +118,7 @@ export default function DataExportPanel() {
         mimeType = 'application/xml';
         content = '<?xml version="1.0" encoding="UTF-8"?>\n' +
           `<NikshayNotificationBatch xmlns="http://nikshay.in/schema/v2" period="${selectedPeriod}">\n` +
-          '  <Notification id="NOTIF-MH-2024-912">\n' +
+          '  <Notification id="NOTIF-HW-2024-912">\n' +
           '    <PatientAbha>14-9982-1002-4411</PatientAbha>\n' +
           '    <DiagnosisDate>2024-10-15</DiagnosisDate>\n' +
           '    <TbSite>Pulmonary</TbSite>\n' +
@@ -150,9 +143,8 @@ export default function DataExportPanel() {
       const newExp: ExportRecord = {
         id: `EXP-${selectedFormat}-${Date.now().toString().slice(-4)}`,
         nameEn: `${selectedFormat} Report (${fileType})`,
-        nameMr: `${selectedFormat} अहवाल निर्यात (${fileType})`,
         format: fileType,
-        facility: selectedFacility === 'ALL' ? 'All District Facilities' : selectedFacility,
+        facility: selectedFacility === 'ALL' ? 'All Network Facilities' : selectedFacility,
         period: selectedPeriod,
         recordCount: Math.floor(Math.random() * 500) + 150,
         timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
@@ -169,35 +161,33 @@ export default function DataExportPanel() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-white p-6 rounded-3xl border border-[#CFD8DC] shadow-xs space-y-2">
+      <div className="bg-white p-6 rounded-2xl border border-[#CFD8DC] shadow-xs space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-[#1A4B8C]">
-            Government Data Export Engine
+            Healthcare Data Export Engine
           </span>
           <span className="text-xs font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
             Compliant with MoHFW Standards
           </span>
         </div>
         <h2 className="text-xl font-black text-[#1C2B3A]">
-          {lang === 'mr' ? 'राष्ट्रीय मानकांनुसार डेटा निर्यात पॅनेल' : 'Standards-Compliant Data Export & Reporting'}
+          Standards-Compliant Data Export &amp; Reporting
         </h2>
         <p className="text-xs text-[#546E7A]">
-          {lang === 'mr'
-            ? 'NHM HMIS, MCTS/RCH, निक्षय (Nikshay TB) आणि ABDM FHIR R4 आवश्यकतेनुसार शासकीय अहवाल त्वरित तयार करा आणि डाउनलोड करा.'
-            : 'Generate verified dataset packages formatted for NHM HMIS, MCTS/RCH, Nikshay TB, and ABDM interoperability pipelines.'}
+          Generate verified dataset packages formatted for NHM HMIS, MCTS/RCH, Nikshay TB, and ABDM interoperability pipelines.
         </p>
       </div>
 
       {/* Export Configurator Card */}
-      <div className="bg-white rounded-3xl border border-[#CFD8DC] p-6 shadow-xs space-y-6">
+      <div className="bg-white rounded-2xl border border-[#CFD8DC] p-6 shadow-xs space-y-6">
         <h3 className="font-bold text-sm text-[#1C2B3A] border-b pb-2">
-          {lang === 'mr' ? 'नवीन अहवाल तयार करा' : 'Configure Export Parameters'}
+          Configure Export Parameters
         </h3>
 
         {/* Step 1: Select Export Pipeline */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700 block">
-            1. {lang === 'mr' ? 'शासकीय पोर्टल अहवाल निवडा:' : 'Select Target Government Program:'}
+            1. Select Target Reporting Standard:
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
@@ -205,28 +195,24 @@ export default function DataExportPanel() {
                 id: 'HMIS',
                 title: 'NHM HMIS Report',
                 descEn: 'Monthly facility health indicators (OPD, ANC, Deliveries)',
-                descMr: 'मासिक रुग्णालय कामकाज निर्देशांक अहवाल',
                 icon: FileSpreadsheet
               },
               {
                 id: 'MCTS',
                 title: 'MCTS / RCH Batch',
                 descEn: 'Maternal & child tracking beneficiary registers',
-                descMr: 'माता व बाल आरोग्य लाभार्थी ट्रॅकिंग यादी',
                 icon: FileText
               },
               {
                 id: 'NIKSHAY',
                 title: 'Nikshay TB Portal',
                 descEn: 'TB case notifications, treatment adherence & outcomes',
-                descMr: 'क्षयरोग रुग्ण नोंदणी व औषधोपचार अहवाल',
                 icon: FileCode
               },
               {
                 id: 'FHIR',
                 title: 'ABDM FHIR R4 Bundle',
                 descEn: 'NRCES India clinical composition bundles',
-                descMr: 'ABDM प्रमाणित FHIR R4 इलेक्ट्रॉनिक आरोग्य बंडल्स',
                 icon: ShieldCheck
               }
             ].map(item => {
@@ -256,7 +242,7 @@ export default function DataExportPanel() {
                   <div>
                     <h4 className="font-bold text-xs text-[#1C2B3A]">{item.title}</h4>
                     <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      {lang === 'mr' ? item.descMr : item.descEn}
+                      {item.descEn}
                     </p>
                   </div>
                 </button>
@@ -271,18 +257,18 @@ export default function DataExportPanel() {
           <div>
             <label className="font-bold text-slate-700 block mb-1.5 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-slate-500" />
-              <span>{lang === 'mr' ? 'आरोग्य संस्था व्याप्ती' : 'Facility Scope'}</span>
+              <span>Facility Scope</span>
             </label>
             <select
               value={selectedFacility}
               onChange={e => setSelectedFacility(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-[#CFD8DC] rounded-xl text-xs text-[#1C2B3A] focus:outline-hidden focus:border-[#1A4B8C]"
+              className="w-full px-3 py-2 bg-white border border-[#CFD8DC] rounded-xl text-xs text-[#1C2B3A] focus:outline-none focus:border-[#1A4B8C]"
             >
-              <option value="ALL">{lang === 'mr' ? 'सर्व पुणे जिल्हा संस्था (८४७)' : 'All Pune District Facilities (847)'}</option>
+              <option value="ALL">All Network Facilities (847)</option>
               <option value="PHC-WAGHOLI">PHC Wagholi (Haveli Block)</option>
               <option value="CHC-KHARADI">CHC Kharadi (Haveli Block)</option>
               <option value="SC-VADGAON">Sub-Centre Vadgaon</option>
-              <option value="DH-PUNE">District Hospital Pune</option>
+              <option value="DH-CENTRAL">Central District Hospital</option>
             </select>
           </div>
 
@@ -290,17 +276,17 @@ export default function DataExportPanel() {
           <div>
             <label className="font-bold text-slate-700 block mb-1.5 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-slate-500" />
-              <span>{lang === 'mr' ? 'अहवाल कालावधी' : 'Reporting Period'}</span>
+              <span>Reporting Period</span>
             </label>
             <select
               value={selectedPeriod}
               onChange={e => setSelectedPeriod(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-[#CFD8DC] rounded-xl text-xs text-[#1C2B3A] focus:outline-hidden focus:border-[#1A4B8C]"
+              className="w-full px-3 py-2 bg-white border border-[#CFD8DC] rounded-xl text-xs text-[#1C2B3A] focus:outline-none focus:border-[#1A4B8C]"
             >
-              <option value="2024-11">{lang === 'mr' ? 'नोव्हेंबर २०२४ (चालू महिना)' : 'November 2024 (Current Month)'}</option>
-              <option value="2024-10">{lang === 'mr' ? 'ऑक्टोबर २०२४' : 'October 2024'}</option>
-              <option value="2024-Q2">{lang === 'mr' ? 'दुसरी तिमाही (Q2 FY 2024-25)' : 'Q2 FY 2024-25'}</option>
-              <option value="2024-FY">{lang === 'mr' ? 'संपूर्ण वर्ष २०२४' : 'Full Year 2024'}</option>
+              <option value="2024-11">November 2024 (Current Month)</option>
+              <option value="2024-10">October 2024</option>
+              <option value="2024-Q2">Q2 FY 2024-25</option>
+              <option value="2024-FY">Full Year 2024</option>
             </select>
           </div>
 
@@ -308,7 +294,7 @@ export default function DataExportPanel() {
           <div>
             <label className="font-bold text-slate-700 block mb-1.5 flex items-center gap-1.5">
               <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
-              <span>{lang === 'mr' ? 'फाइल फॉरमॅट' : 'File Format'}</span>
+              <span>File Format</span>
             </label>
             <div className="flex items-center gap-2">
               {(['CSV', 'JSON', 'XML'] as const).map(fmt => (
@@ -331,12 +317,10 @@ export default function DataExportPanel() {
 
         {/* Success Banner */}
         {downloadSuccess && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-xs text-emerald-800 animate-in fade-in duration-200">
+          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-xs text-emerald-800 animate-fadeIn">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              {lang === 'mr'
-                ? `अहवाल यशस्वीरित्या तयार झाला आणि डाउनलोड झाला: ${downloadSuccess}`
-                : `Export package generated and downloaded successfully: ${downloadSuccess}`}
+              {`Export package generated and downloaded successfully: ${downloadSuccess}`}
             </span>
           </div>
         )}
@@ -355,12 +339,12 @@ export default function DataExportPanel() {
             {isExporting ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>{lang === 'mr' ? 'डेटा संकलित करत आहे...' : 'Compiling Dataset...'}</span>
+                <span>Compiling Dataset...</span>
               </>
             ) : (
               <>
                 <Download className="w-4 h-4" />
-                <span>{lang === 'mr' ? 'अहवाल तयार करा व डाउनलोड करा' : 'Generate & Download Package'}</span>
+                <span>Generate &amp; Download Package</span>
               </>
             )}
           </button>
@@ -368,20 +352,18 @@ export default function DataExportPanel() {
       </div>
 
       {/* Export History Audit Table */}
-      <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-xs overflow-hidden">
         <div className="p-5 border-b border-[#CFD8DC] flex items-center justify-between">
           <div>
             <h3 className="font-bold text-sm text-[#1C2B3A]">
-              {lang === 'mr' ? 'मागील निर्यात अहवाल इतिहास (ऑडिट ट्रेल)' : 'Export Audit Trail & History'}
+              Export Audit Trail &amp; History
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              {lang === 'mr'
-                ? 'माहिती अधिकृतता व ऑडिट नियमांचे पालन करणाऱ्या ऐतिहासिक निर्यातींचा नोंदवही.'
-                : 'Cryptographically hashed history of generated government export packages.'}
+              Cryptographically hashed history of generated compliance export packages.
             </p>
           </div>
           <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-            {exportHistory.length} {lang === 'mr' ? 'नोंदी' : 'Entries'}
+            {exportHistory.length} Entries
           </span>
         </div>
 
@@ -397,7 +379,7 @@ export default function DataExportPanel() {
                     {item.id}
                   </span>
                   <span className="font-bold text-[#1C2B3A]">
-                    {lang === 'mr' ? item.nameMr : item.nameEn}
+                    {item.nameEn}
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">

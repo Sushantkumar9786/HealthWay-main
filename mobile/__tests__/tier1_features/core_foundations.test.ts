@@ -2,7 +2,7 @@
  * Tier 1: Feature Coverage — Core Foundations (Features 1 - 7)
  * F01: Expo SDK 57 Native Setup & Config
  * F02: Design System & Theme Engine
- * F03: Trilingual i18n System
+ * F03: English i18n System
  * F04: Offline Storage & 8-Store Engine
  * F05: Connection Quality & Sync Engine
  * F06: Secure Session & Auth Context
@@ -62,7 +62,7 @@ describe('Tier 1: Feature 01 — Expo SDK 57 Native Setup & Config', () => {
 });
 
 describe('Tier 1: Feature 02 — Design System & Theme Engine', () => {
-  it('F02-1: enforces Maharashtra Government navy blue (#1A4B8C) as primary brand color', () => {
+  it('F02-1: enforces HealthWay primary navy blue (#1A4B8C) as primary brand color', () => {
     expect(THEME_TOKENS.colors.primaryNavy).toBe('#1A4B8C');
   });
 
@@ -93,18 +93,16 @@ describe('Tier 1: Feature 02 — Design System & Theme Engine', () => {
   });
 });
 
-describe('Tier 1: Feature 03 — Trilingual i18n System', () => {
-  it('F03-1: provides complete dictionary for English, Marathi, and Hindi', () => {
+describe('Tier 1: Feature 03 — English i18n System', () => {
+  it('F03-1: provides complete English dictionary', () => {
     expect(I18N_DICTIONARY.en).toBeDefined();
-    expect(I18N_DICTIONARY.mr).toBeDefined();
-    expect(I18N_DICTIONARY.hi).toBeDefined();
   });
 
-  it('F03-2: resolves key translations dynamically per selected language code', () => {
+  it('F03-2: resolves key translations dynamically in English', () => {
     const translate = (key: string, lang: LanguageCode) => I18N_DICTIONARY[lang]?.[key] || key;
     expect(translate('role_patient', 'en')).toBe('Patient');
-    expect(translate('role_patient', 'mr')).toBe('रुग्ण');
-    expect(translate('role_patient', 'hi')).toBe('मरीज');
+    expect(translate('role_asha', 'en')).toBe('ASHA Worker');
+    expect(translate('role_doctor', 'en')).toBe('Doctor');
   });
 
   it('F03-3: handles fallback gracefully when key is missing', () => {
@@ -116,14 +114,13 @@ describe('Tier 1: Feature 03 — Trilingual i18n System', () => {
   it('F03-4: supports audio speech guidance key resolution for low-literacy users', () => {
     const speechKeys = ['emergency_sos', 'book_appointment', 'vitals_tracker'];
     speechKeys.forEach(k => {
-      expect(I18N_DICTIONARY.mr[k]).toBeTruthy();
-      expect(I18N_DICTIONARY.hi[k]).toBeTruthy();
+      expect(I18N_DICTIONARY.en[k]).toBeTruthy();
     });
   });
 
-  it('F03-5: validates that all 4 user roles exist across all 3 language dictionaries', () => {
+  it('F03-5: validates that all 4 user roles exist in the English dictionary', () => {
     const roles = ['role_patient', 'role_asha', 'role_doctor', 'role_admin'];
-    (['en', 'mr', 'hi'] as LanguageCode[]).forEach(lang => {
+    (['en'] as LanguageCode[]).forEach(lang => {
       roles.forEach(roleKey => {
         expect(I18N_DICTIONARY[lang][roleKey]).toBeDefined();
         expect(I18N_DICTIONARY[lang][roleKey].length).toBeGreaterThan(0);
@@ -314,7 +311,7 @@ describe('Tier 1: Feature 07 — Shared UI Component Contracts', () => {
     }
     const props: HeaderProps = {
       title: 'Diagnostics Hub',
-      subtitle: 'District Hospital Satara',
+      subtitle: 'Central District Hospital',
       showBack: true,
       onBack: jest.fn(),
     };
@@ -366,20 +363,21 @@ describe('Tier 1: Feature 07 — Shared UI Component Contracts', () => {
     expect(card.elevated).toBe(true);
   });
 
-  it('F07-5: validates PortalSwitcher component allowing direct role toggling in prototype/evaluator mode', () => {
-    interface PortalSwitcherProps {
-      activeRole: string;
-      onSelectRole: (role: string) => void;
-      availableRoles: string[];
+  it('F07-5: validates role switching via AuthContext across all 4 portals', () => {
+    type RoleType = 'patient' | 'asha' | 'doctor' | 'admin';
+    interface RoleSessionContract {
+      activeRole: RoleType;
+      setRole: (role: RoleType) => void;
+      availableRoles: RoleType[];
     }
     const onSelect = jest.fn();
-    const switcher: PortalSwitcherProps = {
+    const sessionContract: RoleSessionContract = {
       activeRole: 'patient',
-      onSelectRole: onSelect,
+      setRole: onSelect,
       availableRoles: ['patient', 'asha', 'doctor', 'admin'],
     };
-    expect(switcher.availableRoles.length).toBe(4);
-    switcher.onSelectRole('doctor');
+    expect(sessionContract.availableRoles.length).toBe(4);
+    sessionContract.setRole('doctor');
     expect(onSelect).toHaveBeenCalledWith('doctor');
   });
 });

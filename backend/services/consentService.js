@@ -17,9 +17,9 @@ class ConsentService {
   seedDefaultConsents() {
     const defaults = [
       {
-        consentId: 'CONSENT-MH-2024-0019',
+        consentId: 'CONSENT-HW-2024-0019',
         consentRequestId: 'CR-2024-0019',
-        patientAbhaId: 'MH-PN-24-00000001',
+        patientAbhaId: 'HW-24-00000001',
         patientName: 'Sunita Ramchandra Jadhav',
         purpose: {
           code: 'CARE_MANAGEMENT',
@@ -27,11 +27,11 @@ class ConsentService {
         },
         hip: {
           id: 'PHC-SHIRUR',
-          name: 'PHC Shirur (Govt of MH)'
+          name: 'PHC Shirur (HealthWay Network)'
         },
         hiu: {
-          id: 'DH-PUNE',
-          name: 'District Hospital Pune (Tertiary Referral)'
+          id: 'DH-CENTRAL',
+          name: 'Central District Hospital (Tertiary Referral)'
         },
         dataTypes: ['OPConsultation', 'DiagnosticReport', 'Prescription'],
         permission: {
@@ -49,21 +49,21 @@ class ConsentService {
         digitalSignature: 'SHA256:7f9a2b4c6e8d1a3f5b7e9c1d3f5a7b9e2c4d6f8a'
       },
       {
-        consentId: 'CONSENT-MH-2024-0020',
+        consentId: 'CONSENT-HW-2024-0020',
         consentRequestId: 'CR-2024-0020',
-        patientAbhaId: 'MH-PN-24-00000001',
+        patientAbhaId: 'HW-24-00000001',
         patientName: 'Sunita Ramchandra Jadhav',
         purpose: {
           code: 'CARE_MANAGEMENT',
           text: 'Emergency Medical Care'
         },
         hip: {
-          id: 'DH-PUNE',
-          name: 'District Hospital Pune'
+          id: 'DH-CENTRAL',
+          name: 'Central District Hospital'
         },
         hiu: {
-          id: '108-MEMS',
-          name: '108 MEMS Emergency Trauma Bay'
+          id: '108-EMS',
+          name: '108 HealthWay Emergency Trauma Bay'
         },
         dataTypes: ['OPConsultation', 'WellnessRecord'],
         permission: {
@@ -113,7 +113,7 @@ class ConsentService {
    */
   createConsentRequest(data) {
     const consentRequestId = `CR-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
-    const consentId = `CONSENT-MH-${Date.now()}`;
+    const consentId = `CONSENT-HW-${Date.now()}`;
 
     // Validate purpose
     const purposeCode = data.purposeCode || 'CARE_MANAGEMENT';
@@ -127,7 +127,7 @@ class ConsentService {
     const newConsent = {
       consentId,
       consentRequestId,
-      patientAbhaId: data.patientAbhaId || 'MH-PN-24-00000001',
+      patientAbhaId: data.patientAbhaId || 'HW-24-00000001',
       patientName: data.patientName || 'Sunita Ramchandra Jadhav',
       purpose: {
         code: purposeCode,
@@ -138,12 +138,12 @@ class ConsentService {
         name: data.hipName || 'Primary Health Centre Wagholi'
       },
       hiu: {
-        id: data.hiuId || 'DH-PUNE',
-        name: data.hiuName || 'District Hospital Pune'
+        id: data.hiuId || 'DH-CENTRAL',
+        name: data.hiuName || 'Central District Hospital'
       },
       requester: {
         name: data.requesterName || 'Dr. Rajesh Deshmukh',
-        identifier: data.requesterId || 'DOC-MH-0921',
+        identifier: data.requesterId || 'DOC-HW-0921',
         type: 'HEALTH_PROFESSIONAL'
       },
       dataTypes: data.dataTypes && data.dataTypes.length > 0 ? data.dataTypes : ['OPConsultation', 'DiagnosticReport', 'Prescription'],

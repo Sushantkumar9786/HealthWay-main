@@ -1,6 +1,6 @@
 /**
  * Public Gateway Screen
- * Direct mirror of HealthWay Web Landing Page with trilingual guidance & SOS
+ * Direct mirror of HealthWay Web Landing Page with audio guidance & SOS
  */
 import React from 'react';
 import {
@@ -18,19 +18,13 @@ import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 
 export const PublicGatewayScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { language, speak } = useLanguage();
+  const { speak } = useLanguage();
 
   return (
     <View style={styles.container}>
       <Header
         title="HealthWay"
-        subtitle={
-          language === 'mr'
-            ? 'महाराष्ट्र शासन · आरोग्य विभाग'
-            : language === 'hi'
-            ? 'महाराष्ट्र शासन · स्वास्थ्य विभाग'
-            : 'Govt of Maharashtra · Health Dept'
-        }
+        subtitle="HealthWay · Rural Health Platform"
         showBack={false}
         showRoleBadge={false}
         showSosButton={true}
@@ -42,39 +36,25 @@ export const PublicGatewayScreen: React.FC<{ navigation: any }> = ({ navigation 
         <View style={styles.heroSection}>
           <View style={styles.badgeRow}>
             <View style={styles.govPill}>
-              <Text style={styles.govPillText}>NHM · ABDM CERTIFIED</Text>
+              <Text style={styles.govPillText}>ABDM CERTIFIED PLATFORM</Text>
             </View>
             <TouchableOpacity
               onPress={() =>
-                speak(
-                  language === 'mr'
-                    ? 'आरोग्यसेतू प्रणालीमध्ये आपले स्वागत आहे. उपकेंद्रापासून जिल्हा रुग्णालयापर्यंत अखंड आरोग्य सेवा.'
-                    : 'Welcome to HealthWay. Seamless healthcare from Sub-Center to District Hospital.'
-                )
+                speak('Welcome to HealthWay. Seamless healthcare from Sub-Center to District Hospital.')
               }
               style={styles.listenBtn}
             >
               <AppIcon name="volumeHigh" size={14} color="#93C5FD" />
-              <Text style={styles.listenText}>
-                {language === 'mr' ? 'माहिती ऐका' : 'Listen'}
-              </Text>
+              <Text style={styles.listenText}>Listen</Text>
             </TouchableOpacity>
           </View>
 
           <Text style={styles.heroTitle}>
-            {language === 'mr' ? (
-              'आपल्या आरोग्यासाठी —\nएक अखंड डिजिटल सेतू'
-            ) : language === 'hi' ? (
-              'आपके स्वास्थ्य के लिए —\nएक अखंड डिजिटल सेतु'
-            ) : (
-              'Integrated Rural Health.\nConnected. Anywhere.'
-            )}
+            {'Integrated Rural Health.\nConnected. Anywhere.'}
           </Text>
 
           <Text style={styles.heroSub}>
-            {language === 'mr'
-              ? 'गावागावात तज्ञ डॉक्टरांचा सल्ला, डिजिटल ABHA नोंदी आणि जीवनरक्षक १०८ रुग्णवाहिका.'
-              : 'ASHA-assisted teleconsultation, ABHA health records & 108 emergency escalation for rural Maharashtra.'}
+            ASHA-assisted teleconsultation, ABHA health records & 108 emergency escalation for rural communities.
           </Text>
 
           {/* Action CTAs */}
@@ -84,9 +64,7 @@ export const PublicGatewayScreen: React.FC<{ navigation: any }> = ({ navigation 
               style={styles.primaryCta}
               activeOpacity={0.85}
             >
-              <Text style={styles.primaryCtaText}>
-                {language === 'mr' ? 'रुग्ण ABHA लॉगिन' : 'Patient ABHA Login'}
-              </Text>
+              <Text style={styles.primaryCtaText}>Patient ABHA Login</Text>
               <AppIcon name="chevronRight" size={16} color={colors.primary.DEFAULT} />
             </TouchableOpacity>
 
@@ -105,43 +83,31 @@ export const PublicGatewayScreen: React.FC<{ navigation: any }> = ({ navigation 
         <View style={styles.kpiGrid}>
           <View style={styles.kpiCard}>
             <Text style={styles.kpiNumber}>36</Text>
-            <Text style={styles.kpiLabel}>
-              {language === 'mr' ? 'कार्यरत PHC' : 'Active PHCs'}
-            </Text>
+            <Text style={styles.kpiLabel}>Active PHCs</Text>
           </View>
 
           <View style={styles.kpiCard}>
             <Text style={[styles.kpiNumber, { color: colors.accent.DEFAULT }]}>847</Text>
-            <Text style={styles.kpiLabel}>
-              {language === 'mr' ? 'आरोग्य केंद्रे' : 'Total Facilities'}
-            </Text>
+            <Text style={styles.kpiLabel}>Total Facilities</Text>
           </View>
 
           <View style={styles.kpiCard}>
             <Text style={[styles.kpiNumber, { color: colors.status.success }]}>142K+</Text>
-            <Text style={styles.kpiLabel}>
-              {language === 'mr' ? 'ABHA नागरिक' : 'ABHA Citizens'}
-            </Text>
+            <Text style={styles.kpiLabel}>ABHA Citizens</Text>
           </View>
 
           <View style={styles.kpiCard}>
             <Text style={[styles.kpiNumber, { color: colors.status.warning }]}>24/7</Text>
-            <Text style={styles.kpiLabel}>
-              {language === 'mr' ? '१०८ नियंत्रण' : '108 Dispatch'}
-            </Text>
+            <Text style={styles.kpiLabel}>108 Dispatch</Text>
           </View>
         </View>
 
         {/* Role Selector Card */}
         <Card variant="elevated" style={styles.rolePortalCard}>
           <View style={styles.rolePortalHeader}>
-            <Text style={styles.cardSectionTitle}>
-              {language === 'mr' ? 'संस्थात्मक कर्मचारी प्रवेश' : 'INSTITUTIONAL STAFF ACCESS'}
-            </Text>
+            <Text style={styles.cardSectionTitle}>INSTITUTIONAL STAFF ACCESS</Text>
             <TouchableOpacity onPress={() => navigation.navigate('RoleSelect')}>
-              <Text style={styles.viewAllText}>
-                {language === 'mr' ? 'सर्व भूमिका पहा' : 'View All Roles →'}
-              </Text>
+              <Text style={styles.viewAllText}>View All Roles →</Text>
             </TouchableOpacity>
           </View>
 
@@ -169,9 +135,7 @@ export const PublicGatewayScreen: React.FC<{ navigation: any }> = ({ navigation 
         <View style={styles.emergencyCard}>
           <View style={styles.emergencyHeader}>
             <AppIcon name="alertTriangle" size={18} color={colors.status.error} />
-            <Text style={styles.emergencyTitle}>
-              {language === 'mr' ? '२४/७ राष्ट्रीय व राज्य आपत्कालीन संपर्क' : '24/7 Emergency Helplines'}
-            </Text>
+            <Text style={styles.emergencyTitle}>24/7 Emergency Helplines</Text>
           </View>
           <View style={styles.helplineGrid}>
             <View style={styles.helplineItem}>

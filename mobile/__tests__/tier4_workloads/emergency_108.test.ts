@@ -21,7 +21,7 @@ describe('Tier 4: Workload Journey 2 — Emergency 108 Dispatch & Casualty Ward 
       location: {
         latitude: 17.9237,
         longitude: 73.6586,
-        village: 'Tapola Road, Mahabaleshwar Ghat',
+        village: 'Greenfield Road, North Sector',
       },
       triggeredAt: Date.now(),
       status: 'DISPATCHED',
@@ -33,10 +33,10 @@ describe('Tier 4: Workload Journey 2 — Emergency 108 Dispatch & Casualty Ward 
     expect(recorded?.location.latitude).toBeCloseTo(17.9237);
   });
 
-  it('Step 2: Emergency Siren activates and Pre-Arrival Casualty Alert is sent to District Hospital Satara', () => {
+  it('Step 2: Emergency Siren activates and Pre-Arrival Casualty Alert is sent to Central District Hospital', () => {
     const preArrivalBeacon = {
       destinationFacilityId: 'FAC001',
-      destinationName: 'District Hospital Satara',
+      destinationName: 'Central District Hospital',
       alertLevel: 'CODE_RED_TRAUMA',
       casualtyDeskPhone: '+91 2162 234100',
       patientBloodGroup: 'B Positive',
@@ -46,9 +46,9 @@ describe('Tier 4: Workload Journey 2 — Emergency 108 Dispatch & Casualty Ward 
     expect(preArrivalBeacon.traumaBayReserved).toBe(true);
   });
 
-  it('Step 3: 108 Command Centre assigns ALS Ambulance MH-12-HE-1080 with 14-min telemetry countdown', () => {
+  it('Step 3: 108 Command Centre assigns ALS Ambulance AMB-12-1080 with 14-min telemetry countdown', () => {
     const ambulanceUnit = {
-      vehicleId: 'MH-12-HE-1080',
+      vehicleId: 'AMB-12-1080',
       type: 'Advanced Life Support (ALS)',
       driverName: 'Sanjay Shinde',
       driverPhone: '+91 98221 10800',

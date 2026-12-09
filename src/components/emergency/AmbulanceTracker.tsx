@@ -1,6 +1,6 @@
 /**
- * HealthWay - Ambulance Tracker & Fleet Telemetry Component (Demand 12)
- * Government of Maharashtra - 108 Emergency Response Service
+ * HealthWay - Ambulance Tracker & Fleet Telemetry Component
+ * HealthWay Emergency Services - 108 Emergency Response Service
  * Strictly zero unicode emojis.
  */
 
@@ -20,7 +20,6 @@ import {
   User,
   HeartPulse
 } from 'lucide-react';
-import { useLanguage } from '../../i18n/LanguageContext';
 import { AmbulanceDispatchUnit } from '../../services/emergencyService';
 
 interface AmbulanceTrackerProps {
@@ -35,25 +34,23 @@ export default function AmbulanceTracker({
   ambulance,
   compact = false
 }: AmbulanceTrackerProps) {
-  const { t, language } = useLanguage();
-
   const [etaMinutes, setEtaMinutes] = useState(11);
   const [speedKmh, setSpeedKmh] = useState(58);
   const [currentStageIndex, setCurrentStageIndex] = useState(1);
   const [lastTelemetryUpdate, setLastTelemetryUpdate] = useState<string>('Just now');
 
-  const vehicleId = ambulance?.vehicleId || 'MH-12-HE-1080';
-  const driverName = ambulance?.driverName || 'Santosh Vitthal Shinde (संतोष शिंदे)';
+  const vehicleId = ambulance?.vehicleId || 'AMB-1080';
+  const driverName = ambulance?.driverName || 'Santosh Vitthal Shinde';
   const driverPhone = ambulance?.driverPhone || '+91 98220 10801';
   const paramedicName = ambulance?.paramedicName || 'Ramesh Patil (EMT Certified)';
   const vehicleType = ambulance?.vehicleType || 'Basic Life Support (BLS)';
 
   const stages = [
-    { key: 'dispatched', labelEn: 'Dispatched from Base', labelMr: 'तळावरून रवाना', labelHi: 'बेस से रवाना' },
-    { key: 'en_route', labelEn: 'En Route to Location', labelMr: 'घटनास्थळाकडे मार्गस्थ', labelHi: 'घटनास्थल की ओर' },
-    { key: 'on_scene', labelEn: 'Arrived at Patient', labelMr: 'रुग्णाजवळ पोहोचले', labelHi: 'मरीज के पास पहुंचे' },
-    { key: 'transporting', labelEn: 'Transporting to Hospital', labelMr: 'रुग्णालयात वाहतूक सुरू', labelHi: 'अस्पताल ले जाया जा रहा है' },
-    { key: 'arrived', labelEn: 'Casualty Received at Hospital', labelMr: 'रुग्णालय अपघात विभागात दाखल', labelHi: 'अस्पताल में भर्ती' },
+    { key: 'dispatched', labelEn: 'Dispatched from Base' },
+    { key: 'en_route', labelEn: 'En Route to Location' },
+    { key: 'on_scene', labelEn: 'Arrived at Patient' },
+    { key: 'transporting', labelEn: 'Transporting to Hospital' },
+    { key: 'arrived', labelEn: 'Casualty Received at Hospital' },
   ];
 
   // Dynamic telemetry simulation
@@ -89,7 +86,7 @@ export default function AmbulanceTracker({
                 </span>
               </div>
               <div className="text-sm font-bold text-white mt-0.5">
-                {language === 'mr' ? stages[currentStageIndex].labelMr : language === 'hi' ? stages[currentStageIndex].labelHi : stages[currentStageIndex].labelEn}
+                {stages[currentStageIndex].labelEn}
               </div>
             </div>
           </div>
@@ -99,7 +96,7 @@ export default function AmbulanceTracker({
               ~{etaMinutes}
             </div>
             <div className="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">
-              {language === 'mr' ? 'मिनिटे' : language === 'hi' ? 'मिनट' : 'MIN ETA'}
+              MIN ETA
             </div>
           </div>
         </div>
@@ -119,7 +116,7 @@ export default function AmbulanceTracker({
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-sm overflow-hidden">
+    <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-sm overflow-hidden">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-[#1A4B8C] to-slate-900 text-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -147,10 +144,10 @@ export default function AmbulanceTracker({
             <Clock className="w-5 h-5 text-amber-300" />
             <div>
               <div className="text-[10px] uppercase font-bold text-blue-200">
-                {language === 'mr' ? 'अंदाजे वेळ (ETA)' : language === 'hi' ? 'अनुमानित समय (ETA)' : 'Estimated Arrival'}
+                Estimated Arrival
               </div>
               <div className="text-xl font-black text-amber-300 font-mono leading-none">
-                ~{etaMinutes} {language === 'mr' ? 'मिनिटे' : language === 'hi' ? 'मिनट' : 'Minutes'}
+                ~{etaMinutes} Minutes
               </div>
             </div>
           </div>
@@ -190,14 +187,13 @@ export default function AmbulanceTracker({
       {/* Progression Stepper */}
       <div className="p-6 border-b border-slate-200">
         <div className="text-xs font-bold text-[#546E7A] uppercase tracking-wider mb-4">
-          {language === 'mr' ? 'रुग्णवाहिका प्रवास प्रगती' : language === 'hi' ? 'एम्बुलेंस यात्रा प्रगति' : 'Ambulance Dispatch Journey'}
+          Ambulance Dispatch Journey
         </div>
 
         <div className="space-y-3">
           {stages.map((stage, idx) => {
             const isDone = idx < currentStageIndex;
             const isCurrent = idx === currentStageIndex;
-            const isPending = idx > currentStageIndex;
 
             return (
               <div 
@@ -222,7 +218,7 @@ export default function AmbulanceTracker({
 
                 <div className="flex-1">
                   <div className="text-xs sm:text-sm font-bold">
-                    {language === 'mr' ? stage.labelMr : language === 'hi' ? stage.labelHi : stage.labelEn}
+                    {stage.labelEn}
                   </div>
                 </div>
 
@@ -243,7 +239,7 @@ export default function AmbulanceTracker({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div className="text-xs font-bold text-[#546E7A] uppercase tracking-wider flex items-center gap-1.5">
             <User className="w-4 h-4 text-[#1A4B8C]" />
-            <span>{language === 'mr' ? 'नियुक्त कर्मचारी (Crew)' : language === 'hi' ? 'तैनात दल (Crew)' : 'Assigned Emergency Crew'}</span>
+            <span>Assigned Emergency Crew</span>
           </div>
 
           <div className="space-y-2">
@@ -275,7 +271,7 @@ export default function AmbulanceTracker({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div className="text-xs font-bold text-[#546E7A] uppercase tracking-wider flex items-center gap-1.5">
             <Activity className="w-4 h-4 text-[#1A4B8C]" />
-            <span>{language === 'mr' ? 'वाहनावरील वैद्यकीय उपकरणे' : language === 'hi' ? 'वाहन पर चिकित्सा उपकरण' : 'Onboard Emergency Equipment'}</span>
+            <span>Onboard Emergency Equipment</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
@@ -303,7 +299,7 @@ export default function AmbulanceTracker({
       <div className="p-4 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 text-[#546E7A]">
           <MapPin className="w-4 h-4 text-red-600" />
-          <span>Live Coordinate: 18.6210° N, 74.1120° E (Shirur Taluka Route)</span>
+          <span>Live Coordinate: 18.6210° N, 74.1120° E (Shirur Sector Route)</span>
         </div>
 
         <a

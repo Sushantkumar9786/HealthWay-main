@@ -1,5 +1,5 @@
 /**
- * HealthWay Data Synchronization Engine (Demand 10 & Feature 5)
+ * HealthWay Data Synchronization Engine (Offline-First Background Sync)
  * Manages network quality monitoring, offline queueing, exponential backoff, and outbox synchronization.
  * Strictly zero unicode emojis.
  */

@@ -1,12 +1,12 @@
 /**
  * HealthWay Mobile Design System - Color Tokens
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  */
 
 export const colors = {
   // Institutional Brand Colors
   primary: {
-    DEFAULT: '#1A4B8C', // Maharashtra Navy Blue
+    DEFAULT: '#1A4B8C', // Primary Navy Blue
     navy: '#1A4B8C',
     navyLight: '#E8F0FE',
     saffron: '#F57C00',
@@ -15,7 +15,7 @@ export const colors = {
     hover: '#153E75',
   },
   accent: {
-    DEFAULT: '#F57C00', // Maharashtra Saffron
+    DEFAULT: '#F57C00', // Accent Saffron
     dark: '#E65100',
     light: '#FFF3E0',   // Light saffron tint
   },

@@ -51,11 +51,8 @@ export interface AbdmConsentRequest {
 export interface AbdmMilestone {
   milestone: 'M1' | 'M2' | 'M3';
   titleEn: string;
-  titleMr: string;
   descEn: string;
-  descMr: string;
   statusEn: string;
-  statusMr: string;
   testsPassed: number;
   totalTests: number;
   certified: boolean;
@@ -76,7 +73,7 @@ class AbdmService {
     },
     {
       referenceNumber: 'CC-REF-2024-88',
-      display: 'Tertiary Referral to District Hospital Pune',
+      display: 'Tertiary Referral to Central District Hospital',
       isLinked: false,
     },
   ];
@@ -89,13 +86,12 @@ class AbdmService {
     txnId: string;
     message: string;
   }> {
-    // Simulated ABDM Gateway call
     await new Promise((res) => setTimeout(res, 400));
     const txnId = `TXN-${Date.now()}`;
     return {
       success: true,
       txnId,
-      message: `OTP sent successfully to registered mobile linked with ${identifier}`,
+      message: `OTP sent successfully to registered mobile linked with ${identifier} (${authMethod})`,
     };
   }
 
@@ -108,8 +104,7 @@ class AbdmService {
     error?: string;
   }> {
     await new Promise((res) => setTimeout(res, 500));
-    
-    // Accept valid 6-digit test codes
+
     if (otp !== '789123' && otp !== '123456' && otp.length !== 6) {
       return {
         success: false,
@@ -125,9 +120,9 @@ class AbdmService {
       gender: 'Female',
       dateOfBirth: '14/05/1996',
       mobile: '+91 98230 12345',
-      address: 'Sub-Centre Vadgaon, Shirur, Pune, Maharashtra - 412210',
+      address: 'Sub-Centre Vadgaon, Shirur, Central Region - 412210',
       kycVerified: true,
-      token: `abdm-token-${Date.now()}`,
+      token: `abdm-token-${txnId}-${Date.now()}`,
     };
 
     this.activeProfile = profile;
@@ -151,21 +146,15 @@ class AbdmService {
       gender: 'Female',
       dateOfBirth: '14/05/1996',
       mobile: '+91 98230 12345',
-      address: 'Sub-Centre Vadgaon, Shirur, Pune, Maharashtra - 412210',
+      address: 'Sub-Centre Vadgaon, Shirur, Central Region - 412210',
       kycVerified: true,
     };
   }
 
-  /**
-   * Get list of Care Contexts
-   */
   public getCareContexts(): CareContext[] {
     return this.careContexts;
   }
 
-  /**
-   * Link Care Context
-   */
   public async linkCareContext(contextRef: string): Promise<boolean> {
     await new Promise((res) => setTimeout(res, 300));
     const target = this.careContexts.find((c) => c.referenceNumber === contextRef);
@@ -176,33 +165,21 @@ class AbdmService {
     return false;
   }
 
-  /**
-   * Get Active ABHA Profile
-   */
   public getActiveProfile(): AbhaProfile | null {
     return this.activeProfile;
   }
 
-  /**
-   * Set Active ABHA Profile
-   */
   public setActiveProfile(profile: AbhaProfile | null): void {
     this.activeProfile = profile;
   }
 
-  /**
-   * Get ABDM Milestones Specification
-   */
   public getMilestones(): AbdmMilestone[] {
     return [
       {
         milestone: 'M1',
         titleEn: 'ABHA Creation & Authentication',
-        titleMr: 'ABHA ओळखपत्र निर्मिती व पडताळणी',
-        descEn: 'Aadhaar OTP and demographic biometric linkage creating universal 14-digit ABHA ID and @abdm PHR address.',
-        descMr: 'आधार ओटीपी व मोबाईल पडताळणीद्वारे १४ अंकी डिजिटल ABHA क्रमांक आणि @abdm पत्ता तयार करणे.',
+        descEn: 'Aadhaar OTP and demographic linkage creating universal 14-digit ABHA ID and @abdm PHR address.',
         statusEn: '100% Certified (Production Active)',
-        statusMr: '१००% प्रमाणित (उत्पादन सक्रिय)',
         testsPassed: 38,
         totalTests: 38,
         certified: true,
@@ -210,11 +187,8 @@ class AbdmService {
       {
         milestone: 'M2',
         titleEn: 'Health Facility & Professional Registry (HFR/HPR)',
-        titleMr: 'आरोग्य संस्था व डॉक्टर्स अधिकृत नोंदणी (HFR/HPR)',
-        descEn: 'Onboarding 847 public facilities (SC, PHC, CHC, DH) and registered MBBS/MD medical officers with digital signature keys.',
-        descMr: '८४७ शासकीय आरोग्य संस्था आणि सर्व वैद्यकीय अधिकाऱ्यांची राष्ट्रीय नोंदणी व डिजिटल स्वाक्षरी प्रमाणीकरण.',
+        descEn: 'Onboarding 847 public health facilities (SC, PHC, CHC, DH) and registered MBBS/MD medical officers with digital signature keys.',
         statusEn: '100% Certified (HFR Node Live)',
-        statusMr: '१००% प्रमाणित (HFR नोड लाइव्ह)',
         testsPassed: 42,
         totalTests: 42,
         certified: true,
@@ -222,11 +196,8 @@ class AbdmService {
       {
         milestone: 'M3',
         titleEn: 'Health Information Provider & User (HIP/HIU Bridge)',
-        titleMr: 'आरोग्य माहिती देवाणघेवाण प्रणाली (HIP/HIU)',
         descEn: 'Decentralized encrypted health record exchange, FHIR bundle push/pull, consent manager artifact verification.',
-        descMr: 'सुरक्षित कूटबद्ध आरोग्य नोंदींची देवाणघेवाण, FHIR बंडल ट्रान्सफर आणि डिजिटल संमती व्यवस्थापन.',
         statusEn: '100% Certified (Federated Exchange)',
-        statusMr: '१००% प्रमाणित (फेडरेटेड देवाणघेवाण)',
         testsPassed: 54,
         totalTests: 54,
         certified: true,

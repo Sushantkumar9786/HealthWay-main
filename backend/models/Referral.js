@@ -19,30 +19,24 @@ const UrgencyLevels = ['EMERGENCY', 'URGENT', 'ROUTINE', 'ELECTIVE'];
 const ReferralSchemaDefinition = {
   token: { type: String, required: true, unique: true }, // Format: REF-YYYYMMDD-RANDOM
   patientId: { type: String, required: true, index: true },
-  patientNameMr: { type: String, required: true },
   patientNameEn: { type: String, required: true },
   patientPhone: { type: String, required: true },
   abhaId: { type: String, required: true, index: true },
 
   referringFacility: {
     facilityId: String,
-    nameMr: String,
     nameEn: String,
-    doctorNameMr: String,
     doctorNameEn: String
   },
 
   targetHospital: {
     hospitalId: String,
-    nameMr: String,
     nameEn: String,
-    departmentMr: String,
     departmentEn: String
   },
 
   urgency: { type: String, enum: UrgencyLevels, default: 'ROUTINE' },
   maxHoursThreshold: { type: Number, required: true },
-  primaryReasonMr: { type: String, required: true },
   primaryReasonEn: { type: String, required: true },
   provisionalDiagnosis: String,
 
@@ -94,11 +88,8 @@ const ReferralSchemaDefinition = {
     receivingHospital: String,
     specialty: String,
     outcomeStatus: String,
-    finalDiagnosisMr: String,
     finalDiagnosisEn: String,
-    treatmentSummaryMr: String,
     treatmentSummaryEn: String,
-    counterReferralAdviceMr: String,
     counterReferralAdviceEn: String,
     date: Date
   },

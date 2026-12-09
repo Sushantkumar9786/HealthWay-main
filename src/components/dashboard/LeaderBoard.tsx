@@ -11,7 +11,6 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { Facility, FACILITY_TYPES } from '../../services/dashboardService';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface LeaderBoardProps {
   facilities: Facility[];
@@ -19,7 +18,6 @@ interface LeaderBoardProps {
 }
 
 export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoardProps) {
-  const { lang } = useLanguage();
   const [tab, setTab] = useState<'top' | 'needs_improvement'>('top');
 
   // Sorted by score
@@ -38,13 +36,11 @@ export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoar
               <Award className="w-4 h-4" />
             </div>
             <h3 className="text-base font-bold text-[#1C2B3A]">
-              {lang === 'mr' ? 'आरोग्य केंद्र क्रमवारी व कामगिरी फलक' : 'Facility Performance Leaderboard'}
+              Facility Performance Leaderboard
             </h3>
           </div>
           <p className="text-xs text-[#546E7A] mt-1">
-            {lang === 'mr' 
-              ? '६ निकषांवर आधारित अधिकृत मानांकन' 
-              : 'Weighted compliance & delivery rankings across district'}
+            Weighted compliance & delivery rankings across district
           </p>
         </div>
 
@@ -58,7 +54,7 @@ export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoar
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'सर्वोत्कृष्ट केंद्रे' : 'Top Performers'}</span>
+            <span>Top Performers</span>
           </button>
 
           <button
@@ -70,7 +66,7 @@ export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoar
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'सुधारणा आवश्यक' : 'Needs Attention'}</span>
+            <span>Needs Attention</span>
           </button>
         </div>
       </div>
@@ -105,7 +101,7 @@ export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoar
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="text-xs font-bold text-[#1C2B3A] group-hover:text-[#1A4B8C] transition">
-                      {lang === 'mr' ? fac.nameMr : fac.name}
+                      {fac.name}
                     </h4>
                     <span 
                       className="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase"
@@ -116,7 +112,7 @@ export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoar
                   </div>
 
                   <p className="text-[11px] text-[#546E7A] mt-0.5">
-                    {lang === 'mr' ? `तालुका: ${fac.blockMr}` : `Block: ${fac.block}`} · {fac.inCharge}
+                    {`Block: ${fac.block}`} · {fac.inCharge}
                   </p>
                 </div>
               </div>
@@ -138,7 +134,7 @@ export default function LeaderBoard({ facilities, onSelectFacility }: LeaderBoar
                     )}
                   </div>
                   <span className="text-[10px] text-slate-400">
-                    {lang === 'mr' ? 'मागील महिना' : 'vs last mo.'}
+                    vs last mo.
                   </span>
                 </div>
 

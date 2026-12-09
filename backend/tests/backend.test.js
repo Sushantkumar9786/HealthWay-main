@@ -1,6 +1,6 @@
 /**
  * Comprehensive Backend Route & Authentication Verification Test Suite
- * Government of Maharashtra - Integrated Rural Health Platform (HealthWay)
+ * HealthWay - Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -147,7 +147,6 @@ async function runTests() {
         password: 'Password@123',
         role: 'asha',
         name: 'Savita Pawar',
-        nameMr: 'सविता पवार',
         phone: '9822998877',
         village: 'Koregaon Bhima',
         subCentre: 'Koregaon SC',
@@ -267,6 +266,114 @@ async function runTests() {
       assert(
         interopRes.statusCode === 200 && (Array.isArray(interopRes.data) || Array.isArray(interopRes.data.systems)),
         'GET /api/interop/systems - Active'
+      );
+
+      // 23. Regression tests for Gate 2 non-string / malformed 400 guards & FHIR/MMC fixes
+      const nonStringPermRes = await request('POST', '/api/auth/verify-permission', {
+        role: 'asha',
+        portalPath: 12345
+      });
+      assert(
+        nonStringPermRes.statusCode === 400 && nonStringPermRes.data.success === false,
+        'POST /api/auth/verify-permission - Reject non-string portalPath (400 Bad Request)'
+      );
+
+      const blankPermRes = await request('POST', '/api/auth/verify-permission', {
+        role: 'asha',
+        portalPath: '   '
+      });
+      assert(
+        blankPermRes.statusCode === 400 && blankPermRes.data.success === false,
+        'POST /api/auth/verify-permission - Reject blank portalPath (400 Bad Request)'
+      );
+
+      const nonStringStockRes = await request('POST', '/api/medicines/stock/update', {
+        facilityId: 123,
+        medicineId: 456,
+        quantity: 'abc'
+      });
+      assert(
+        nonStringStockRes.statusCode === 400 && nonStringStockRes.data.success === false,
+        'POST /api/medicines/stock/update - Reject non-string IDs & non-numeric quantity (400 Bad Request)'
+      );
+
+      const badQtyStockRes = await request('POST', '/api/medicines/stock/update', {
+        facilityId: 'FAC001',
+        medicineId: 'MED-001',
+        quantity: -5
+      });
+      assert(
+        badQtyStockRes.statusCode === 400 && badQtyStockRes.data.success === false,
+        'POST /api/medicines/stock/update - Reject negative quantity (400 Bad Request)'
+      );
+
+      const nonStringAlertRes = await request('POST', '/api/medicines/subscribe-alert', {
+        phone: 9800000001,
+        medicineId: 'MED-001'
+      });
+      assert(
+        nonStringAlertRes.statusCode === 400 && nonStringAlertRes.data.success === false,
+        'POST /api/medicines/subscribe-alert - Reject non-string phone (400 Bad Request)'
+      );
+
+      const nonStringHrCreateRes = await request('POST', '/api/highrisk/patients', {
+        nameEn: 123,
+        category: 'NCD',
+        assignedAsha: 456
+      });
+      assert(
+        nonStringHrCreateRes.statusCode === 400 && nonStringHrCreateRes.data.success === false,
+        'POST /api/highrisk/patients - Reject non-string patient fields (400 Bad Request)'
+      );
+
+      const nonStringHrVisitRes = await request('POST', '/api/highrisk/visit', {
+        patientId: 101,
+        nextScheduledDate: '2026-12-10'
+      });
+      assert(
+        nonStringHrVisitRes.statusCode === 400 && nonStringHrVisitRes.data.success === false,
+        'POST /api/highrisk/visit - Reject non-string patientId (400 Bad Request)'
+      );
+
+      const nonStringHrEscalateRes = await request('POST', '/api/highrisk/escalate', {
+        patientId: 101,
+        level: 'DHO'
+      });
+      assert(
+        nonStringHrEscalateRes.statusCode === 400 && nonStringHrEscalateRes.data.success === false,
+        'POST /api/highrisk/escalate - Reject non-string patientId (400 Bad Request)'
+      );
+
+      const nonStringAbdmInitRes = await request('POST', '/api/abdm/users/auth/init', {
+        authMethod: 'MOBILE',
+        identifier: 9823012345
+      });
+      assert(
+        nonStringAbdmInitRes.statusCode === 400 && nonStringAbdmInitRes.data.success === false,
+        'POST /api/abdm/users/auth/init - Reject non-string identifier (400 Bad Request)'
+      );
+
+      const emptyDashActionRes = await request('POST', '/api/dashboard/facility/FAC001/action', {});
+      assert(
+        emptyDashActionRes.statusCode === 400 && emptyDashActionRes.data.success === false,
+        'POST /api/dashboard/facility/:id/action - Reject empty actionType (400 Bad Request)'
+      );
+
+      const customBundleRes = await request('GET', '/api/fhir/Bundle/MY-CUSTOM-ID');
+      const customBundleJson = JSON.stringify(customBundleRes.data);
+      assert(
+        customBundleRes.statusCode === 200 && customBundleRes.data.id === 'MY-CUSTOM-ID',
+        'GET /api/fhir/Bundle/MY-CUSTOM-ID - Returns requested bundle id'
+      );
+      assert(
+        !customBundleJson.includes('MMC-'),
+        'GET /api/fhir/Bundle/:id - Contains zero MMC- legacy registration strings'
+      );
+
+      const genBundleRes = await request('POST', '/api/fhir/generate/OPConsultation', {});
+      assert(
+        genBundleRes.statusCode === 200 && !JSON.stringify(genBundleRes.data).includes('MMC-'),
+        'POST /api/fhir/generate/OPConsultation - Contains zero MMC- legacy registration strings'
       );
 
       console.log(`\n========================================`);

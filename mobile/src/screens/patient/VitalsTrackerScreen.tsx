@@ -22,7 +22,6 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import {
   calculateBmi,
@@ -38,7 +37,6 @@ import {
 
 export const VitalsTrackerScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
 
   // Form inputs
   const [systolicBp, setSystolicBp] = useState('120');
@@ -166,7 +164,7 @@ export const VitalsTrackerScreen: React.FC = () => {
       style={styles.container}
     >
       <Header
-        title={language === 'mr' ? 'आरोग्य निर्देशक ट्रॅकर' : 'Vitals Tracker'}
+        title="Vitals Tracker"
         subtitle="Standard Physiological & BMI Logging"
         showBack={true}
         onBack={() => navigation.goBack()}
@@ -240,9 +238,7 @@ export const VitalsTrackerScreen: React.FC = () => {
 
         {/* 1. Vitals Entry Form (F22-1) */}
         <Card variant="elevated" style={styles.formCard}>
-          <Text style={styles.cardHeading}>
-            {language === 'mr' ? 'नवीन तपासणी नोंदवा' : 'Log New Vitals Reading'}
-          </Text>
+          <Text style={styles.cardHeading}>Log New Vitals Reading</Text>
 
           {/* Blood Pressure Row */}
           <Text style={styles.fieldSectionLabel}>Blood Pressure (mmHg)</Text>
@@ -387,9 +383,7 @@ export const VitalsTrackerScreen: React.FC = () => {
         </Card>
 
         {/* 2. Chronological History Log (F22-5) */}
-        <Text style={styles.historySectionHeading}>
-          {language === 'mr' ? 'तपासणी इतिहास' : 'CHRONOLOGICAL VITALS HISTORY'}
-        </Text>
+        <Text style={styles.historySectionHeading}>CHRONOLOGICAL VITALS HISTORY</Text>
 
         {history.slice().reverse().map((rec) => (
           <Card key={rec.id} variant="elevated" style={styles.historyCard}>

@@ -85,7 +85,7 @@ jest.mock('@react-navigation/native', () => ({
 
 import { storageEngine } from '../src/storage/storageEngine';
 import {
-  TAPOLA_VILLAGE_BEAT,
+  NORTH_VILLAGE_BEAT,
   INITIAL_PREGNANT_ROSTER,
   INITIAL_IMMUNIZATION_DUE_LIST,
   INITIAL_DAILY_TASKS,
@@ -120,17 +120,17 @@ describe('M3 Adversarial: Feature 26 - ASHA Field Dashboard Stress Suite', () =>
   });
 
   describe('ADV-F26-1: Village Household Survey Coverage Assertions & Edge Boundaries', () => {
-    it('verifies exact authoritative Tapola village beat metrics', () => {
-      expect(TAPOLA_VILLAGE_BEAT.villageName).toBe('Tapola');
-      expect(TAPOLA_VILLAGE_BEAT.totalHouseholds).toBe(142);
-      expect(TAPOLA_VILLAGE_BEAT.surveyedHouseholds).toBe(138);
-      expect(TAPOLA_VILLAGE_BEAT.subCenterId).toBe('FAC007');
-      expect(TAPOLA_VILLAGE_BEAT.block).toBe('Mahabaleshwar');
-      expect(TAPOLA_VILLAGE_BEAT.district).toBe('Satara');
+    it('verifies exact authoritative Greenfield village beat metrics', () => {
+      expect(NORTH_VILLAGE_BEAT.villageName).toBe('Greenfield');
+      expect(NORTH_VILLAGE_BEAT.totalHouseholds).toBe(142);
+      expect(NORTH_VILLAGE_BEAT.surveyedHouseholds).toBe(138);
+      expect(NORTH_VILLAGE_BEAT.subCenterId).toBe('FAC007');
+      expect(NORTH_VILLAGE_BEAT.block).toBe('North Block');
+      expect(NORTH_VILLAGE_BEAT.district).toBe('Central District');
     });
 
     it('calculates survey coverage percentage strictly at 97%', () => {
-      const coverage = (TAPOLA_VILLAGE_BEAT.surveyedHouseholds / TAPOLA_VILLAGE_BEAT.totalHouseholds) * 100;
+      const coverage = (NORTH_VILLAGE_BEAT.surveyedHouseholds / NORTH_VILLAGE_BEAT.totalHouseholds) * 100;
       expect(coverage.toFixed(0)).toBe('97');
       expect(coverage).toBeGreaterThan(97.1);
       expect(coverage).toBeLessThan(97.2);
@@ -326,111 +326,111 @@ describe('M3 Adversarial: Feature 27 - Beneficiary Registration Stress Suite', (
 
   describe('ADV-F27-1: Age Integer Limits (0 to 125 Boundary Stress)', () => {
     it('accepts boundary age 0 (newborn infant)', () => {
-      const res = validateBeneficiary({ name: 'Navjat Balak', age: '0', gender: 'Male', village: 'Tapola' });
+      const res = validateBeneficiary({ name: 'Navjat Balak', age: '0', gender: 'Male', village: 'Greenfield' });
       expect(res.isValid).toBe(true);
       expect(res.errors.age).toBeUndefined();
     });
 
     it('accepts boundary age 125 (supercentenarian limit)', () => {
-      const res = validateBeneficiary({ name: 'Aaji Jadhav', age: '125', gender: 'Female', village: 'Tapola' });
+      const res = validateBeneficiary({ name: 'Aaji Jadhav', age: '125', gender: 'Female', village: 'Greenfield' });
       expect(res.isValid).toBe(true);
       expect(res.errors.age).toBeUndefined();
     });
 
     it('rejects negative age (-1)', () => {
-      const res = validateBeneficiary({ name: 'Sunita', age: '-1', gender: 'Female', village: 'Tapola' });
+      const res = validateBeneficiary({ name: 'Sunita', age: '-1', gender: 'Female', village: 'Greenfield' });
       expect(res.isValid).toBe(false);
       expect(res.errors.age).toContain('between 0 and 125');
     });
 
     it('rejects age exceeding limit (126, 999)', () => {
-      const res1 = validateBeneficiary({ name: 'Sunita', age: '126', gender: 'Female', village: 'Tapola' });
+      const res1 = validateBeneficiary({ name: 'Sunita', age: '126', gender: 'Female', village: 'Greenfield' });
       expect(res1.isValid).toBe(false);
       expect(res1.errors.age).toContain('between 0 and 125');
 
-      const res2 = validateBeneficiary({ name: 'Sunita', age: '999', gender: 'Female', village: 'Tapola' });
+      const res2 = validateBeneficiary({ name: 'Sunita', age: '999', gender: 'Female', village: 'Greenfield' });
       expect(res2.isValid).toBe(false);
     });
 
     it('rejects decimal / non-integer ages (25.5, 0.8)', () => {
-      const res1 = validateBeneficiary({ name: 'Sunita', age: '25.5', gender: 'Female', village: 'Tapola' });
+      const res1 = validateBeneficiary({ name: 'Sunita', age: '25.5', gender: 'Female', village: 'Greenfield' });
       expect(res1.isValid).toBe(false);
       expect(res1.errors.age).toContain('integer between 0 and 125');
 
-      const res2 = validateBeneficiary({ name: 'Sunita', age: '0.8', gender: 'Female', village: 'Tapola' });
+      const res2 = validateBeneficiary({ name: 'Sunita', age: '0.8', gender: 'Female', village: 'Greenfield' });
       expect(res2.isValid).toBe(false);
     });
 
     it('rejects non-numeric string ages', () => {
-      const res = validateBeneficiary({ name: 'Sunita', age: 'twenty', gender: 'Female', village: 'Tapola' });
+      const res = validateBeneficiary({ name: 'Sunita', age: 'twenty', gender: 'Female', village: 'Greenfield' });
       expect(res.isValid).toBe(false);
     });
   });
 
-  describe('ADV-F27-2: Marathi Unicode Names & Whitespace Cleansing', () => {
-    it('accepts complex Marathi Devanagari Unicode names without corruption', () => {
-      const marathiNames = [
-        'सुनीता रामचंद्र जाधव',
-        'पूजा सचिन गायकवाड',
-        'आनंदीबाई धोंडिबा कांबळे',
-        'ज्ञानेश्वर तुकाराम शिंदे',
+  describe('ADV-F27-2: Beneficiary English Names & Whitespace Cleansing', () => {
+    it('accepts multi-word English beneficiary names without corruption', () => {
+      const beneficiaryNames = [
+        'Sunita Ramchandra Jadhav',
+        'Pooja Sachin Gaikwad',
+        'Anandi Dhondiba Kamble',
+        'Dnyaneshwar Tukaram Shinde',
       ];
 
-      marathiNames.forEach((name) => {
-        const res = validateBeneficiary({ name, age: '28', gender: 'Female', village: 'Tapola' });
+      beneficiaryNames.forEach((name) => {
+        const res = validateBeneficiary({ name, age: '28', gender: 'Female', village: 'Greenfield' });
         expect(res.isValid).toBe(true);
         expect(res.errors.name).toBeUndefined();
       });
     });
 
     it('cleanses excessive internal and external whitespace', () => {
-      const messy = '   सुनीता    रामचंद्र    जाधव   ';
+      const messy = '   Sunita    Ramchandra    Jadhav   ';
       const cleaned = messy.trim().replace(/\s+/g, ' ');
-      expect(cleaned).toBe('सुनीता रामचंद्र जाधव');
+      expect(cleaned).toBe('Sunita Ramchandra Jadhav');
       expect(cleaned.length).toBeGreaterThan(2);
     });
 
     it('rejects empty or single character names', () => {
-      expect(validateBeneficiary({ name: '', age: '28', gender: 'Female', village: 'Tapola' }).isValid).toBe(false);
-      expect(validateBeneficiary({ name: ' ', age: '28', gender: 'Female', village: 'Tapola' }).isValid).toBe(false);
-      expect(validateBeneficiary({ name: 'A', age: '28', gender: 'Female', village: 'Tapola' }).isValid).toBe(false);
-      expect(validateBeneficiary({ name: 'क', age: '28', gender: 'Female', village: 'Tapola' }).isValid).toBe(false);
+      expect(validateBeneficiary({ name: '', age: '28', gender: 'Female', village: 'Greenfield' }).isValid).toBe(false);
+      expect(validateBeneficiary({ name: ' ', age: '28', gender: 'Female', village: 'Greenfield' }).isValid).toBe(false);
+      expect(validateBeneficiary({ name: 'A', age: '28', gender: 'Female', village: 'Greenfield' }).isValid).toBe(false);
+      expect(validateBeneficiary({ name: 'S', age: '28', gender: 'Female', village: 'Greenfield' }).isValid).toBe(false);
     });
   });
 
   describe('ADV-F27-3: Gender Enum & Identifier Format Constraints', () => {
     it('strictly restricts gender to Female, Male, Other', () => {
-      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola' }).isValid).toBe(true);
-      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Male', village: 'Tapola' }).isValid).toBe(true);
-      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Other', village: 'Tapola' }).isValid).toBe(true);
+      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield' }).isValid).toBe(true);
+      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Male', village: 'Greenfield' }).isValid).toBe(true);
+      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Other', village: 'Greenfield' }).isValid).toBe(true);
 
-      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Unknown', village: 'Tapola' }).isValid).toBe(false);
-      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: '', village: 'Tapola' }).isValid).toBe(false);
+      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Unknown', village: 'Greenfield' }).isValid).toBe(false);
+      expect(validateBeneficiary({ name: 'Sunita', age: '28', gender: '', village: 'Greenfield' }).isValid).toBe(false);
     });
 
     it('enforces Aadhaar last-4 strictly as 4 digits', () => {
-      const valid = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', aadhaarLast4: '4821' });
+      const valid = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', aadhaarLast4: '4821' });
       expect(valid.isValid).toBe(true);
 
-      const invalid3 = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', aadhaarLast4: '482' });
+      const invalid3 = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', aadhaarLast4: '482' });
       expect(invalid3.isValid).toBe(false);
       expect(invalid3.errors.aadhaarLast4).toContain('exactly 4 digits');
 
-      const invalid5 = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', aadhaarLast4: '48211' });
+      const invalid5 = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', aadhaarLast4: '48211' });
       expect(invalid5.isValid).toBe(false);
 
-      const invalidAlpha = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', aadhaarLast4: '482A' });
+      const invalidAlpha = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', aadhaarLast4: '482A' });
       expect(invalidAlpha.isValid).toBe(false);
     });
 
     it('validates 14-digit ABHA format with hyphen normalization', () => {
-      const validStandard = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', abhaId: '14-4821-9876-5432' });
+      const validStandard = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', abhaId: '14-4821-9876-5432' });
       expect(validStandard.isValid).toBe(true);
 
-      const validSpaced = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', abhaId: '14 4821 9876 5432' });
+      const validSpaced = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', abhaId: '14 4821 9876 5432' });
       expect(validSpaced.isValid).toBe(true);
 
-      const invalidLength = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Tapola', abhaId: '14-4821-9876-543' });
+      const invalidLength = validateBeneficiary({ name: 'Sunita', age: '28', gender: 'Female', village: 'Greenfield', abhaId: '14-4821-9876-543' });
       expect(invalidLength.isValid).toBe(false);
       expect(invalidLength.errors.abhaId).toContain('14 digits');
     });
@@ -449,14 +449,13 @@ describe('M3 Adversarial: Feature 27 - Beneficiary Registration Stress Suite', (
         id: beneficiaryId,
         abhaId: '14-4821-9876-5432',
         aadhaarLast4: '4821',
-        nameEn: 'सुनीता जाधव',
-        nameMr: 'सुनीता जाधव',
+        nameEn: 'Sunita Jadhav',
         age: 28,
         gender: 'Female',
         phone: '+91 98220 12345',
-        village: 'Tapola',
-        block: 'Mahabaleshwar',
-        district: 'Satara',
+        village: 'Greenfield',
+        block: 'North Block',
+        district: 'Central District',
         conditions: ['Antenatal'],
         riskLevel: 'moderate',
         isPregnant: true,
@@ -471,7 +470,7 @@ describe('M3 Adversarial: Feature 27 - Beneficiary Registration Stress Suite', (
       await storageEngine.saveItem('patient_cache', mockRecord.id, mockRecord);
       const cached = await storageEngine.getItem<typeof mockRecord>('patient_cache', mockRecord.id);
       expect(cached).toBeDefined();
-      expect(cached?.nameMr).toBe('सुनीता जाधव');
+      expect(cached?.nameEn).toBe('Sunita Jadhav');
       expect(cached?.isPregnant).toBe(true);
 
       // 2. Enqueue to sync_queue
@@ -555,7 +554,7 @@ describe('M3 Adversarial: Feature 28 - High-Risk Pregnancy & Antenatal Care Stre
     });
   });
 
-  describe('ADV-F28-3: Immediate 1-Hour SLA Referral to District Hospital Satara OB-ICU (FAC001)', () => {
+  describe('ADV-F28-3: Immediate 1-Hour SLA Referral to Central District Hospital OB-ICU (FAC001)', () => {
     it('generates immediate referral slip with exact 60-min SLA to FAC001', async () => {
       const referral = {
         referralId: 'REF-ANC-2026-042',
@@ -577,7 +576,7 @@ describe('M3 Adversarial: Feature 28 - High-Risk Pregnancy & Antenatal Care Stre
       expect(referral.specialty).toBe('Obstetric High-Risk ICU');
 
       const fac = DISTRICT_FACILITIES.find((f) => f.id === referral.toFacilityId);
-      expect(fac?.name).toBe('District Hospital Satara');
+      expect(fac?.name).toBe('Central District Hospital');
       expect(fac?.type).toBe('District Hospital');
 
       await storageEngine.saveItem('referral_drafts', referral.referralId, referral);
@@ -636,21 +635,20 @@ describe('M3 Adversarial: Feature 29 - Voice Intake / STT Mode Stress Suite', ()
     });
   });
 
-  describe('ADV-F29-2: Trilingual Speech-to-Text Simulation (mr, hi, en)', () => {
-    it('contains valid trilingual corpus entries for Marathi, Hindi, English', () => {
-      expect(SAMPLE_CLINICAL_VOICE_CORPUS.mr.length).toBeGreaterThan(0);
-      expect(SAMPLE_CLINICAL_VOICE_CORPUS.hi.length).toBeGreaterThan(0);
-      expect(SAMPLE_CLINICAL_VOICE_CORPUS.en.length).toBeGreaterThan(0);
+  describe('ADV-F29-2: English Speech-to-Text Simulation (en)', () => {
+    it('contains valid English clinical voice corpus entries', () => {
+      expect(Object.keys(SAMPLE_CLINICAL_VOICE_CORPUS)).toEqual(['en']);
+      expect(SAMPLE_CLINICAL_VOICE_CORPUS.en.length).toBeGreaterThanOrEqual(3);
 
-      expect(SAMPLE_CLINICAL_VOICE_CORPUS.mr[0]).toContain('ताप आणि खोकला');
-      expect(SAMPLE_CLINICAL_VOICE_CORPUS.hi[0]).toContain('सिर दर्द और चक्कर');
       expect(SAMPLE_CLINICAL_VOICE_CORPUS.en[0]).toContain('high fever and severe cough');
+      expect(SAMPLE_CLINICAL_VOICE_CORPUS.en[1]).toContain('chest pain and breathlessness');
+      expect(SAMPLE_CLINICAL_VOICE_CORPUS.en[2]).toContain('abdominal pain and vomiting');
     });
   });
 
   describe('ADV-F29-3: Clinical Entity Extraction & Duration Parsing', () => {
-    it('extracts FEVER and COUGH from Marathi clinical transcript', () => {
-      const text = 'रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे';
+    it('extracts FEVER and COUGH from English clinical transcript', () => {
+      const text = 'Patient has had high fever and severe cough for two days';
       const entities = extractClinicalEntities(text);
       expect(entities.symptoms).toContain('FEVER');
       expect(entities.symptoms).toContain('COUGH');
@@ -659,15 +657,15 @@ describe('M3 Adversarial: Feature 29 - Voice Intake / STT Mode Stress Suite', ()
       expect(entities.chiefComplaint).toContain('2 days');
     });
 
-    it('extracts HEADACHE and DIZZINESS from Hindi clinical transcript', () => {
-      const text = 'मरीज को सिर दर्द और चक्कर आ रहे हैं';
+    it('extracts HEADACHE and DIZZINESS from English clinical transcript', () => {
+      const text = 'Patient reports headache and dizziness';
       const entities = extractClinicalEntities(text);
       expect(entities.symptoms).toContain('HEADACHE');
       expect(entities.symptoms).toContain('DIZZINESS');
     });
 
     it('extracts PREGNANCY_DANGER and BLEEDING from acute maternal transcript', () => {
-      const text = 'गर्भवती महिलेला पोटात असह्य कळ येत आहे आणि रक्तस्त्राव होत आहे';
+      const text = 'Patient is pregnant and experiencing severe abdominal pain and bleeding';
       const entities = extractClinicalEntities(text);
       expect(entities.symptoms).toContain('PREGNANCY_DANGER');
       expect(entities.symptoms).toContain('ABDOMINAL_PAIN');
@@ -688,7 +686,7 @@ describe('M3 Adversarial: Feature 29 - Voice Intake / STT Mode Stress Suite', ()
       expect(empty.duration).toBe('Unknown');
       expect(empty.chiefComplaint).toContain('General Malaise');
 
-      const gibberish = extractClinicalEntities('नमस्कार, काही नाही सहज फोन केला');
+      const gibberish = extractClinicalEntities('Hello, just calling to check in');
       expect(gibberish.symptoms).toEqual([]);
       expect(gibberish.duration).toBe('Unknown');
     });
@@ -696,11 +694,11 @@ describe('M3 Adversarial: Feature 29 - Voice Intake / STT Mode Stress Suite', ()
 
   describe('ADV-F29-4: Transcript Editing & triage_drafts Store Persistence', () => {
     it('updates extracted entities dynamically when ASHA worker edits transcript', () => {
-      const initialText = 'रुग्णाला ताप आहे';
+      const initialText = 'Patient has fever';
       const e1 = extractClinicalEntities(initialText);
       expect(e1.symptoms).toEqual(['FEVER']);
 
-      const editedText = 'रुग्णाला तीव्र ताप आणि खोकला आणि चक्कर येत आहे दोन दिवस';
+      const editedText = 'Patient has high fever, cough, and dizziness for two days';
       const e2 = extractClinicalEntities(editedText);
       expect(e2.symptoms).toContain('FEVER');
       expect(e2.symptoms).toContain('COUGH');
@@ -710,12 +708,13 @@ describe('M3 Adversarial: Feature 29 - Voice Intake / STT Mode Stress Suite', ()
 
     it('persists voice intake draft into offline triage_drafts store', async () => {
       const draftId = `TRG-DRAFT-${Date.now()}`;
+      const transcript = 'Patient has had high fever and severe cough for two days';
       const draft = {
         id: draftId,
         patientId: 'PT-ANC-POOJA',
-        transcript: 'रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे',
-        language: 'mr',
-        extractedEntities: extractClinicalEntities('रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे'),
+        transcript,
+        language: 'en',
+        extractedEntities: extractClinicalEntities(transcript),
         durationSeconds: 12,
         sampleRateHz: 16000,
         status: 'DRAFT_SAVED',
@@ -725,7 +724,7 @@ describe('M3 Adversarial: Feature 29 - Voice Intake / STT Mode Stress Suite', ()
       await storageEngine.saveItem('triage_drafts', draftId, draft);
       const retrieved = await storageEngine.getItem<typeof draft>('triage_drafts', draftId);
       expect(retrieved?.id).toBe(draftId);
-      expect(retrieved?.language).toBe('mr');
+      expect(retrieved?.language).toBe('en');
       expect(retrieved?.extractedEntities.symptoms).toContain('FEVER');
     });
   });
@@ -856,7 +855,7 @@ describe('M3 Adversarial: Feature 30 - Field Triage & Priority Referral Slip Str
       expect(res.specialty).toContain('Pulmonology');
     });
 
-    it('routes pregnant patient with danger signs to Obstetric High-Risk ICU at District Hospital Satara', () => {
+    it('routes pregnant patient with danger signs to Obstetric High-Risk ICU at Central District Hospital', () => {
       const vitals: VitalsReading = { ...baseVitals, systolicBp: 168, diastolicBp: 108 };
       const res = evaluateFieldTriage({
         patientId: 'PT-ANC-POOJA',
@@ -896,8 +895,8 @@ describe('M3 Adversarial: Feature 30 - Field Triage & Priority Referral Slip Str
         ashaName: 'Anandi',
       });
 
-      expect(res.referralNumber).toMatch(/^REF-MH-STR-2026-\d{4}$/);
-      expect(res.displayCode).toMatch(/^MH-REF-\d{4}$/);
+      expect(res.referralNumber).toMatch(/^REF-HW-CEN-2026-\d{4}$/);
+      expect(res.displayCode).toMatch(/^HW-REF-\d{4}$/);
     });
 
     it('encodes valid, parseable JSON QR barcode payload with critical transfer metadata', () => {

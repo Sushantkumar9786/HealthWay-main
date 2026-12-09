@@ -1,7 +1,7 @@
 /**
  * Field Triage & Priority Referral Service
  * HealthWay Native Mobile Platform - Feature 30
- * Complies with WHO ETAT and Maharashtra NHM Community Referral protocols
+ * Complies with WHO ETAT and HealthWay Community Referral protocols
  */
 
 import { DISTRICT_FACILITIES, FacilityInfo } from '../data/facilitiesData';
@@ -27,7 +27,7 @@ export interface FieldTriageInput {
   primaryComplaint: string;
   ashaId: string;
   ashaName: string;
-  fromFacilityId?: string; // Default: 'FAC007' (Sub-Centre Tapola)
+  fromFacilityId?: string; // Default: 'FAC007' (Sub-Centre North)
 }
 
 export interface FieldTriageResult {
@@ -119,10 +119,10 @@ export function evaluateFieldTriage(input: FieldTriageInput): FieldTriageResult 
   // Destination resolution
   const destinationFacility = resolveDestinationFacility(urgency, specialty, fromFacilityId);
 
-  // Generate reference numbers matching /^REF-MH-/ (F30-2)
+  // Generate reference numbers matching /^REF-HW-/
   const randomCode = Math.floor(1000 + Math.random() * 9000);
-  const referralNumber = `REF-MH-STR-2026-${randomCode}`;
-  const displayCode = `MH-REF-${randomCode}`;
+  const referralNumber = `REF-HW-CEN-2026-${randomCode}`;
+  const displayCode = `HW-REF-${randomCode}`;
 
   // QR Barcode payload JSON (F30-3, XC03)
   const qrPayload = JSON.stringify({

@@ -1,6 +1,6 @@
 /**
  * HealthWay Offline IndexedDB Storage Engine
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Supports 8 specialized object stores for low-connectivity & offline operations.
  * Strictly zero unicode emojis.
  */
@@ -99,16 +99,12 @@ export interface UserRecord {
   password: string;
   role: UserRole;
   name: string;
-  nameMr: string;
   phone: string;
   email?: string;
   village?: string;
-  villageMr?: string;
   subCentre?: string;
-  subCentreMr?: string;
   facility?: string;
   designation?: string;
-  designationMr?: string;
   abhaId?: string;
   registrationNo?: string;
   createdAt: string;
@@ -120,17 +116,13 @@ export interface SessionRecord {
   userId: string;
   username: string;
   name: string;
-  nameMr: string;
   role: UserRole;
   token: string;
   loginTime: string;
   village?: string;
-  villageMr?: string;
   subCentre?: string;
-  subCentreMr?: string;
   facility?: string;
   designation?: string;
-  designationMr?: string;
   abhaId?: string;
 }
 
@@ -403,7 +395,7 @@ class HealthWayOfflineDB {
         const filtered = records.filter(
           (p) =>
             p?.name?.toLowerCase()?.includes(q) ||
-            p?.nameMr?.includes(q) ||
+            p?.nameEn?.toLowerCase()?.includes(q) ||
             p?.abhaId?.includes(q) ||
             p?.phone?.includes(q)
         );

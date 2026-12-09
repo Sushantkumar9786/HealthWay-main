@@ -1,10 +1,9 @@
 // Risk Engine & High-Risk Patient Tracking Utility — Rural Healthcare Access Platform
-// Zero unicode emojis: pure Lucide icon identifiers and Maharashtra NHM clinical rules
+// Zero unicode emojis: pure Lucide icon identifiers and HealthWay clinical rules
 
 export interface RiskCategoryConfig {
   id: string;
   label: string;
-  labelMr: string;
   color: string;
   bgColor: string;
   iconName: string;
@@ -16,7 +15,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   PREGNANT: {
     id: 'PREGNANT',
     label: 'High-Risk Pregnancy (ANC)',
-    labelMr: 'उच्च जोखीम गरोदरपण (ANC)',
     color: '#BE185D',
     bgColor: '#FCE7F3',
     iconName: 'HeartPulse',
@@ -26,7 +24,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   NEWBORN: {
     id: 'NEWBORN',
     label: 'High-Risk Infant / LBW',
-    labelMr: 'कमी वजन बालक व नवजात (LBW)',
     color: '#2563EB',
     bgColor: '#EFF6FF',
     iconName: 'Baby',
@@ -36,7 +33,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   DIABETES: {
     id: 'DIABETES',
     label: 'Uncontrolled Diabetes',
-    labelMr: 'अनियंत्रित मधुमेह (Type 2)',
     color: '#EA580C',
     bgColor: '#FFF7ED',
     iconName: 'Activity',
@@ -46,7 +42,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   HYPERTENSION: {
     id: 'HYPERTENSION',
     label: 'Severe Hypertension',
-    labelMr: 'तीव्र उच्च रक्तदाब',
     color: '#DC2626',
     bgColor: '#FEF2F2',
     iconName: 'HeartPulse',
@@ -56,7 +51,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   TUBERCULOSIS: {
     id: 'TUBERCULOSIS',
     label: 'Tuberculosis (TB DOTS)',
-    labelMr: 'क्षयरोग (TB DOTS)',
     color: '#059669',
     bgColor: '#ECFDF5',
     iconName: 'ShieldAlert',
@@ -66,7 +60,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   MENTAL_HEALTH: {
     id: 'MENTAL_HEALTH',
     label: 'Mental Health & Epilepsy',
-    labelMr: 'मानसोपचार व फेफरे',
     color: '#7C3AED',
     bgColor: '#EDE9FE',
     iconName: 'Activity',
@@ -76,7 +69,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
   MALNUTRITION: {
     id: 'MALNUTRITION',
     label: 'Pediatric SAM / MAM',
-    labelMr: 'अति-तीव्र बाल कुपोषण',
     color: '#D97706',
     bgColor: '#FEF3C7',
     iconName: 'AlertTriangle',
@@ -88,7 +80,6 @@ export const RISK_CATEGORIES: Record<string, RiskCategoryConfig> = {
 export interface UrgencyLevelConfig {
   id: string;
   label: string;
-  labelMr: string;
   color: string;
   bgColor: string;
   priorityRank: number;
@@ -98,7 +89,6 @@ export const URGENCY_LEVELS: Record<string, UrgencyLevelConfig> = {
   OVERDUE: {
     id: 'OVERDUE',
     label: 'Overdue',
-    labelMr: 'थकीत',
     color: '#DC2626',
     bgColor: '#FEE2E2',
     priorityRank: 1
@@ -106,7 +96,6 @@ export const URGENCY_LEVELS: Record<string, UrgencyLevelConfig> = {
   DUE_TODAY: {
     id: 'DUE_TODAY',
     label: 'Due Today',
-    labelMr: 'आज देय',
     color: '#EA580C',
     bgColor: '#FFF7ED',
     priorityRank: 2
@@ -114,7 +103,6 @@ export const URGENCY_LEVELS: Record<string, UrgencyLevelConfig> = {
   DUE_SOON: {
     id: 'DUE_SOON',
     label: 'Due Soon (1-3 Days)',
-    labelMr: 'लवकर (१-३ दिवस)',
     color: '#D97706',
     bgColor: '#FEF3C7',
     priorityRank: 3
@@ -122,7 +110,6 @@ export const URGENCY_LEVELS: Record<string, UrgencyLevelConfig> = {
   DUE_WEEK: {
     id: 'DUE_WEEK',
     label: 'Due This Week',
-    labelMr: 'या आठवड्यात देय',
     color: '#2563EB',
     bgColor: '#EFF6FF',
     priorityRank: 4
@@ -130,7 +117,6 @@ export const URGENCY_LEVELS: Record<string, UrgencyLevelConfig> = {
   ON_TRACK: {
     id: 'ON_TRACK',
     label: 'On Track',
-    labelMr: 'वेळापत्रकानुसार',
     color: '#16A34A',
     bgColor: '#D1FAE5',
     priorityRank: 5
@@ -141,23 +127,17 @@ export const ESCALATION_RULES = [
   {
     day: 1,
     titleEn: 'Day 1 Overdue — ASHA Worker Push Alert',
-    titleMr: '१ दिवस थकीत — आशा कार्यकर्तीला एसएमएस अलर्ट',
-    actionEn: 'Automated SMS and mobile notification dispatched to assigned ASHA worker to conduct immediate home visit.',
-    actionMr: 'आशा कार्यकर्तीच्या मोबाईलवर तात्काळ गृहभेट घेण्याचा संदेश पाठवला जातो.'
+    actionEn: 'Automated SMS and mobile notification dispatched to assigned ASHA worker to conduct immediate home visit.'
   },
   {
     day: 3,
     titleEn: 'Day 3 Overdue — PHC Medical Officer Escalation',
-    titleMr: '३ दिवस थकीत — प्राथमिक आरोग्य केंद्र वैद्यकीय अधिकारी अलर्ट',
-    actionEn: 'Alert escalates to PHC Medical Officer to mobilize Health Supervisor and initiate telephonic tracking.',
-    actionMr: 'वैद्यकीय अधिकाऱ्यांकडे अलर्ट जातो; आरोग्य सहाय्यकास प्रत्यक्ष चौकशीसाठी पाठवले जाते.'
+    actionEn: 'Alert escalates to PHC Medical Officer to mobilize Health Supervisor and initiate telephonic tracking.'
   },
   {
     day: 7,
-    titleEn: 'Day 7 Overdue — District Health Officer Critical Action',
-    titleMr: '७ दिवस थकीत — जिल्हा शल्यचिकित्सक / १०८ तातडीचा आदेश',
-    actionEn: 'Red-flag critical intervention: Mobile medical unit or 108 ambulance outreach team dispatched.',
-    actionMr: '१०८ रुग्णवाहिका किंवा विशेष पथक पाठवून रुग्णास शोधून रुग्णालयात दाखल केले जाते.'
+    titleEn: 'Day 7 Overdue — Regional Health Administrator Critical Action',
+    actionEn: 'Red-flag critical intervention: Mobile medical unit or 108 ambulance outreach team dispatched.'
   }
 ];
 

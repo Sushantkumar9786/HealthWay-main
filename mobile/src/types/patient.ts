@@ -10,7 +10,6 @@ export interface Patient {
   abhaId: string;
   aadhaarLast4?: string;
   nameEn: string;
-  nameMr: string;
   age: number;
   gender: Gender;
   phone: string;

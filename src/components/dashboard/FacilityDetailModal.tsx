@@ -20,7 +20,6 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { Facility, FACILITY_TYPES, dispatchFacilityAction } from '../../services/dashboardService';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface FacilityDetailModalProps {
   facility: Facility | null;
@@ -28,7 +27,6 @@ interface FacilityDetailModalProps {
 }
 
 export default function FacilityDetailModal({ facility, onClose }: FacilityDetailModalProps) {
-  const { lang } = useLanguage();
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,7 +41,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
     setIsSubmitting(true);
     const res = await dispatchFacilityAction(facility.id, actionType);
     setIsSubmitting(false);
-    setActionSuccess(lang === 'mr' ? res.messageMr : res.messageEn);
+    setActionSuccess(res.messageEn);
     setTimeout(() => {
       setActionSuccess(null);
     }, 5000);
@@ -54,7 +52,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-      <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         
         {/* Modal Top Bar */}
         <div className="p-6 bg-[#1A4B8C] text-white flex items-start justify-between gap-4">
@@ -70,7 +68,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-xl font-bold tracking-tight">
-                  {lang === 'mr' ? facility.nameMr : facility.name}
+                  {facility.name}
                 </h2>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/20 border border-white/30 uppercase tracking-wider">
                   {typeConfig.labelEn}
@@ -78,13 +76,13 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
               </div>
 
               <p className="text-blue-100 text-xs mt-1">
-                {lang === 'mr' ? `तालुका: ${facility.blockMr} | जिल्हा: पुणे, महाराष्ट्र` : `Block: ${facility.block} | District: Pune, Maharashtra`}
+                {`Block: ${facility.block} | Regional Health Network`}
                 <span className="ml-2 font-mono text-[11px] text-blue-200">ID: {facility.id}</span>
               </p>
 
               <div className="flex items-center gap-3 text-xs text-blue-100 mt-2.5">
                 <span>
-                  {lang === 'mr' ? 'प्रभारी: ' : 'In-Charge: '}
+                  In-Charge:{' '}
                   <strong>{facility.inCharge}</strong> ({facility.inChargeRole})
                 </span>
                 <span>·</span>
@@ -112,7 +110,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                 Grade {grade?.grade} ({score}/100)
               </span>
               <span className="text-[10px] text-blue-200 mt-1 block">
-                {lang === 'mr' ? grade?.labelMr : grade?.labelEn}
+                {grade?.labelEn}
               </span>
             </div>
 
@@ -140,10 +138,10 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs">
               <span className="font-bold text-[#1C2B3A] block">
-                {lang === 'mr' ? 'प्रशासकीय जलद हस्तक्षेप (Administrative Quick Actions)' : 'Direct Administrative Interventions'}
+                Direct Administrative Interventions
               </span>
               <span className="text-[#546E7A] text-[11px]">
-                {lang === 'mr' ? 'केंद्रातील त्रुटींवर तत्काळ उपाययोजना आदेश काढा' : 'Dispatch immediate relief or compliance notices'}
+                Dispatch immediate relief or compliance notices
               </span>
             </div>
 
@@ -153,7 +151,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                 className="px-3 py-2 rounded-xl bg-white border border-[#CFD8DC] hover:border-[#1A4B8C] text-xs font-bold text-[#1C2B3A] transition flex items-center gap-1.5 shadow-2xs"
               >
                 <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{lang === 'mr' ? 'प्रमुखांना कॉल' : 'Call In-Charge'}</span>
+                <span>Call In-Charge</span>
               </a>
 
               <button
@@ -162,7 +160,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                 className="px-3.5 py-2 rounded-xl bg-[#1A4B8C] hover:bg-blue-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
               >
                 <Truck className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'औषध साठा पाठवा' : 'Dispatch Stock'}</span>
+                <span>Dispatch Stock</span>
               </button>
 
               <button
@@ -171,7 +169,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                 className="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'निरीक्षक पाठवा' : 'Dispatch Inspector'}</span>
+                <span>Dispatch Inspector</span>
               </button>
 
               <button
@@ -180,7 +178,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                 className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>{lang === 'mr' ? 'स्पष्टीकरण नोटीस' : 'Issue Notice'}</span>
+                <span>Issue Notice</span>
               </button>
             </div>
           </div>
@@ -190,7 +188,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-[#1C2B3A] uppercase tracking-wider flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>{lang === 'mr' ? 'केंद्राशी संबंधित सक्रिय इशारे' : 'Active Operational Flags'} ({facility.alerts.length})</span>
+                <span>Active Operational Flags ({facility.alerts.length})</span>
               </h4>
               <div className="space-y-2">
                 {facility.alerts.map((al, idx) => (
@@ -202,7 +200,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                       <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
                       <div>
                         <span className="font-bold mr-1.5">[{al.type}]</span>
-                        <span>{lang === 'mr' ? al.messageMr : al.messageEn}</span>
+                        <span>{al.messageEn}</span>
                       </div>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-200 uppercase">
@@ -217,7 +215,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
           {/* Operational Metrics Breakdown (6 Core Weighted Parameters) */}
           <div>
             <h4 className="text-xs font-bold text-[#1C2B3A] uppercase tracking-wider mb-3">
-              {lang === 'mr' ? '६ मुख्य कामगिरी निर्देशांक (Weighted KPI Parameters)' : 'Weighted Performance Dimensions'}
+              Weighted Performance Dimensions
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -225,11 +223,11 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
               {/* 1. Consultations */}
               <div className="p-4 rounded-2xl bg-white border border-[#CFD8DC] space-y-2">
                 <div className="flex items-center justify-between text-[#546E7A] text-xs">
-                  <span className="font-bold uppercase text-[10px]">{lang === 'mr' ? '१. ओपीडी उद्दिष्ट (२०%)' : '1. OPD Consults (20%)'}</span>
+                  <span className="font-bold uppercase text-[10px]">1. OPD Consults (20%)</span>
                   <Stethoscope className="w-4 h-4 text-[#1A4B8C]" />
                 </div>
                 <div className="text-2xl font-black font-mono text-[#1C2B3A]">
-                  {m.consultationsToday} <span className="text-xs text-[#546E7A] font-normal">/ {m.consultationsTarget} लक्ष्य</span>
+                  {m.consultationsToday} <span className="text-xs text-[#546E7A] font-normal">/ {m.consultationsTarget} target</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div 
@@ -238,18 +236,18 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                   />
                 </div>
                 <p className="text-[11px] text-[#546E7A]">
-                  {lang === 'mr' ? `साध्य: ${consultPct}% | चालू महिना: ${m.consultationsMonth.toLocaleString()}` : `Achieved: ${consultPct}% | Month: ${m.consultationsMonth.toLocaleString()}`}
+                  {`Achieved: ${consultPct}% | Month: ${m.consultationsMonth.toLocaleString()}`}
                 </p>
               </div>
 
               {/* 2. Staff Attendance */}
               <div className="p-4 rounded-2xl bg-white border border-[#CFD8DC] space-y-2">
                 <div className="flex items-center justify-between text-[#546E7A] text-xs">
-                  <span className="font-bold uppercase text-[10px]">{lang === 'mr' ? '२. कर्मचारी उपस्थिती (२०%)' : '2. Staff Attendance (20%)'}</span>
+                  <span className="font-bold uppercase text-[10px]">2. Staff Attendance (20%)</span>
                   <Users className="w-4 h-4 text-[#1A4B8C]" />
                 </div>
                 <div className="text-2xl font-black font-mono text-[#1C2B3A]">
-                  {facility.staffPresent} <span className="text-xs text-[#546E7A] font-normal">/ {facility.staffTotal} एकूण</span>
+                  {facility.staffPresent} <span className="text-xs text-[#546E7A] font-normal">/ {facility.staffTotal} total</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div 
@@ -258,21 +256,21 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                   />
                 </div>
                 <p className="text-[11px] text-[#546E7A]">
-                  {lang === 'mr' ? `उपस्थिती दर: ${staffPct}%` : `Present Rate: ${staffPct}%`}
+                  {`Present Rate: ${staffPct}%`}
                 </p>
               </div>
 
               {/* 3. Medicine Stock Availability */}
               <div className="p-4 rounded-2xl bg-white border border-[#CFD8DC] space-y-2">
                 <div className="flex items-center justify-between text-[#546E7A] text-xs">
-                  <span className="font-bold uppercase text-[10px]">{lang === 'mr' ? '३. औषध उपलब्धता (२०%)' : '3. Drug Stock (20%)'}</span>
+                  <span className="font-bold uppercase text-[10px]">3. Drug Stock (20%)</span>
                   <Pill className="w-4 h-4 text-[#1A4B8C]" />
                 </div>
                 <div className="text-2xl font-black font-mono text-[#1C2B3A]">
                   {m.medicinesOutOfStock === 0 ? (
-                    <span className="text-emerald-700">१००% उपलब्ध</span>
+                    <span className="text-emerald-700">100% In Stock</span>
                   ) : (
-                    <span className="text-rose-700">{m.medicinesOutOfStock} तुटवडा</span>
+                    <span className="text-rose-700">{m.medicinesOutOfStock} Out</span>
                   )}
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
@@ -283,15 +281,15 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                 </div>
                 <p className="text-[11px] text-[#546E7A]">
                   {m.medicinesOutOfStock === 0 
-                    ? (lang === 'mr' ? 'सर्व अत्यावश्यक औषधे साठ्यात' : 'All essential drugs in buffer')
-                    : (lang === 'mr' ? 'तातडीने वखार मागणी आवश्यक' : 'Emergency warehouse indent required')}
+                    ? 'All essential drugs in buffer'
+                    : 'Emergency warehouse indent required'}
                 </p>
               </div>
 
               {/* 4. Referral Completion Rate */}
               <div className="p-4 rounded-2xl bg-white border border-[#CFD8DC] space-y-2">
                 <div className="flex items-center justify-between text-[#546E7A] text-xs">
-                  <span className="font-bold uppercase text-[10px]">{lang === 'mr' ? '४. रेफरल पूर्तता (१५%)' : '4. Referral Rate (15%)'}</span>
+                  <span className="font-bold uppercase text-[10px]">4. Referral Rate (15%)</span>
                   <Activity className="w-4 h-4 text-[#F57C00]" />
                 </div>
                 <div className="text-2xl font-black font-mono text-[#1C2B3A]">
@@ -304,21 +302,21 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                   />
                 </div>
                 <p className="text-[11px] text-[#546E7A]">
-                  {lang === 'mr' ? `${m.referralsCompleted}/${m.referralsSent} रेफरल्स पूर्ण` : `${m.referralsCompleted}/${m.referralsSent} completed transit`}
+                  {`${m.referralsCompleted}/${m.referralsSent} completed transit`}
                 </p>
               </div>
 
               {/* 5. High-Risk Follow-up Compliance */}
               <div className="p-4 rounded-2xl bg-white border border-[#CFD8DC] space-y-2">
                 <div className="flex items-center justify-between text-[#546E7A] text-xs">
-                  <span className="font-bold uppercase text-[10px]">{lang === 'mr' ? '५. उच्च जोखीम तपासणी (१५%)' : '5. High-Risk Followup (15%)'}</span>
+                  <span className="font-bold uppercase text-[10px]">5. High-Risk Followup (15%)</span>
                   <AlertTriangle className="w-4 h-4 text-rose-600" />
                 </div>
                 <div className="text-2xl font-black font-mono text-[#1C2B3A]">
                   {m.overdueFollowUps > 0 ? (
-                    <span className="text-amber-700">{m.overdueFollowUps} प्रलंबित</span>
+                    <span className="text-amber-700">{m.overdueFollowUps} Overdue</span>
                   ) : (
-                    <span className="text-emerald-700">पूर्ण अद्ययावत</span>
+                    <span className="text-emerald-700">Up to Date</span>
                   )}
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
@@ -328,14 +326,14 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                   />
                 </div>
                 <p className="text-[11px] text-[#546E7A]">
-                  {lang === 'mr' ? `एकूण ${m.highRiskPatients} नोंदणीकृत रुग्ण` : `Total ${m.highRiskPatients} cohort registered`}
+                  {`Total ${m.highRiskPatients} cohort registered`}
                 </p>
               </div>
 
               {/* 6. TB Compliance */}
               <div className="p-4 rounded-2xl bg-white border border-[#CFD8DC] space-y-2">
                 <div className="flex items-center justify-between text-[#546E7A] text-xs">
-                  <span className="font-bold uppercase text-[10px]">{lang === 'mr' ? '६. टीबी उपचार पूर्तता (१०%)' : '6. TB DOTS Compliance (10%)'}</span>
+                  <span className="font-bold uppercase text-[10px]">6. TB DOTS Compliance (10%)</span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 </div>
                 <div className="text-2xl font-black font-mono text-emerald-700">
@@ -348,7 +346,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
                   />
                 </div>
                 <p className="text-[11px] text-[#546E7A]">
-                  {lang === 'mr' ? `${m.tbPatientsActive} सक्रिय क्षयरोग रुग्ण` : `${m.tbPatientsActive} active patients under treatment`}
+                  {`${m.tbPatientsActive} active patients under treatment`}
                 </p>
               </div>
 
@@ -360,13 +358,13 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
               <h4 className="text-xs font-bold text-[#1C2B3A] uppercase tracking-wider flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4 text-[#1A4B8C]" />
-                <span>{lang === 'mr' ? 'संवर्गनिहाय कर्मचारी उपस्थिती तक्ता' : 'Staff Attendance Breakdown by Cadre'}</span>
+                <span>Staff Attendance Breakdown by Cadre</span>
               </h4>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="p-3 bg-white rounded-xl border border-slate-200">
                   <span className="text-[10px] font-bold text-[#546E7A] uppercase block">
-                    {lang === 'mr' ? 'वैद्यकीय अधिकारी' : 'Medical Officer'}
+                    Medical Officer
                   </span>
                   <div className="text-base font-black font-mono text-[#1C2B3A] mt-1">
                     {facility.staffBreakdown.medicalOfficers.present} / {facility.staffBreakdown.medicalOfficers.total}
@@ -375,7 +373,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
 
                 <div className="p-3 bg-white rounded-xl border border-slate-200">
                   <span className="text-[10px] font-bold text-[#546E7A] uppercase block">
-                    {lang === 'mr' ? 'परिचारिका (Nurse)' : 'Staff Nurse'}
+                    Staff Nurse
                   </span>
                   <div className="text-base font-black font-mono text-[#1C2B3A] mt-1">
                     {facility.staffBreakdown.staffNurses.present} / {facility.staffBreakdown.staffNurses.total}
@@ -384,7 +382,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
 
                 <div className="p-3 bg-white rounded-xl border border-slate-200">
                   <span className="text-[10px] font-bold text-[#546E7A] uppercase block">
-                    {lang === 'mr' ? 'ए.एन.एम.' : 'ANM'}
+                    ANM
                   </span>
                   <div className="text-base font-black font-mono text-[#1C2B3A] mt-1">
                     {facility.staffBreakdown.anmWorkers.present} / {facility.staffBreakdown.anmWorkers.total}
@@ -393,7 +391,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
 
                 <div className="p-3 bg-white rounded-xl border border-slate-200">
                   <span className="text-[10px] font-bold text-[#546E7A] uppercase block">
-                    {lang === 'mr' ? 'औषध निर्माता' : 'Pharmacist'}
+                    Pharmacist
                   </span>
                   <div className="text-base font-black font-mono text-[#1C2B3A] mt-1">
                     {facility.staffBreakdown.pharmacists.present} / {facility.staffBreakdown.pharmacists.total}
@@ -402,7 +400,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
 
                 <div className="p-3 bg-white rounded-xl border border-slate-200">
                   <span className="text-[10px] font-bold text-[#546E7A] uppercase block">
-                    {lang === 'mr' ? 'प्रयोगशाळा तंत्रज्ञ' : 'Lab Tech'}
+                    Lab Tech
                   </span>
                   <div className="text-base font-black font-mono text-[#1C2B3A] mt-1">
                     {facility.staffBreakdown.labTechnicians.present} / {facility.staffBreakdown.labTechnicians.total}
@@ -416,14 +414,14 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl flex items-center justify-between">
               <span className="font-semibold text-emerald-900">
-                {lang === 'mr' ? 'आजच्या प्रसूती (Deliveries Today):' : "Today's Deliveries:"}
+                Today&apos;s Deliveries:
               </span>
               <strong className="font-mono text-base text-emerald-900">{m.deliveries}</strong>
             </div>
 
             <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-xl flex items-center justify-between">
               <span className="font-semibold text-blue-900">
-                {lang === 'mr' ? 'आजचे लसीकरण (Vaccinations Today):' : "Today's Vaccinations:"}
+                Today&apos;s Vaccinations:
               </span>
               <strong className="font-mono text-base text-blue-900">{m.vaccinationsToday}</strong>
             </div>
@@ -434,7 +432,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
         {/* Modal Footer */}
         <div className="p-4 bg-slate-50 border-t border-[#CFD8DC] flex items-center justify-between">
           <span className="text-xs text-[#546E7A]">
-            {lang === 'mr' ? 'माहिती अद्ययावत: ' : 'Last Data Sync: '}
+            Last Data Sync:{' '}
             <strong className="text-[#1C2B3A] font-mono">{new Date(facility.lastDataSync).toLocaleTimeString()}</strong>
           </span>
 
@@ -442,7 +440,7 @@ export default function FacilityDetailModal({ facility, onClose }: FacilityDetai
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-[#1C2B3A] text-white text-xs font-bold hover:bg-slate-800 transition"
           >
-            {lang === 'mr' ? 'बंद करा' : 'Close Details'}
+            Close Details
           </button>
         </div>
 

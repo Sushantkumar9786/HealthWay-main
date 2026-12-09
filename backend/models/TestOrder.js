@@ -10,7 +10,6 @@ const TestOrderSchemaDefinition = {
   orderId: { type: String, required: true, unique: true },
   barcode: { type: String, required: true, unique: true, index: true },
   patientId: { type: String, required: true, index: true },
-  patientNameMr: String,
   patientNameEn: String,
   patientPhone: String,
   abhaId: { type: String, required: true, index: true },
@@ -20,7 +19,6 @@ const TestOrderSchemaDefinition = {
 
   targetLab: {
     labId: String,
-    nameMr: String,
     nameEn: String
   },
 
@@ -28,7 +26,6 @@ const TestOrderSchemaDefinition = {
     {
       testId: String,
       code: String,
-      nameMr: String,
       nameEn: String,
       category: String,
       sampleType: String

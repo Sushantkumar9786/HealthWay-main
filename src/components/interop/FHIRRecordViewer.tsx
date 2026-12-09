@@ -23,12 +23,9 @@ import {
   RefreshCw,
   Code
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { FhirService, FhirResourceSummary } from '../../services/fhirService';
-import { ABDM_STANDARDS } from '../../services/interopStandards';
 
 export default function FHIRRecordViewer() {
-  const { lang } = useLanguage();
   const [records] = useState<FhirResourceSummary[]>(() => FhirService.getAllRecords());
   const [selectedDocType, setSelectedDocType] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,7 +87,7 @@ export default function FHIRRecordViewer() {
   return (
     <div className="space-y-6">
       {/* Top Banner / Controls */}
-      <div className="bg-white p-5 rounded-3xl border border-[#CFD8DC] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-2xl border border-[#CFD8DC] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-[#1A4B8C]">
@@ -101,12 +98,10 @@ export default function FHIRRecordViewer() {
             </span>
           </div>
           <h2 className="text-lg font-black text-[#1C2B3A] mt-1">
-            {lang === 'mr' ? 'FHIR R4 क्लिनिकल आरोग्य नोंदी दर्शक' : 'FHIR R4 Clinical Health Records Viewer'}
+            FHIR R4 Clinical Health Records Viewer
           </h2>
           <p className="text-xs text-[#546E7A] mt-0.5">
-            {lang === 'mr'
-              ? 'राष्ट्रीय डिजिटल आरोग्य अभियानाच्या (NRCES) मानकांनुसार तयार केलेली इलेक्ट्रॉनिक आरोग्य बंडल्स.'
-              : 'Interoperable clinical summaries structured per National Resource Centre for EHR Standards (NRCES).'}
+            Interoperable clinical summaries structured per National Resource Centre for EHR Standards (NRCES).
           </p>
         </div>
 
@@ -121,7 +116,7 @@ export default function FHIRRecordViewer() {
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'क्लिनिकल कार्ड दृश्य' : 'Clinical Cards'}</span>
+            <span>Clinical Cards</span>
           </button>
           <button
             onClick={() => setViewMode('json')}
@@ -132,7 +127,7 @@ export default function FHIRRecordViewer() {
             }`}
           >
             <Code className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'कच्चा FHIR JSON' : 'Raw FHIR JSON'}</span>
+            <span>Raw FHIR JSON</span>
           </button>
         </div>
       </div>
@@ -142,12 +137,12 @@ export default function FHIRRecordViewer() {
         {/* Document Type Chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
           {[
-            { id: 'ALL', labelEn: 'All Types', labelMr: 'सर्व नोंदी' },
-            { id: 'OPConsultation', labelEn: 'OPD Note', labelMr: 'ओपीडी तपासणी' },
-            { id: 'DiagnosticReport', labelEn: 'Lab Report', labelMr: 'प्रयोगशाळा अहवाल' },
-            { id: 'Prescription', labelEn: 'Prescription', labelMr: 'औषध प्रिस्क्रिप्शन' },
-            { id: 'ImmunizationRecord', labelEn: 'Vaccine', labelMr: 'लसीकरण' },
-            { id: 'DischargeSummary', labelEn: 'Discharge', labelMr: 'डिस्चार्ज सारांश' }
+            { id: 'ALL', labelEn: 'All Types' },
+            { id: 'OPConsultation', labelEn: 'OPD Note' },
+            { id: 'DiagnosticReport', labelEn: 'Lab Report' },
+            { id: 'Prescription', labelEn: 'Prescription' },
+            { id: 'ImmunizationRecord', labelEn: 'Vaccine' },
+            { id: 'DischargeSummary', labelEn: 'Discharge' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -158,7 +153,7 @@ export default function FHIRRecordViewer() {
                   : 'bg-white border border-[#CFD8DC] text-[#546E7A] hover:bg-slate-50'
               }`}
             >
-              {lang === 'mr' ? tab.labelMr : tab.labelEn}
+              {tab.labelEn}
             </button>
           ))}
         </div>
@@ -168,10 +163,10 @@ export default function FHIRRecordViewer() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder={lang === 'mr' ? 'नाव, ABHA किंवा ID शोधा...' : 'Search patient, ABHA or record ID...'}
+            placeholder="Search patient, ABHA or record ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-white border border-[#CFD8DC] rounded-full text-xs text-[#1C2B3A] placeholder-slate-400 focus:outline-hidden focus:border-[#1A4B8C]"
+            className="w-full pl-9 pr-3 py-1.5 bg-white border border-[#CFD8DC] rounded-full text-xs text-[#1C2B3A] placeholder-slate-400 focus:outline-none focus:border-[#1A4B8C]"
           />
         </div>
       </div>
@@ -187,7 +182,7 @@ export default function FHIRRecordViewer() {
               <div
                 key={rec.id}
                 onClick={() => setSelectedRecord(rec)}
-                className={`bg-white rounded-3xl border p-5 transition cursor-pointer shadow-xs flex flex-col justify-between ${
+                className={`bg-white rounded-2xl border p-5 transition cursor-pointer shadow-xs flex flex-col justify-between ${
                   isSelected
                     ? 'border-[#1A4B8C] ring-2 ring-blue-100 bg-blue-50/20'
                     : 'border-[#CFD8DC] hover:border-slate-400'
@@ -219,10 +214,10 @@ export default function FHIRRecordViewer() {
                   {/* Title & Patient */}
                   <div>
                     <h3 className="font-bold text-sm text-[#1C2B3A]">
-                      {lang === 'mr' ? rec.titleMr : rec.title}
+                      {rec.title}
                     </h3>
                     <p className="text-xs text-[#546E7A] mt-1 leading-relaxed">
-                      {lang === 'mr' ? rec.summaryMr : rec.summary}
+                      {rec.summary}
                     </p>
                   </div>
 
@@ -230,7 +225,7 @@ export default function FHIRRecordViewer() {
                   <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
                     <div>
                       <span className="text-[10px] text-slate-500 block">
-                        {lang === 'mr' ? 'रुग्णाचे नाव' : 'Patient Name'}:
+                        Patient Name:
                       </span>
                       <span className="font-semibold text-[#1C2B3A]">{rec.patientName}</span>
                     </div>
@@ -240,13 +235,13 @@ export default function FHIRRecordViewer() {
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-500 block">
-                        {lang === 'mr' ? 'आरोग्य संस्था' : 'Facility'}:
+                        Facility:
                       </span>
                       <span className="text-slate-700 truncate block">{rec.facility}</span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-500 block">
-                        {lang === 'mr' ? 'वैद्यकीय अधिकारी' : 'Clinician'}:
+                        Clinician:
                       </span>
                       <span className="text-slate-700 truncate block">{rec.doctor}</span>
                     </div>
@@ -255,7 +250,7 @@ export default function FHIRRecordViewer() {
                   {/* Terminology Coding */}
                   <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-[11px] space-y-1">
                     <div className="flex items-center justify-between text-slate-500">
-                      <span className="font-semibold">{lang === 'mr' ? 'मानकीकृत कोड:' : 'Standard Coding:'}</span>
+                      <span className="font-semibold">Standard Coding:</span>
                       <span className="font-mono text-[10px]">{rec.coding.system.includes('snomed') ? 'SNOMED CT' : rec.coding.system.includes('loinc') ? 'LOINC' : 'CVX'}</span>
                     </div>
                     <div className="font-mono text-slate-800">
@@ -267,7 +262,7 @@ export default function FHIRRecordViewer() {
                 {/* Actions Bottom Bar */}
                 <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-100">
                   <span className="text-[11px] text-slate-500">
-                    {new Date(rec.date).toLocaleDateString(lang === 'mr' ? 'mr-IN' : 'en-IN', {
+                    {new Date(rec.date).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric'
@@ -309,7 +304,7 @@ export default function FHIRRecordViewer() {
           {/* Records List Column */}
           <div className="space-y-2 lg:col-span-1">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {lang === 'mr' ? 'नोंद निवडा' : 'Select Resource'} ({filteredRecords.length})
+              Select Resource ({filteredRecords.length})
             </h3>
             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
               {filteredRecords.map((rec) => (
@@ -346,7 +341,7 @@ export default function FHIRRecordViewer() {
 
           {/* JSON Inspector Column */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-xs overflow-hidden">
               {/* Card Header */}
               <div className="p-4 border-b border-[#CFD8DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
                 <div>
@@ -369,7 +364,7 @@ export default function FHIRRecordViewer() {
                     className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 text-[#1A4B8C] hover:bg-blue-100 text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>{lang === 'mr' ? 'मानक पडताळणी' : 'Validate R4'}</span>
+                    <span>Validate R4</span>
                   </button>
 
                   <button
@@ -379,12 +374,12 @@ export default function FHIRRecordViewer() {
                     {copiedId === selectedRecord.id ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">{lang === 'mr' ? 'कॉपी झाले' : 'Copied'}</span>
+                        <span className="text-emerald-700">Copied</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>{lang === 'mr' ? 'कॉपी' : 'Copy'}</span>
+                        <span>Copy</span>
                       </>
                     )}
                   </button>
@@ -394,7 +389,7 @@ export default function FHIRRecordViewer() {
                     className="px-3 py-1.5 rounded-xl bg-[#1A4B8C] text-white hover:bg-blue-900 text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>{lang === 'mr' ? 'डाउनलोड' : 'Download'}</span>
+                    <span>Download</span>
                   </button>
                 </div>
               </div>
@@ -412,8 +407,8 @@ export default function FHIRRecordViewer() {
                   <div className="space-y-1">
                     <div className="font-bold">
                       {validationResult.valid
-                        ? (lang === 'mr' ? 'NRCES India FHIR R4 मानकांनुसार १००% वैध संसाधन' : '100% Valid per NRCES India FHIR R4 Profile')
-                        : (lang === 'mr' ? 'मानक प्रमाणीकरण त्रुटी' : 'Validation Errors Detected')}
+                        ? '100% Valid per NRCES India FHIR R4 Profile'
+                        : 'Validation Errors Detected'}
                     </div>
                     <div className="text-[11px] font-mono opacity-90">
                       Profile: {validationResult.profile}

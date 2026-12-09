@@ -5,7 +5,6 @@
 
 export interface PatientProfileModel {
   patientName: string;
-  nameMr: string;
   abhaId: string;
   aadhaarLast4: string;
   dob: string;
@@ -22,19 +21,18 @@ export interface PatientProfileModel {
 
 export const DEFAULT_PATIENT_PROFILE: PatientProfileModel = {
   patientName: 'Sunita Ramchandra Jadhav',
-  nameMr: 'सुनीता रामचंद्र जाधव',
   abhaId: '14-4821-9876-5432',
   aadhaarLast4: '4821',
   dob: '1992-05-14',
   age: 28,
   gender: 'Female',
   bloodGroup: 'B+',
-  village: 'Tapola',
-  block: 'Mahabaleshwar',
-  district: 'Satara',
+  village: 'Greenfield',
+  block: 'North Block',
+  district: 'Central District',
   phone: '+91 98220 12345',
   conditions: ['Antenatal 2nd Trimester', 'Mild Anemia'],
-  qrPayload: 'https://healthway.gov.in/phr/14-4821-9876-5432',
+  qrPayload: 'https://healthway.example.org/phr/14-4821-9876-5432',
 };
 
 export interface UpcomingAppointment {
@@ -55,7 +53,7 @@ export const INITIAL_UPCOMING_APPOINTMENTS: UpcomingAppointment[] = [
     id: 'APT-01',
     doctorName: 'Dr. Deshmukh',
     doctorId: 'DOC-01',
-    facilityName: 'CHC Wai',
+    facilityName: 'CHC West',
     facilityId: 'FAC003',
     date: '2026-09-15',
     slot: '10:30 AM',
@@ -82,7 +80,7 @@ export const INITIAL_ACTIVE_PRESCRIPTIONS: ActivePrescription[] = [
     dosage: '1 tablet thrice daily',
     daysRemaining: 3,
     doctorName: 'Dr. Deshmukh',
-    facility: 'CHC Wai',
+    facility: 'CHC West',
     prescribedDate: '2026-09-05',
   },
   {
@@ -91,7 +89,7 @@ export const INITIAL_ACTIVE_PRESCRIPTIONS: ActivePrescription[] = [
     dosage: '1 capsule twice daily',
     daysRemaining: 5,
     doctorName: 'Dr. Deshmukh',
-    facility: 'CHC Wai',
+    facility: 'CHC West',
     prescribedDate: '2026-09-04',
   },
 ];
@@ -173,7 +171,6 @@ export type PhrCategory =
 export interface PhrDocumentRecord {
   id: string;
   title: string;
-  titleMr: string;
   category: PhrCategory;
   date: string;
   year: number;
@@ -191,11 +188,10 @@ export const INITIAL_PHR_DOCUMENTS: PhrDocumentRecord[] = [
   {
     id: 'REC-001',
     title: 'Discharge Summary - Normal Delivery',
-    titleMr: 'डिस्चार्ज सारांश - सामान्य प्रसूती',
     category: 'DISCHARGE_SUMMARY',
     date: '2026-08-20',
     year: 2026,
-    facility: 'District Hospital Satara',
+    facility: 'Central District Hospital',
     doctor: 'Dr. V. M. Kulkarni',
     checksumSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     signedBy: 'ABDM-M3-GATEWAY',
@@ -205,11 +201,10 @@ export const INITIAL_PHR_DOCUMENTS: PhrDocumentRecord[] = [
   {
     id: 'DOC-ABDM-01',
     title: 'Complete Blood Count (CBC) & Hb Test',
-    titleMr: 'रक्त तपासणी अहवाल (सीबीसी व हिमोग्लोबिन)',
     category: 'LAB_REPORT',
     date: '2026-09-02',
     year: 2026,
-    facility: 'CHC Wai Laboratory',
+    facility: 'CHC West Laboratory',
     doctor: 'Dr. A. R. Deshmukh',
     checksumSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     signedBy: 'ABDM-M3-GATEWAY',
@@ -224,11 +219,10 @@ export const INITIAL_PHR_DOCUMENTS: PhrDocumentRecord[] = [
   {
     id: 'PHR-DOC-001',
     title: 'Antenatal Care Digital Prescription',
-    titleMr: 'प्रसूतीपूर्व तपासणी डिजिटल प्रिस्क्रिप्शन',
     category: 'PRESCRIPTION',
     date: '2026-09-05',
     year: 2026,
-    facility: 'Sub-Centre Tapola',
+    facility: 'Sub-Centre North',
     doctor: 'Dr. A. R. Deshmukh',
     checksumSha256: 'a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0',
     signedBy: 'ABDM-M3-GATEWAY',
@@ -243,11 +237,10 @@ export const INITIAL_PHR_DOCUMENTS: PhrDocumentRecord[] = [
   {
     id: 'IMM-2026-01',
     title: 'Tetanus Toxoid (TT) & UIP Immunization Card',
-    titleMr: 'धनुर्वात व राष्ट्रीय लसीकरण प्रमाणपत्र',
     category: 'IMMUNIZATION_RECORD',
     date: '2026-07-14',
     year: 2026,
-    facility: 'Sub-Centre Tapola',
+    facility: 'Sub-Centre North',
     doctor: 'Sister Anandi Gaikwad (ANM)',
     checksumSha256: 'f8e7d6c5b4a39281701928374650192837465019283746501928374650192837',
     signedBy: 'ABDM-M3-GATEWAY',
@@ -257,11 +250,10 @@ export const INITIAL_PHR_DOCUMENTS: PhrDocumentRecord[] = [
   {
     id: 'REC-2025-09',
     title: 'Antenatal Ultrasound Screening Report',
-    titleMr: 'सोनोग्राफी तपासणी अहवाल (२०२५)',
     category: 'LAB_REPORT',
     date: '2025-11-10',
     year: 2025,
-    facility: 'District Hospital Satara',
+    facility: 'Central District Hospital',
     doctor: 'Dr. S. P. Patil',
     checksumSha256: '7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c',
     signedBy: 'ABDM-M3-GATEWAY',

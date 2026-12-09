@@ -26,7 +26,7 @@ describe('Tier 4: Workload Journey 4 — Telemedicine Consultation with ABDM Pre
       patientAbhaId: abhaId,
       doctorId: 'DOC-DESHMUKH-01',
       doctorName: 'Dr. Deshmukh',
-      facilityId: 'FAC005', // PHC Mahabaleshwar
+      facilityId: 'FAC005', // PHC North
       scheduledTime: '2026-09-07T10:30:00Z',
       channel: 'VIDEO_TELECONSULTATION',
       status: 'CONFIRMED',
@@ -59,7 +59,7 @@ describe('Tier 4: Workload Journey 4 — Telemedicine Consultation with ABDM Pre
     monitorBandwidth(800);
     expect(connectionMode).toBe('HD_VIDEO');
 
-    // Network drops in rural Ghat area to 95 Kbps
+    // Network drops in rural highland area to 95 Kbps
     monitorBandwidth(95);
     expect(connectionMode).toBe('AUDIO_ONLY_FALLBACK');
   });
@@ -88,7 +88,7 @@ describe('Tier 4: Workload Journey 4 — Telemedicine Consultation with ABDM Pre
           priority: 'URGENT',
         },
       ],
-      doctorSignature: 'MCI-MH-2015-09871',
+      doctorSignature: 'MCI-HW-2015-09871',
     };
 
     await storage.saveItem('triage_drafts', clinicalConsultNote.noteId, clinicalConsultNote);

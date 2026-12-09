@@ -13,11 +13,11 @@ describe('Tier 4: Workload Journey 5 — Epidemic Outbreak Response & Resource M
     storage = new MockStorageService();
   });
 
-  it('Step 1: District Health Officer detects vector-borne Dengue surge in Karad Taluka', () => {
+  it('Step 1: District Health Officer detects vector-borne Dengue surge in South Block', () => {
     const diseaseSurveillance = {
       disease: 'Dengue',
-      taluka: 'Karad',
-      facilityId: 'FAC002', // Sub-District Hospital Karad
+      block: 'South Block',
+      facilityId: 'FAC002', // Sub-District Hospital South
       activeFeverCases: 42,
       ns1Positives: 18,
       baselineWeeklyCases: 4,
@@ -31,14 +31,14 @@ describe('Tier 4: Workload Journey 5 — Epidemic Outbreak Response & Resource M
     const severity = getSeverity(42);
     expect(severity).toBe('ALERT');
 
-    const sdhKarad = DISTRICT_FACILITIES.find(f => f.id === 'FAC002')!;
-    expect(sdhKarad.block).toBe('Karad');
+    const sdhSouth = DISTRICT_FACILITIES.find(f => f.id === 'FAC002')!;
+    expect(sdhSouth.block).toBe('South Block');
   });
 
   it('Step 3: District Admin dispatches emergency indent for 500 NS1 test kits and IV Fluids', async () => {
     const emergencyIndent = {
       indentId: `IND-EMERG-DENGUE-${Date.now()}`,
-      destinationWarehouse: 'Central Medical Stores Organization (CMSO) Pune',
+      destinationWarehouse: 'Central Medical Stores Organization (CMSO)',
       requestingFacilityId: 'FAC002',
       urgency: 'CRITICAL_EMERGENCY',
       items: [
@@ -55,31 +55,30 @@ describe('Tier 4: Workload Journey 5 — Epidemic Outbreak Response & Resource M
     expect(saved?.items.length).toBe(3);
   });
 
-  it('Step 4: Admin broadcasts multilingual mobile advisory to all 45 ASHA workers in Karad block', () => {
+  it('Step 4: Admin broadcasts mobile advisory to all 45 ASHA workers in South Block', () => {
     const broadcastAlert = {
       senderRole: 'District Admin',
-      targetBlock: 'Karad',
+      targetBlock: 'South Block',
       totalAshasTargeted: 45,
       deliveryStatus: 'PUSH_BROADCAST_SENT',
       messages: {
-        en: 'URGENT: Dengue containment drive active in Karad. Inspect standing water & log febrile patients.',
-        mr: 'तातडीचे: कराड तालुक्यात डेंग्यू प्रतिबंध मोहीम सुरू. साठलेले पाणी तपासा व ताप असलेल्या रुग्णांची नोंद करा.',
+        en: 'URGENT: Dengue containment drive active in South Block. Inspect standing water & log febrile patients.',
       },
     };
     expect(broadcastAlert.totalAshasTargeted).toBe(45);
     expect(broadcastAlert.deliveryStatus).toBe('PUSH_BROADCAST_SENT');
-    expect(broadcastAlert.messages.mr).toContain('डेंग्यू प्रतिबंध');
+    expect(broadcastAlert.messages.en).toContain('Dengue containment');
   });
 
   it('Step 5: District Epidemiological Index updates and syncs monthly HMIS Form-6 epidemic report', async () => {
     const hmisReport = {
       formNumber: 'HMIS Form 6',
       reportingMonth: '2026-09',
-      district: 'Satara',
+      district: 'Central District',
       reportedOutbreaks: [
         {
           disease: 'Dengue',
-          taluka: 'Karad',
+          block: 'South Block',
           attackRatePercent: 0.12,
           caseFatalityRatePercent: 0.0,
           containmentStatus: 'ACTIVE_INTERVENTION',

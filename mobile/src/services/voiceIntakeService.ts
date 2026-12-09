@@ -17,29 +17,19 @@ export interface ExtractedClinicalEntities {
 }
 
 export const CLINICAL_KEYWORD_PATTERNS: Record<string, RegExp[]> = {
-  FEVER: [/ताप/i, /बुखार/i, /fever/i, /temperature/i, /कणकण/i],
-  COUGH: [/खोकला/i, /खांसी/i, /cough/i, /कफ/i],
-  HEADACHE: [/डोकेदुखी/i, /डोके/i, /सिर दर्द/i, /सिरदर्द/i, /headache/i],
-  DIZZINESS: [/चक्कर/i, /चक्कर आना/i, /dizziness/i, /vertigo/i],
-  CHEST_PAIN: [/छातीत कळ/i, /छातीत दुखणे/i, /छाती/i, /सीने में दर्द/i, /chest pain/i],
-  DYSPNEA: [/श्वास/i, /धाप/i, /दम/i, /सांस लेने/i, /breathless/i, /dyspnea/i],
-  ABDOMINAL_PAIN: [/पोटात दुखणे/i, /पोटात कळ/i, /पोट/i, /पेट दर्द/i, /abdominal pain/i, /stomach/i],
-  VOMITING: [/उलटी/i, /उल्टी/i, /vomit/i, /nausea/i, /मळमळ/i],
-  BLEEDING: [/रक्तस्त्राव/i, /रक्त/i, /खून/i, /bleeding/i, /hemorrhage/i],
-  PREGNANCY_DANGER: [/गर्भवती/i, /गरोदर/i, /गर्भावस्था/i, /pregnant/i, /labor/i, /पाणी जाणे/i],
+  FEVER: [/fever/i, /temperature/i, /pyrexia/i, /chills/i],
+  COUGH: [/cough/i, /sputum/i, /phlegm/i],
+  HEADACHE: [/headache/i, /migraine/i],
+  DIZZINESS: [/dizziness/i, /vertigo/i, /dizzy/i],
+  CHEST_PAIN: [/chest pain/i, /chest tightness/i, /angina/i],
+  DYSPNEA: [/breathless/i, /dyspnea/i, /shortness of breath/i, /wheezing/i],
+  ABDOMINAL_PAIN: [/abdominal pain/i, /stomach/i, /belly pain/i],
+  VOMITING: [/vomit/i, /nausea/i],
+  BLEEDING: [/bleeding/i, /hemorrhage/i],
+  PREGNANCY_DANGER: [/pregnant/i, /labor/i, /pregnancy/i],
 };
 
-export const SAMPLE_CLINICAL_VOICE_CORPUS: Record<'mr' | 'hi' | 'en', string[]> = {
-  mr: [
-    'रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे',
-    'रुग्णाला चक्कर येत असून तीव्र डोकेदुखी आहे',
-    'गर्भवती महिलेला पोटात असह्य कळ येत आहे आणि रक्तस्त्राव होत आहे',
-  ],
-  hi: [
-    'मरीज को सिर दर्द और चक्कर आ रहे हैं',
-    'मरीज को तीन दिनों से तेज बुखार और खांसी है',
-    'सांस लेने में बहुत तकलीफ हो रही है और सीने में दर्द है',
-  ],
+export const SAMPLE_CLINICAL_VOICE_CORPUS: Record<'en', string[]> = {
   en: [
     'Patient has had high fever and severe cough for two days',
     'Patient is experiencing acute chest pain and breathlessness',
@@ -76,17 +66,17 @@ export function extractClinicalEntities(text: string): ExtractedClinicalEntities
 
   // Parse duration
   let duration = 'Unknown';
-  if (/दोन दिवस|दो दिन|two days|2 days/i.test(normalized)) {
+  if (/two days|2 days/i.test(normalized)) {
     duration = '2 days';
-  } else if (/तीन दिवस|तीन दिन|three days|3 days/i.test(normalized)) {
+  } else if (/three days|3 days/i.test(normalized)) {
     duration = '3 days';
-  } else if (/कालपासून|कल से|since yesterday|1 day/i.test(normalized)) {
+  } else if (/since yesterday|1 day/i.test(normalized)) {
     duration = '1 day';
-  } else if (/अचानक|sudden/i.test(normalized)) {
+  } else if (/sudden/i.test(normalized)) {
     duration = 'Sudden (< 1 hr)';
-  } else if (/आठवडा|हफ्ता|week/i.test(normalized)) {
+  } else if (/week/i.test(normalized)) {
     duration = '1 week';
-  } else if (/तास|घंटे|hours/i.test(normalized)) {
+  } else if (/hours/i.test(normalized)) {
     duration = 'Few hours';
   }
 

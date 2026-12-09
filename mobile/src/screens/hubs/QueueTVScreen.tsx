@@ -1,6 +1,6 @@
 /**
  * HealthWay Waiting Room TV Display & Audio Chime
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Complies with PROJECT.md Feature 16 & Tier 1/4 tests
  */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -19,14 +19,12 @@ import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
 import { AppIcon } from '../../theme/icons';
 import { Badge } from '../../components/Badge';
-import { useLanguage } from '../../context/LanguageContext';
 import { QueueToken } from '../../types/queue';
 import { INITIAL_QUEUE_TOKENS } from '../../data/mockQueue';
 
 export const QueueTVScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
-  const { language, setLanguage } = useLanguage();
 
   const [tokens, setTokens] = useState<QueueToken[]>(INITIAL_QUEUE_TOKENS);
   const [currentTime, setCurrentTime] = useState<string>('');
@@ -87,22 +85,10 @@ export const QueueTVScreen: React.FC = () => {
 
       try {
         Speech.stop();
-        let phrase = '';
-        let langCode = 'en-IN';
-
-        if (language === 'mr') {
-          phrase = `टोकन क्रमांक ${token.tokenNumber}, ${token.patientName}, कृपया ओपीडी कक्ष २ मध्ये यावे.`;
-          langCode = 'mr-IN';
-        } else if (language === 'hi') {
-          phrase = `टोकन नंबर ${token.tokenNumber}, ${token.patientName}, कृपया ओपीडी कक्ष २ में जाएं.`;
-          langCode = 'hi-IN';
-        } else {
-          phrase = `Token Number ${token.tokenNumber}, ${token.patientName}, please proceed to OPD Room 2.`;
-          langCode = 'en-IN';
-        }
+        const phrase = `Token Number ${token.tokenNumber}, ${token.patientName}, please proceed to OPD Room 2.`;
 
         Speech.speak(phrase, {
-          language: langCode,
+          language: 'en-IN',
           rate: 0.85,
           pitch: 1.0,
         });
@@ -110,7 +96,7 @@ export const QueueTVScreen: React.FC = () => {
         console.warn('Speech callout error', err);
       }
     },
-    [language, isMuted]
+    [isMuted]
   );
 
   // Trigger announcement when active token changes
@@ -144,7 +130,7 @@ export const QueueTVScreen: React.FC = () => {
       id: `TOK-EMG-${Date.now()}`,
       tokenNumber: `EMG-${Math.floor(10 + Math.random() * 90)}`,
       patientId: `PT-EMG-${Date.now().toString().slice(-4)}`,
-      patientName: language === 'mr' ? 'पूजा गायकवाड (तातडीची दुर्घटना)' : 'Pooja Gaikwad (Acute Trauma)',
+      patientName: 'Pooja Gaikwad (Acute Trauma)',
       department: 'Casualty / Emergency',
       healthCenterId: 'FAC001',
       priority: 'emergency',
@@ -168,17 +154,11 @@ export const QueueTVScreen: React.FC = () => {
       <View style={styles.tvHeader}>
         <View style={styles.headerTitleWrap}>
           <View style={styles.emblemBadge}>
-            <Text style={styles.emblemText}>MH</Text>
+            <Text style={styles.emblemText}>HW</Text>
           </View>
           <View>
-            <Text style={styles.hospitalTitle}>
-              {language === 'mr' ? 'जिल्हा रुग्णालय सातारा' : 'DISTRICT HOSPITAL SATARA'}
-            </Text>
-            <Text style={styles.subTitle}>
-              {language === 'mr'
-                ? 'ओपीडी प्रतीक्षा कक्ष डिजिटल डिस्प्ले · कक्ष २'
-                : 'OPD WAITING HALL DISPLAY · ROOM 2'}
-            </Text>
+            <Text style={styles.hospitalTitle}>CENTRAL DISTRICT HOSPITAL</Text>
+            <Text style={styles.subTitle}>OPD WAITING HALL DISPLAY · ROOM 2</Text>
           </View>
         </View>
 
@@ -216,9 +196,7 @@ export const QueueTVScreen: React.FC = () => {
         <View style={styles.emergencyBanner}>
           <AppIcon name="alertTriangle" size={20} color="#F87171" />
           <Text style={styles.emergencyBannerText}>
-            {language === 'mr'
-              ? 'तातडीचे आपत्कालीन टोकन सक्रिय - प्राधान्य सेवा'
-              : 'CRITICAL CODE-RED CASUALTY ALERT: PRIORITY ATTENTION'}
+            CRITICAL CODE-RED CASUALTY ALERT: PRIORITY ATTENTION
           </Text>
         </View>
       )}
@@ -234,13 +212,7 @@ export const QueueTVScreen: React.FC = () => {
           <View style={styles.servingHeader}>
             <Badge
               label={
-                activeToken?.status === 'IN_CONSULTATION'
-                  ? language === 'mr'
-                    ? 'सध्या सुरू'
-                    : 'NOW SERVING'
-                  : language === 'mr'
-                  ? 'पुढील रुग्ण'
-                  : 'NEXT IN LINE'
+                activeToken?.status === 'IN_CONSULTATION' ? 'NOW SERVING' : 'NEXT IN LINE'
               }
               variant={isEmergency ? 'danger' : 'accent'}
               size="md"
@@ -266,11 +238,7 @@ export const QueueTVScreen: React.FC = () => {
               {/* Room Callout Banner */}
               <View style={styles.roomCalloutWrap}>
                 <AppIcon name="chevronRight" size={18} color="#38BDF8" />
-                <Text style={styles.roomCalloutText}>
-                  {language === 'mr'
-                    ? 'कृपया ओपीडी कक्ष २ मध्ये प्रवेश करावा'
-                    : 'PLEASE PROCEED TO OPD ROOM 2'}
-                </Text>
+                <Text style={styles.roomCalloutText}>PLEASE PROCEED TO OPD ROOM 2</Text>
               </View>
 
               {/* Voice Chime Replay Button */}
@@ -280,25 +248,19 @@ export const QueueTVScreen: React.FC = () => {
                 activeOpacity={0.8}
               >
                 <AppIcon name="volumeHigh" size={16} color={colors.white} />
-                <Text style={styles.replayChimeText}>
-                  {language === 'mr' ? 'पुन्हा पुकारा (Chime)' : 'Re-announce Audio Chime'}
-                </Text>
+                <Text style={styles.replayChimeText}>Re-announce Audio Chime</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.noServingWrap}>
-              <Text style={styles.noServingText}>
-                {language === 'mr' ? 'कोणतेही टोकन सक्रिय नाही' : 'No patient currently called'}
-              </Text>
+              <Text style={styles.noServingText}>No patient currently called</Text>
             </View>
           )}
         </Animated.View>
 
         {/* UPCOMING / NEXT IN LINE PANEL */}
         <View style={styles.upcomingSection}>
-          <Text style={styles.upcomingHeading}>
-            {language === 'mr' ? 'पुढील रांगेतील रुग्ण' : 'NEXT IN LINE (UPCOMING QUEUE)'}
-          </Text>
+          <Text style={styles.upcomingHeading}>NEXT IN LINE (UPCOMING QUEUE)</Text>
 
           {upcomingTokens.length > 0 ? (
             <View style={styles.upcomingGrid}>
@@ -344,13 +306,11 @@ export const QueueTVScreen: React.FC = () => {
               })}
             </View>
           ) : (
-            <Text style={styles.noUpcomingText}>
-              {language === 'mr' ? 'रांगेत इतर रुग्ण नाहीत' : 'No further waiting patients'}
-            </Text>
+            <Text style={styles.noUpcomingText}>No further waiting patients</Text>
           )}
         </View>
 
-        {/* KIOSK CONTROLS (Doctor / Evaluator Simulation) */}
+        {/* KIOSK CONTROLS */}
         <View style={styles.kioskControls}>
           <TouchableOpacity
             style={[styles.kioskBtn, { backgroundColor: colors.primary.saffron }]}
@@ -358,9 +318,7 @@ export const QueueTVScreen: React.FC = () => {
             activeOpacity={0.85}
           >
             <AppIcon name="chevronRight" size={18} color={colors.white} />
-            <Text style={styles.kioskBtnText}>
-              {language === 'mr' ? 'पुढील टोकन बोलवा' : 'Call Next Token'}
-            </Text>
+            <Text style={styles.kioskBtnText}>Call Next Token</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -369,9 +327,7 @@ export const QueueTVScreen: React.FC = () => {
             activeOpacity={0.85}
           >
             <AppIcon name="siren" size={18} color={colors.white} />
-            <Text style={styles.kioskBtnText}>
-              {language === 'mr' ? 'तातडीचे रुग्ण सिम्युलेशन' : 'Simulate Code-Red'}
-            </Text>
+            <Text style={styles.kioskBtnText}>Simulate Code-Red</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

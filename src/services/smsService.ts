@@ -5,15 +5,15 @@ export interface SmsDispatchRecord {
   recipientRole: 'PATIENT' | 'ASHA' | 'DOCTOR' | 'HOSPITAL';
   channel: 'SMS' | 'WHATSAPP';
   messageText: string;
-  language: 'mr' | 'en';
+  language: 'en';
   status: 'DELIVERED' | 'SENT' | 'FAILED';
   timestamp: string;
   deliveryLatencyMs: number;
-  templateType: 
-    | 'REFERRAL_CREATED' 
-    | 'REFERRAL_OVERDUE_ALERT' 
-    | 'AMBULANCE_DISPATCH' 
-    | 'TEST_ORDER_CREATED' 
+  templateType:
+    | 'REFERRAL_CREATED'
+    | 'REFERRAL_OVERDUE_ALERT'
+    | 'AMBULANCE_DISPATCH'
+    | 'TEST_ORDER_CREATED'
     | 'TEST_RESULT_READY'
     | 'CRITICAL_VALUE_ALERT';
 }
@@ -54,11 +54,9 @@ class SmsService {
     referralToken: string,
     targetHospital: string,
     ambulanceDetails?: string,
-    lang: 'mr' | 'en' = 'mr'
+    _lang: string = 'en'
   ): SmsDispatchRecord {
-    const text = lang === 'mr'
-      ? `महाराष्ट्र शासन आरोग्य विभाग: ${patientName} यांचा रेफरल टोकन ${referralToken} तयार झाला आहे. रुग्णालय: ${targetHospital}.${ambulanceDetails ? ` रुग्णवाहिका: ${ambulanceDetails}.` : ''} १०८/१०४ मोफत मदत.`
-      : `Govt of Maharashtra Health Dept: Referral token ${referralToken} generated for ${patientName}. Hospital: ${targetHospital}.${ambulanceDetails ? ` Transport: ${ambulanceDetails}.` : ''} Helpline 108/104.`;
+    const text = `HealthWay Care Network: Referral token ${referralToken} generated for ${patientName}. Hospital: ${targetHospital}.${ambulanceDetails ? ` Transport: ${ambulanceDetails}.` : ''} Helpline 108/104.`;
 
     const record: SmsDispatchRecord = {
       id: `SMS-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -67,7 +65,7 @@ class SmsService {
       recipientRole: 'PATIENT',
       channel: 'SMS',
       messageText: text,
-      language: lang,
+      language: 'en',
       status: 'DELIVERED',
       timestamp: new Date().toLocaleTimeString(),
       deliveryLatencyMs: Math.floor(400 + Math.random() * 600),
@@ -85,11 +83,9 @@ class SmsService {
     patientName: string,
     referralToken: string,
     urgency: string,
-    lang: 'mr' | 'en' = 'mr'
+    _lang: string = 'en'
   ): SmsDispatchRecord {
-    const text = lang === 'mr'
-      ? `आशा अलर्ट (तातडीचे): ${ashaName}, रुग्ण ${patientName} यांचा आपत्कालीन रेफरल (${urgency}) टोकन ${referralToken} तयार झाला आहे. कृपया त्वरित सोबत जा व समन्वय करा.`
-      : `ASHA ALERT (URGENT): ${ashaName}, urgent referral (${urgency}) token ${referralToken} issued for patient ${patientName}. Please escort/coordinate immediately.`;
+    const text = `ASHA ALERT (URGENT): ${ashaName}, urgent referral (${urgency}) token ${referralToken} issued for patient ${patientName}. Please escort/coordinate immediately.`;
 
     const record: SmsDispatchRecord = {
       id: `SMS-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -98,7 +94,7 @@ class SmsService {
       recipientRole: 'ASHA',
       channel: 'SMS',
       messageText: text,
-      language: lang,
+      language: 'en',
       status: 'DELIVERED',
       timestamp: new Date().toLocaleTimeString(),
       deliveryLatencyMs: 380,
@@ -115,11 +111,9 @@ class SmsService {
     patientName: string,
     testNames: string,
     barcode: string,
-    lang: 'mr' | 'en' = 'mr'
+    _lang: string = 'en'
   ): SmsDispatchRecord {
-    const text = lang === 'mr'
-      ? `महाराष्ट्र आरोग्य सेतू: ${patientName} यांचा लॅब अहवाल (${testNames}) तयार असून ABHA रेकॉर्डमध्ये अपलोड झाला आहे. बारकोड: ${barcode}.`
-      : `Govt HealthWay: Diagnostic report (${testNames}) for ${patientName} is verified and synced to ABHA record. Barcode: ${barcode}.`;
+    const text = `HealthWay: Diagnostic report (${testNames}) for ${patientName} is verified and synced to ABHA record. Barcode: ${barcode}.`;
 
     const record: SmsDispatchRecord = {
       id: `SMS-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -128,7 +122,7 @@ class SmsService {
       recipientRole: 'PATIENT',
       channel: 'SMS',
       messageText: text,
-      language: lang,
+      language: 'en',
       status: 'DELIVERED',
       timestamp: new Date().toLocaleTimeString(),
       deliveryLatencyMs: 520,

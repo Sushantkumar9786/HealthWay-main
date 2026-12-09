@@ -15,11 +15,8 @@ export interface GpsCoordinates {
   longitude: number;
   accuracyMeters?: number;
   villageEn?: string;
-  villageMr?: string;
-  talukaEn?: string;
-  talukaMr?: string;
+  blockEn?: string;
   districtEn?: string;
-  districtMr?: string;
 }
 
 export interface AmbulanceDispatchUnit {
@@ -45,7 +42,6 @@ export interface AmbulanceDispatchUnit {
 export interface EmergencyPreArrivalAlert {
   alertId: string;
   destinationHospitalEn: string;
-  destinationHospitalMr?: string;
   casualtyDeskPhone: string;
   traumaLevel: 'Level 1' | 'Level 2' | 'Level 3';
   patientAbhaId?: string;

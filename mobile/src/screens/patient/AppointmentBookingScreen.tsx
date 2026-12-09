@@ -21,7 +21,6 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { storageEngine } from '../../storage/storageEngine';
 import { DISTRICT_FACILITIES, FacilityInfo } from '../../data/facilitiesData';
@@ -80,14 +79,13 @@ const TIME_SLOTS_MASTER = [
 
 export const AppointmentBookingScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { language } = useLanguage();
   const { session } = useAuth();
 
   // Wizard Steps: 1: Facility -> 2: Doctor -> 3: Slot -> 4: Review
   const [step, setStep] = useState<number>(1);
 
   // Step 1: Facility Selection (F23-1)
-  const [selectedFacility, setSelectedFacility] = useState<FacilityInfo>(DISTRICT_FACILITIES[2]); // CHC Wai
+  const [selectedFacility, setSelectedFacility] = useState<FacilityInfo>(DISTRICT_FACILITIES[2]); // CHC West
   const [facilitySearch, setFacilitySearch] = useState('');
   const [facilityTypeFilter, setFacilityTypeFilter] = useState<'ALL' | 'District Hospital' | 'CHC' | 'PHC'>('ALL');
 
@@ -196,8 +194,8 @@ export const AppointmentBookingScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'डॉक्टरांची वेळ नोंदणी' : 'Book Appointment'}
-        subtitle="Satara District Public Health Facilities"
+        title="Book Appointment"
+        subtitle="Regional Public Health Facilities"
         showBack={true}
         onBack={() => {
           if (step > 1) setStep(step - 1);

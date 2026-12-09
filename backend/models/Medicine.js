@@ -1,6 +1,6 @@
 /**
  * Medicine Master Schema & Model (Backend Spec)
- * Essential Drugs List (EDL) - Government of Maharashtra & NHM
+ * Essential Drugs List (EDL) - HealthWay Care Network
  */
 
 const MedicineCategories = [
@@ -16,7 +16,6 @@ const MedicineCategories = [
 const MedicineSchemaDefinition = {
   medicineId: { type: String, required: true, unique: true, index: true },
   nameEn: { type: String, required: true, index: true },
-  nameMr: { type: String, required: true },
   genericName: { type: String, required: true, index: true },
   category: { type: String, enum: MedicineCategories, required: true, index: true },
   form: { type: String, enum: ['Tablet', 'Capsule', 'Syrup', 'Injection', 'Sachet', 'Drops', 'Ampoules', 'Vials'], required: true },

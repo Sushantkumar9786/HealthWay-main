@@ -1,6 +1,6 @@
 /**
- * HealthWay - Emergency 108 Dispatch & Telemetry Express Routes (Demand 12)
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Emergency 108 Dispatch & Telemetry Express Routes
+ * Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -26,14 +26,14 @@ router.post('/dispatch', (req, res) => {
     patient: patient || {
       name: 'Sunita Ramchandra Jadhav',
       phone: '+91 98220 12345',
-      abhaId: 'MH-PN-24-00000001',
+      abhaId: 'HW-24-00000001',
       category: 'Maternal Labor Crisis'
     },
     status: 'DISPATCHED',
     ambulance: {
-      vehicleId: 'MH-12-HE-1080',
+      vehicleId: 'AMB-1080',
       vehicleType: 'Basic Life Support (BLS)',
-      driverName: 'Santosh Vitthal Shinde (संतोष शिंदे)',
+      driverName: 'Santosh Vitthal Shinde',
       driverPhone: '+91 98220 10801',
       paramedicName: 'Ramesh Patil (EMT Certified)',
       equipment: {
@@ -45,14 +45,12 @@ router.post('/dispatch', (req, res) => {
       currentLocation: {
         latitude: 18.6210,
         longitude: 74.1120,
-        landmarkEn: 'Koregaon Bhima Bypass Road (Near PHC Wagholi)',
-        landmarkMr: 'कोरेगाव भीमा बायपास (प्रा.आ. केंद्र वाघोली जवळ)'
+        landmarkEn: 'Koregaon Bypass Road (Near Wagholi Primary Health Centre)'
       },
       speedKmh: 58
     },
     destinationHospital: {
-      nameEn: 'District Hospital Aundh, Pune',
-      nameMr: 'जिल्हा रुग्णालय औंध, पुणे',
+      nameEn: 'Central District Hospital',
       casualtyDeskPhone: '020-25881080',
       traumaLevel: 'Level 1',
       bedStatus: 'BED_RESERVED',
@@ -114,7 +112,7 @@ router.get('/track/:emergencyId', (req, res) => {
     emergencyId,
     status: 'EN_ROUTE',
     ambulance: {
-      vehicleId: 'MH-12-HE-1080',
+      vehicleId: 'AMB-1080',
       vehicleType: 'Basic Life Support (BLS)',
       driverName: 'Santosh Vitthal Shinde',
       driverPhone: '+91 98220 10801',
@@ -122,12 +120,12 @@ router.get('/track/:emergencyId', (req, res) => {
       currentLocation: {
         latitude: 18.6210,
         longitude: 74.1120,
-        landmarkEn: 'Koregaon Bhima Bypass Road'
+        landmarkEn: 'Koregaon Bypass Road'
       },
       speedKmh: 56
     },
     destinationHospital: {
-      nameEn: 'District Hospital Aundh, Pune',
+      nameEn: 'Central District Hospital',
       casualtyDeskPhone: '020-25881080',
       bedStatus: 'BED_RESERVED'
     },
@@ -162,14 +160,14 @@ router.post('/cancel/:emergencyId', (req, res) => {
 
 /**
  * GET /api/emergency/contacts
- * Returns official Maharashtra Government emergency helplines
+ * Returns HealthWay emergency helplines
  */
 router.get('/contacts', (req, res) => {
   res.json({
     success: true,
     helplines: [
-      { number: '108', service: 'Ambulance Emergency Response', agency: 'Govt of Maharashtra / MEMS' },
-      { number: '100', service: 'Police Control Room', agency: 'Maharashtra Police' },
+      { number: '108', service: 'Ambulance Emergency Response', agency: 'HealthWay Emergency Medical Services' },
+      { number: '100', service: 'Police Control Room', agency: 'Emergency Police Dispatch' },
       { number: '101', service: 'Fire Brigade', agency: 'Fire and Rescue Services' },
       { number: '181', service: 'Women Helpline', agency: 'Women & Child Development Dept' },
       { number: '1098', service: 'Child Helpline', agency: 'Childline India Foundation' },

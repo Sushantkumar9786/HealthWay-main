@@ -35,7 +35,6 @@ import {
   MOCK_DISTRICT_DATA,
   AlertItem
 } from '../../services/dashboardService';
-import { useLanguage } from '../../context/LanguageContext';
 import FacilityCard from './FacilityCard';
 import MetricChart from './MetricChart';
 import AlertsPanel from './AlertsPanel';
@@ -48,7 +47,6 @@ interface DistrictDashboardProps {
 }
 
 export default function DistrictDashboard({ onExportReport }: DistrictDashboardProps) {
-  const { lang } = useLanguage();
   const [data, setData] = useState<DistrictData>(() => MOCK_DISTRICT_DATA);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -104,13 +102,13 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
           alerts.push({
             ...al,
             facilityId: fac.id,
-            facilityName: lang === 'mr' ? fac.nameMr : fac.name
+            facilityName: fac.name
           });
         });
       }
     });
     return alerts;
-  }, [enrichedFacilities, lang]);
+  }, [enrichedFacilities]);
 
   // Critical and below average facilities (Grade F or D)
   const criticalFacilities = useMemo(() => {
@@ -135,7 +133,6 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         const matchesSearch = 
           searchQuery.trim() === '' ||
           fac.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          fac.nameMr.toLowerCase().includes(searchQuery.toLowerCase()) ||
           fac.inCharge.toLowerCase().includes(searchQuery.toLowerCase()) ||
           fac.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
           fac.block.toLowerCase().includes(searchQuery.toLowerCase());
@@ -164,7 +161,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
     <div className="space-y-6">
       
       {/* 1. District Overview Header */}
-      <div className="bg-[#1A4B8C] rounded-3xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
+      <div className="bg-[#1A4B8C] rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           
           <div className="flex items-start gap-4">
@@ -175,27 +172,25 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="bg-[#F57C00] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                  {lang === 'mr' ? data.district.stateMr : data.district.state}
+                  {data.district.state}
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-                  {lang === 'mr' ? data.district.nameMr : data.district.name}
+                  {data.district.name}
                 </h1>
               </div>
 
               <p className="text-blue-100 text-xs sm:text-sm font-medium mt-1">
-                {lang === 'mr'
-                  ? 'सार्वजनिक आरोग्य विभाग · राष्ट्रीय आरोग्य अभियान (NHM) महाराष्ट्र'
-                  : 'Directorate of Health Services · Integrated Rural Facility Command'}
+                HealthWay Regional Directorate · Integrated Facility Command
               </p>
 
               <div className="flex items-center gap-3 text-xs text-blue-200 mt-3 flex-wrap">
-                <span>{lang === 'mr' ? `लोकसंख्या: ${data.district.population.toLocaleString('en-IN')}` : `Pop: ${data.district.population.toLocaleString('en-IN')}`}</span>
+                <span>{`Pop: ${data.district.population.toLocaleString('en-IN')}`}</span>
                 <span>·</span>
-                <span>{lang === 'mr' ? `${data.district.blocks} तालुके` : `${data.district.blocks} Blocks`}</span>
+                <span>{`${data.district.blocks} Blocks`}</span>
                 <span>·</span>
-                <span>{lang === 'mr' ? `${data.district.totalFacilities} एकूण आरोग्य केंद्रे` : `${data.district.totalFacilities} Facilities`}</span>
+                <span>{`${data.district.totalFacilities} Facilities`}</span>
                 <span>·</span>
-                <span>{lang === 'mr' ? `नोडल अधिकारी: ${data.district.officerInCharge}` : `Officer: ${data.district.officerInCharge} (DHO)`}</span>
+                <span>{`Officer: ${data.district.officerInCharge}`}</span>
               </div>
             </div>
           </div>
@@ -203,7 +198,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
           <div className="flex items-center gap-3 self-start md:self-auto flex-wrap">
             <div className="text-right hidden sm:block">
               <span className="text-[11px] text-blue-200 block">
-                {lang === 'mr' ? 'माहिती अद्ययावत:' : 'Last Synced:'}
+                Last Synced:
               </span>
               <strong className="text-xs font-mono text-white">
                 {lastRefresh.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
@@ -216,7 +211,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-bold text-white transition flex items-center gap-2 disabled:opacity-60 shadow-xs"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>{isRefreshing ? (lang === 'mr' ? 'अद्ययावत करत आहे...' : 'Refreshing...') : (lang === 'mr' ? 'रीफ्रेश करा' : 'Refresh Live')}</span>
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh Live'}</span>
             </button>
 
             <button
@@ -227,7 +222,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               className="px-4 py-2.5 rounded-xl bg-white text-[#1A4B8C] hover:bg-blue-50 text-xs font-bold transition flex items-center gap-2 shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>{lang === 'mr' ? 'अहवाल मुद्रित करा' : 'Export Report'}</span>
+              <span>Export Report</span>
             </button>
           </div>
 
@@ -245,12 +240,10 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-black uppercase tracking-wider text-rose-800 bg-rose-200/80 px-2 py-0.5 rounded-md">
-                  {lang === 'mr' ? 'तातडीचा इशारा' : 'Immediate Attention Required'}
+                  Immediate Attention Required
                 </span>
                 <strong className="text-sm font-bold text-rose-950">
-                  {lang === 'mr' 
-                    ? `${criticalFacilities.length} आरोग्य केंद्रांची कामगिरी अत्यंत खालावली आहे (D किंवा F श्रेणी)` 
-                    : `${criticalFacilities.length} facilities flagged with critical/below-average performance (Grade D / F)`}
+                  {`${criticalFacilities.length} facilities flagged with critical/below-average performance (Grade D / F)`}
                 </strong>
               </div>
 
@@ -261,7 +254,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                     onClick={() => setSelectedFacility(fac)}
                     className="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-900 text-xs font-bold hover:bg-rose-100 transition flex items-center gap-1.5 shadow-2xs"
                   >
-                    <span>{lang === 'mr' ? fac.nameMr : fac.name}</span>
+                    <span>{fac.name}</span>
                     <span className="font-mono text-[11px] font-black text-rose-700">({fac.calculatedScore}/100)</span>
                   </button>
                 ))}
@@ -277,7 +270,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               }}
               className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
             >
-              <span>{lang === 'mr' ? 'गंभीर केंद्रे तपासा' : 'Review Deficits'}</span>
+              <span>Review Deficits</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -290,7 +283,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-4 shadow-sm space-y-1.5 hover:border-[#1A4B8C] transition">
           <div className="flex items-center justify-between text-[#546E7A]">
             <span className="text-[10px] font-bold uppercase tracking-wider">
-              {lang === 'mr' ? 'नोंदणीकृत नागरिक' : 'Total Enrolled'}
+              Total Enrolled
             </span>
             <Users className="w-4 h-4 text-[#1A4B8C]" />
           </div>
@@ -298,8 +291,8 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             {data.summary.totalPatients.toLocaleString('en-IN')}
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#546E7A]">{lang === 'mr' ? 'आभा प्रणालीशी संलग्न' : 'ABDM linked'}</span>
-            <span className="text-emerald-700 font-bold">{lang === 'mr' ? '+१२.४% मागील महिना' : '+12.4% vs last mo.'}</span>
+            <span className="text-[#546E7A]">ABDM linked</span>
+            <span className="text-emerald-700 font-bold">+12.4% vs last mo.</span>
           </div>
         </div>
 
@@ -307,7 +300,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-4 shadow-sm space-y-1.5 hover:border-[#1A4B8C] transition">
           <div className="flex items-center justify-between text-[#546E7A]">
             <span className="text-[10px] font-bold uppercase tracking-wider">
-              {lang === 'mr' ? 'आजच्या तपासण्या' : "Today's Consults"}
+              Today&apos;s Consults
             </span>
             <Stethoscope className="w-4 h-4 text-emerald-600" />
           </div>
@@ -315,8 +308,8 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             {data.summary.consultationsToday.toLocaleString('en-IN')}
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#546E7A]">{lang === 'mr' ? 'दैनिक ओपीडी' : 'Daily OPD'}</span>
-            <span className="text-emerald-700 font-bold">{lang === 'mr' ? '+८% कालच्या तुलनेत' : '+8% vs yesterday'}</span>
+            <span className="text-[#546E7A]">Daily OPD</span>
+            <span className="text-emerald-700 font-bold">+8% vs yesterday</span>
           </div>
         </div>
 
@@ -324,7 +317,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-4 shadow-sm space-y-1.5 hover:border-[#1A4B8C] transition">
           <div className="flex items-center justify-between text-[#546E7A]">
             <span className="text-[10px] font-bold uppercase tracking-wider">
-              {lang === 'mr' ? 'सक्रिय रेफरल्स' : 'Active Referrals'}
+              Active Referrals
             </span>
             <Activity className="w-4 h-4 text-[#F57C00]" />
           </div>
@@ -332,8 +325,8 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             {data.summary.activeReferrals}
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#546E7A]">{lang === 'mr' ? `${data.summary.pendingReferrals} प्रलंबित` : `${data.summary.pendingReferrals} in transit`}</span>
-            <span className="text-blue-700 font-bold">{lang === 'mr' ? '-५% कालच्या तुलनेत' : '-5% vs yesterday'}</span>
+            <span className="text-[#546E7A]">{`${data.summary.pendingReferrals} in transit`}</span>
+            <span className="text-blue-700 font-bold">-5% vs yesterday</span>
           </div>
         </div>
 
@@ -341,7 +334,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-4 shadow-sm space-y-1.5 hover:border-[#1A4B8C] transition">
           <div className="flex items-center justify-between text-[#546E7A]">
             <span className="text-[10px] font-bold uppercase tracking-wider">
-              {lang === 'mr' ? 'औषध तुटवडा' : 'Stockouts'}
+              Stockouts
             </span>
             <Pill className="w-4 h-4 text-rose-600" />
           </div>
@@ -349,8 +342,8 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             {data.summary.medicinesOutOfStock}
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#546E7A]">{lang === 'mr' ? 'साठा संपलेली' : 'Depleted items'}</span>
-            <span className="text-rose-700 font-bold">{lang === 'mr' ? '+३ कालच्या तुलनेत' : '+3 vs yesterday'}</span>
+            <span className="text-[#546E7A]">Depleted items</span>
+            <span className="text-rose-700 font-bold">+3 vs yesterday</span>
           </div>
         </div>
 
@@ -358,7 +351,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-4 shadow-sm space-y-1.5 hover:border-[#1A4B8C] transition">
           <div className="flex items-center justify-between text-[#546E7A]">
             <span className="text-[10px] font-bold uppercase tracking-wider">
-              {lang === 'mr' ? 'उच्च जोखीम रुग्ण' : 'High-Risk Cohort'}
+              High-Risk Cohort
             </span>
             <AlertTriangle className="w-4 h-4 text-purple-600" />
           </div>
@@ -366,8 +359,8 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             {data.summary.highRiskPatients.toLocaleString('en-IN')}
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-amber-800 font-semibold">{lang === 'mr' ? `${data.summary.overdueFollowUps} प्रलंबित` : `${data.summary.overdueFollowUps} overdue`}</span>
-            <span className="text-emerald-700 font-bold">{lang === 'mr' ? '-१८ मागील आठवडा' : '-18 vs last week'}</span>
+            <span className="text-amber-800 font-semibold">{`${data.summary.overdueFollowUps} overdue`}</span>
+            <span className="text-emerald-700 font-bold">-18 vs last week</span>
           </div>
         </div>
 
@@ -375,7 +368,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-4 shadow-sm space-y-1.5 hover:border-[#1A4B8C] transition">
           <div className="flex items-center justify-between text-[#546E7A]">
             <span className="text-[10px] font-bold uppercase tracking-wider">
-              {lang === 'mr' ? 'कर्मचारी उपस्थिती' : 'Staff Attendance'}
+              Staff Attendance
             </span>
             <CheckCircle2 className="w-4 h-4 text-blue-600" />
           </div>
@@ -383,8 +376,8 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             {data.summary.attendanceRate}%
           </div>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#546E7A]">{lang === 'mr' ? `${data.summary.staffPresent}/${data.summary.staffTotal} हजर` : `${data.summary.staffPresent}/${data.summary.staffTotal} on duty`}</span>
-            <span className="text-emerald-700 font-bold">{lang === 'mr' ? '+२.१% सरासरीपेक्षा' : '+2.1% vs avg'}</span>
+            <span className="text-[#546E7A]">{`${data.summary.staffPresent}/${data.summary.staffTotal} on duty`}</span>
+            <span className="text-emerald-700 font-bold">+2.1% vs avg</span>
           </div>
         </div>
       </div>
@@ -395,7 +388,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
           <div className="flex items-center gap-2">
             <Award className="w-4 h-4 text-[#1A4B8C]" />
             <h3 className="text-sm font-bold text-[#1C2B3A] uppercase tracking-wider">
-              {lang === 'mr' ? 'जिल्हा आरोग्य केंद्र श्रेणी वितरण (A–F Performance Grades)' : 'Facility Performance Distribution'}
+              Facility Performance Distribution
             </h3>
           </div>
 
@@ -404,7 +397,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               onClick={() => setFilterGrade('ALL')}
               className="text-xs font-bold text-[#1A4B8C] hover:underline"
             >
-              {lang === 'mr' ? 'फिल्टर काढा' : 'Clear Grade Filter'}
+              Clear Grade Filter
             </button>
           )}
         </div>
@@ -453,12 +446,12 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                     {count}
                   </span>
                   <span className="text-xs text-slate-600 ml-1.5 font-medium">
-                    {lang === 'mr' ? 'केंद्रे' : 'facilities'}
+                    facilities
                   </span>
                 </div>
 
                 <span className="text-[11px] font-semibold text-slate-700 truncate">
-                  {lang === 'mr' ? config.labelMr : config.labelEn}
+                  {config.labelEn}
                 </span>
               </button>
             );
@@ -469,11 +462,11 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
       {/* 5. Navigation View Tabs */}
       <div className="flex items-center gap-2 border-b border-[#CFD8DC] pb-2 overflow-x-auto">
         {[
-          { id: 'overview', labelEn: 'Overview & Leaderboard', labelMr: 'आढावा व क्रमवारी', icon: Layers },
-          { id: 'facilities', labelEn: `Facilities Directory (${filteredFacilities.length})`, labelMr: `सर्व केंद्रे (${filteredFacilities.length})`, icon: Hospital },
-          { id: 'attendance', labelEn: 'Staff Attendance', labelMr: 'कर्मचारी उपस्थिती', icon: Users },
-          { id: 'alerts', labelEn: `Alerts Stream (${allAlerts.length})`, labelMr: `इशारे व सूचना (${allAlerts.length})`, icon: AlertTriangle },
-          { id: 'trends', labelEn: 'Trends & Analysis', labelMr: 'कल व विश्लेषण', icon: BarChart3 }
+          { id: 'overview', labelEn: 'Overview & Leaderboard', icon: Layers },
+          { id: 'facilities', labelEn: `Facilities Directory (${filteredFacilities.length})`, icon: Hospital },
+          { id: 'attendance', labelEn: 'Staff Attendance', icon: Users },
+          { id: 'alerts', labelEn: `Alerts Stream (${allAlerts.length})`, icon: AlertTriangle },
+          { id: 'trends', labelEn: 'Trends & Analysis', icon: BarChart3 }
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -488,37 +481,11 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
-              <span>{lang === 'mr' ? tab.labelMr : tab.labelEn}</span>
+              <span>{tab.labelEn}</span>
             </button>
           );
         })}
       </div>
-
-      {/* TAB 1: OVERVIEW */}
-      {activeTab === 'overview' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <LeaderBoard
-              facilities={enrichedFacilities}
-              onSelectFacility={(fac) => setSelectedFacility(fac)}
-            />
-            <MetricChart
-              consultationTrends={data.trends.consultations}
-              referralTrends={data.trends.referrals}
-              stockAlertTrends={data.trends.stockAlerts}
-            />
-          </div>
-
-          <AlertsPanel
-            alerts={allAlerts}
-            facilities={enrichedFacilities}
-            onSelectFacility={(facId) => {
-              const f = enrichedFacilities.find((x) => x.id === facId);
-              if (f) setSelectedFacility(f);
-            }}
-          />
-        </div>
-      )}
 
       {/* TAB 1: OVERVIEW (Complete Command View) */}
       {activeTab === 'overview' && (
@@ -529,11 +496,11 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               <div className="flex items-center gap-2">
                 <Hospital className="w-4 h-4 text-[#1A4B8C]" />
                 <h3 className="text-sm font-bold text-[#1C2B3A] uppercase tracking-wider">
-                  {lang === 'mr' ? 'आरोग्य केंद्र संचलन ग्रिड' : 'Facility Command Matrix'}
+                  Facility Command Matrix
                 </h3>
               </div>
               <span className="text-xs text-[#546E7A]">
-                {lang === 'mr' ? `${filteredFacilities.length} पैकी ${enrichedFacilities.length} केंद्रे` : `Showing ${filteredFacilities.length} of ${enrichedFacilities.length} facilities`}
+                {`Showing ${filteredFacilities.length} of ${enrichedFacilities.length} facilities`}
               </span>
             </div>
 
@@ -545,7 +512,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                   <Search className="w-4 h-4 text-[#546E7A] absolute left-3.5 top-3" />
                   <input
                     type="text"
-                    placeholder={lang === 'mr' ? 'केंद्राचे नाव, तालुका, आयडी किंवा डॉक्टरांच्या नावाने शोधा...' : 'Search facility name, block, ID or in-charge...'}
+                    placeholder="Search facility name, block, ID or in-charge..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C] bg-slate-50/50"
@@ -554,7 +521,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="text-xs font-bold text-[#546E7A] whitespace-nowrap">
-                    {lang === 'mr' ? 'तालुका:' : 'Block:'}
+                    Block:
                   </span>
                   <select
                     value={filterBlock}
@@ -563,7 +530,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                   >
                     {blockOptions.map((b) => (
                       <option key={b} value={b}>
-                        {b === 'ALL' ? (lang === 'mr' ? 'सर्व तालुके (All)' : 'All Blocks') : b}
+                        {b === 'ALL' ? 'All Blocks' : b}
                       </option>
                     ))}
                   </select>
@@ -576,10 +543,10 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                     onChange={(e) => setSortBy(e.target.value as any)}
                     className="px-3 py-2 text-xs font-bold border border-[#CFD8DC] rounded-xl bg-white text-[#1C2B3A] focus:outline-none focus:border-[#1A4B8C]"
                   >
-                    <option value="score_asc">{lang === 'mr' ? 'कमी गुण पहिले (Worst First)' : 'Worst Score First'}</option>
-                    <option value="score_desc">{lang === 'mr' ? 'अधिक गुण पहिले (Best First)' : 'Best Score First'}</option>
-                    <option value="alerts">{lang === 'mr' ? 'सर्वाधिक इशारे (Most Alerts)' : 'Most Alerts'}</option>
-                    <option value="name">{lang === 'mr' ? 'नावाप्रमाणे (A-Z)' : 'Name (A-Z)'}</option>
+                    <option value="score_asc">Worst Score First</option>
+                    <option value="score_desc">Best Score First</option>
+                    <option value="alerts">Most Alerts</option>
+                    <option value="name">Name (A-Z)</option>
                   </select>
                 </div>
               </div>
@@ -588,15 +555,15 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 flex-wrap">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-bold text-[#546E7A] whitespace-nowrap mr-1">
-                    {lang === 'mr' ? 'प्रकार:' : 'Type:'}
+                    Type:
                   </span>
                   {[
-                    { id: 'ALL', labelEn: 'All Types', labelMr: 'सर्व' },
-                    { id: 'DH', labelEn: 'DH', labelMr: 'DH' },
-                    { id: 'SDH', labelEn: 'SDH', labelMr: 'SDH' },
-                    { id: 'CHC', labelEn: 'CHC', labelMr: 'CHC' },
-                    { id: 'PHC', labelEn: 'PHC', labelMr: 'PHC' },
-                    { id: 'SC', labelEn: 'SC', labelMr: 'SC' }
+                    { id: 'ALL', labelEn: 'All Types' },
+                    { id: 'DH', labelEn: 'DH' },
+                    { id: 'SDH', labelEn: 'SDH' },
+                    { id: 'CHC', labelEn: 'CHC' },
+                    { id: 'PHC', labelEn: 'PHC' },
+                    { id: 'SC', labelEn: 'SC' }
                   ].map((chip) => {
                     const isSelected = filterType === chip.id;
                     return (
@@ -610,7 +577,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                             : 'bg-slate-100 text-[#546E7A] hover:bg-slate-200 border border-[#CFD8DC]'
                         }`}
                       >
-                        {lang === 'mr' ? chip.labelMr : chip.labelEn}
+                        {chip.labelEn}
                       </button>
                     );
                   })}
@@ -618,7 +585,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
 
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-bold text-[#546E7A] whitespace-nowrap mr-1">
-                    {lang === 'mr' ? 'श्रेणी:' : 'Grade:'}
+                    Grade:
                   </span>
                   {['ALL', 'A', 'B', 'C', 'D', 'F'].map((g) => {
                     const isSelected = filterGrade === g;
@@ -633,7 +600,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                             : 'bg-slate-100 text-[#546E7A] hover:bg-slate-200 border border-[#CFD8DC]'
                         }`}
                       >
-                        {g === 'ALL' ? (lang === 'mr' ? 'सर्व' : 'All') : `Grade ${g}`}
+                        {g === 'ALL' ? 'All' : `Grade ${g}`}
                       </button>
                     );
                   })}
@@ -656,7 +623,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
               <div className="p-12 text-center bg-white rounded-2xl border border-dashed border-[#CFD8DC] space-y-2">
                 <Building2 className="w-10 h-10 text-slate-400 mx-auto" />
                 <p className="text-sm font-bold text-[#1C2B3A]">
-                  {lang === 'mr' ? 'कोणतेही आरोग्य केंद्र सापडले नाही' : 'No facilities match your search criteria'}
+                  No facilities match your search criteria
                 </p>
                 <button
                   onClick={() => {
@@ -667,7 +634,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                   }}
                   className="px-4 py-2 rounded-xl bg-[#1A4B8C] text-white text-xs font-bold"
                 >
-                  {lang === 'mr' ? 'सर्व फिल्टर्स रीसेट करा' : 'Reset Filters'}
+                  Reset Filters
                 </button>
               </div>
             )}
@@ -708,7 +675,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                 <Search className="w-4 h-4 text-[#546E7A] absolute left-3.5 top-3" />
                 <input
                   type="text"
-                  placeholder={lang === 'mr' ? 'केंद्राचे नाव, तालुका, आयडी किंवा डॉक्टरांच्या नावाने शोधा...' : 'Search facility name, block, ID or in-charge...'}
+                  placeholder="Search facility name, block, ID or in-charge..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C] bg-slate-50/50"
@@ -717,7 +684,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-xs font-bold text-[#546E7A] whitespace-nowrap">
-                  {lang === 'mr' ? 'तालुका:' : 'Block:'}
+                  Block:
                 </span>
                 <select
                   value={filterBlock}
@@ -726,7 +693,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                 >
                   {blockOptions.map((b) => (
                     <option key={b} value={b}>
-                      {b === 'ALL' ? (lang === 'mr' ? 'सर्व तालुके (All)' : 'All Blocks') : b}
+                      {b === 'ALL' ? 'All Blocks' : b}
                     </option>
                   ))}
                 </select>
@@ -739,10 +706,10 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                   onChange={(e) => setSortBy(e.target.value as any)}
                   className="px-3 py-2 text-xs font-bold border border-[#CFD8DC] rounded-xl bg-white text-[#1C2B3A] focus:outline-none focus:border-[#1A4B8C]"
                 >
-                  <option value="score_asc">{lang === 'mr' ? 'कमी गुण पहिले (Worst First)' : 'Worst Score First'}</option>
-                  <option value="score_desc">{lang === 'mr' ? 'अधिक गुण पहिले (Best First)' : 'Best Score First'}</option>
-                  <option value="alerts">{lang === 'mr' ? 'सर्वाधिक इशारे (Most Alerts)' : 'Most Alerts'}</option>
-                  <option value="name">{lang === 'mr' ? 'नावाप्रमाणे (A-Z)' : 'Name (A-Z)'}</option>
+                  <option value="score_asc">Worst Score First</option>
+                  <option value="score_desc">Best Score First</option>
+                  <option value="alerts">Most Alerts</option>
+                  <option value="name">Name (A-Z)</option>
                 </select>
               </div>
             </div>
@@ -751,15 +718,15 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 flex-wrap">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-[#546E7A] whitespace-nowrap mr-1">
-                  {lang === 'mr' ? 'प्रकार:' : 'Type:'}
+                  Type:
                 </span>
                 {[
-                  { id: 'ALL', labelEn: 'All Types', labelMr: 'सर्व' },
-                  { id: 'DH', labelEn: 'DH', labelMr: 'DH' },
-                  { id: 'SDH', labelEn: 'SDH', labelMr: 'SDH' },
-                  { id: 'CHC', labelEn: 'CHC', labelMr: 'CHC' },
-                  { id: 'PHC', labelEn: 'PHC', labelMr: 'PHC' },
-                  { id: 'SC', labelEn: 'SC', labelMr: 'SC' }
+                  { id: 'ALL', labelEn: 'All Types' },
+                  { id: 'DH', labelEn: 'DH' },
+                  { id: 'SDH', labelEn: 'SDH' },
+                  { id: 'CHC', labelEn: 'CHC' },
+                  { id: 'PHC', labelEn: 'PHC' },
+                  { id: 'SC', labelEn: 'SC' }
                 ].map((chip) => {
                   const isSelected = filterType === chip.id;
                   return (
@@ -773,7 +740,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                           : 'bg-slate-100 text-[#546E7A] hover:bg-slate-200 border border-[#CFD8DC]'
                       }`}
                     >
-                      {lang === 'mr' ? chip.labelMr : chip.labelEn}
+                      {chip.labelEn}
                     </button>
                   );
                 })}
@@ -781,7 +748,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
 
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-[#546E7A] whitespace-nowrap mr-1">
-                  {lang === 'mr' ? 'श्रेणी:' : 'Grade:'}
+                  Grade:
                 </span>
                 {['ALL', 'A', 'B', 'C', 'D', 'F'].map((g) => {
                   const isSelected = filterGrade === g;
@@ -796,7 +763,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                           : 'bg-slate-100 text-[#546E7A] hover:bg-slate-200 border border-[#CFD8DC]'
                       }`}
                     >
-                      {g === 'ALL' ? (lang === 'mr' ? 'सर्व' : 'All') : `Grade ${g}`}
+                      {g === 'ALL' ? 'All' : `Grade ${g}`}
                     </button>
                   );
                 })}
@@ -819,7 +786,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
             <div className="p-12 text-center bg-white rounded-2xl border border-dashed border-[#CFD8DC] space-y-2">
               <Building2 className="w-10 h-10 text-slate-400 mx-auto" />
               <p className="text-sm font-bold text-[#1C2B3A]">
-                {lang === 'mr' ? 'कोणतेही आरोग्य केंद्र सापडले नाही' : 'No facilities match your search criteria'}
+                No facilities match your search criteria
               </p>
               <button
                 onClick={() => {
@@ -830,7 +797,7 @@ export default function DistrictDashboard({ onExportReport }: DistrictDashboardP
                 }}
                 className="px-4 py-2 rounded-xl bg-[#1A4B8C] text-white text-xs font-bold"
               >
-                {lang === 'mr' ? 'सर्व फिल्टर्स रीसेट करा' : 'Reset Filters'}
+                Reset Filters
               </button>
             </div>
           )}

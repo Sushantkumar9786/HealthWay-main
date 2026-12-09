@@ -8,7 +8,6 @@ export type UserRole = 'patient' | 'asha' | 'doctor' | 'admin';
 export interface UserProfile {
   id: string;
   name: string;
-  nameMr?: string;
   abhaId?: string;
   phone?: string;
   facilityId?: string;
@@ -26,8 +25,6 @@ export interface UserSession {
   user: {
     id: string;
     name: string;
-    nameMr?: string;
-    nameHi?: string;
     abhaId?: string;
     phone?: string;
     facilityId?: string;

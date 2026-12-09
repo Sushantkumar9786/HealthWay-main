@@ -11,7 +11,6 @@ import {
   Home, 
   Filter 
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { diagnosticService, DiagnosticLabFacility } from '../../services/diagnosticService';
 
 interface LabFinderProps {
@@ -20,7 +19,6 @@ interface LabFinderProps {
 }
 
 export default function LabFinder({ onSelectLab, allowBooking = false }: LabFinderProps) {
-  const { lang } = useLanguage();
   const labs = diagnosticService.getNearbyLabs();
 
   // Filters
@@ -28,13 +26,12 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
   const [filterEmpanelled, setFilterEmpanelled] = useState(false);
   const [filterHomeCollection, setFilterHomeCollection] = useState(false);
   const [filterOpenNow, setFilterOpenNow] = useState(false);
-  const [filterGovtOnly, setFilterGovtOnly] = useState(false);
+  const [filterPublicOnly, setFilterPublicOnly] = useState(false);
 
   const filteredLabs = labs.filter(lab => {
     const q = searchQuery.toLowerCase().trim();
     const matchesSearch = 
       q === '' ||
-      lab.nameMr.toLowerCase().includes(q) ||
       lab.nameEn.toLowerCase().includes(q) ||
       lab.address.toLowerCase().includes(q) ||
       lab.accreditation.toLowerCase().includes(q);
@@ -42,9 +39,9 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
     const matchesEmpanelled = !filterEmpanelled || lab.isEmpanelled;
     const matchesHome = !filterHomeCollection || lab.hasHomeCollection;
     const matchesOpen = !filterOpenNow || lab.isOpenNow;
-    const matchesGovt = !filterGovtOnly || lab.isGovtOnly;
+    const matchesPublic = !filterPublicOnly || lab.isGovtOnly;
 
-    return matchesSearch && matchesEmpanelled && matchesHome && matchesOpen && matchesGovt;
+    return matchesSearch && matchesEmpanelled && matchesHome && matchesOpen && matchesPublic;
   });
 
   return (
@@ -57,11 +54,11 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
             <h3 className="text-sm font-bold text-[#1C2B3A] flex items-center gap-2">
               <Building2 className="w-4 h-4 text-[#1A4B8C]" />
               <span>
-                {lang === 'mr' ? 'जवळील अधिकृत लॅब व निदान केंद्र शोधक' : 'Nearby Diagnostic Laboratories & Imaging Centers'}
+                Nearby Diagnostic Laboratories &amp; Imaging Centers
               </span>
             </h3>
             <p className="text-[11px] text-[#546E7A]">
-              {lang === 'mr' ? 'अंतर, चाचणी क्षमता आणि शासकीय पॅनल स्थितीनुसार शोधा' : 'Filter by distance, tests available, NABL status and home sample pickup'}
+              Filter by distance, tests available, NABL status and home sample pickup
             </p>
           </div>
 
@@ -69,7 +66,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder={lang === 'mr' ? 'लॅबचे नाव किंवा ठिकाण शोधा...' : 'Search lab facility...'}
+              placeholder="Search lab facility..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-8 pr-4 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#1A4B8C]"
@@ -81,7 +78,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
         <div className="flex items-center gap-2 flex-wrap pt-1 border-t border-slate-100">
           <span className="text-[10px] font-bold uppercase text-[#546E7A] mr-1 flex items-center gap-1">
             <Filter className="w-3 h-3" />
-            <span>{lang === 'mr' ? 'फिल्टर्स:' : 'Filters:'}</span>
+            <span>Filters:</span>
           </span>
 
           {/* 1. Empanelled */}
@@ -95,7 +92,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#1A4B8C]" />
-            <span>{lang === 'mr' ? 'पॅनेलवर अधिकृत (Empanelled)' : 'Empanelled'}</span>
+            <span>Empanelled</span>
           </button>
 
           {/* 2. Home Collection */}
@@ -109,7 +106,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
             }`}
           >
             <Home className="w-3.5 h-3.5 text-purple-700" />
-            <span>{lang === 'mr' ? 'घरपोच नमुना संकलन (Home Collection)' : 'Home Collection'}</span>
+            <span>Home Collection</span>
           </button>
 
           {/* 3. Open Now */}
@@ -123,35 +120,35 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
             }`}
           >
             <Clock className="w-3.5 h-3.5 text-emerald-700" />
-            <span>{lang === 'mr' ? 'आत्ता उघडे (Open Now)' : 'Open Now'}</span>
+            <span>Open Now</span>
           </button>
 
-          {/* 4. Govt Only */}
+          {/* 4. Public / Free Labs */}
           <button
             type="button"
-            onClick={() => setFilterGovtOnly(!filterGovtOnly)}
+            onClick={() => setFilterPublicOnly(!filterPublicOnly)}
             className={`px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
-              filterGovtOnly 
+              filterPublicOnly 
                 ? 'bg-amber-100 text-amber-800 border-amber-300 shadow-xs ring-1 ring-amber-300' 
                 : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
             }`}
           >
             <Building2 className="w-3.5 h-3.5 text-amber-700" />
-            <span>{lang === 'mr' ? 'फक्त शासकीय (Govt Only)' : 'Govt Only'}</span>
+            <span>Public / Free Labs</span>
           </button>
 
-          {(filterEmpanelled || filterHomeCollection || filterOpenNow || filterGovtOnly || searchQuery) && (
+          {(filterEmpanelled || filterHomeCollection || filterOpenNow || filterPublicOnly || searchQuery) && (
             <button
               onClick={() => {
                 setFilterEmpanelled(false);
                 setFilterHomeCollection(false);
                 setFilterOpenNow(false);
-                setFilterGovtOnly(false);
+                setFilterPublicOnly(false);
                 setSearchQuery('');
               }}
               className="text-[11px] text-red-600 hover:underline font-bold ml-auto"
             >
-              {lang === 'mr' ? 'फिल्टर्स क्लिअर करा' : 'Clear Filters'}
+              Clear Filters
             </button>
           )}
         </div>
@@ -161,7 +158,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredLabs.length === 0 ? (
           <div className="col-span-full p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-400 text-xs">
-            {lang === 'mr' ? 'कोणतीही लॅब आढळली नाही. कृपया वेगळा फिल्टर निवडा.' : 'No diagnostic facilities match the selected filters.'}
+            No diagnostic facilities match the selected filters.
           </div>
         ) : (
           filteredLabs.map(lab => (
@@ -172,7 +169,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#1A4B8C] border border-blue-100">
-                    {lab.distanceKm} km {lang === 'mr' ? 'अंतर' : 'away'}
+                    {lab.distanceKm} km away
                   </span>
 
                   <div className="flex items-center gap-1.5">
@@ -197,17 +194,17 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
 
                 <div>
                   <h4 className="text-xs font-bold text-[#1C2B3A] leading-snug">
-                    {lang === 'mr' ? lab.nameMr : lab.nameEn}
+                    {lab.nameEn}
                   </h4>
                   <p className="text-[11px] text-[#546E7A] mt-0.5">
-                    {lang === 'mr' ? lab.typeMr : lab.typeEn}
+                    {lab.typeEn}
                   </p>
                 </div>
 
                 <div className="space-y-1 text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
                   <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
                     <FlaskConical className="w-3.5 h-3.5 text-[#1A4B8C]" />
-                    <span>{lab.testsAvailableCount}+ {lang === 'mr' ? 'चाचण्या उपलब्ध' : 'Tests Available'}</span>
+                    <span>{lab.testsAvailableCount}+ Tests Available</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-slate-600">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
@@ -241,7 +238,7 @@ export default function LabFinder({ onSelectLab, allowBooking = false }: LabFind
                     onClick={() => onSelectLab(lab)}
                     className="flex-1 py-1.5 rounded-xl bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold transition text-center shadow-xs"
                   >
-                    {lang === 'mr' ? 'लॅब निवडा' : 'Select Facility'}
+                    Select Facility
                   </button>
                 )}
               </div>

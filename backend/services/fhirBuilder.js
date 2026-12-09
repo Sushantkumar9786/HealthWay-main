@@ -24,7 +24,7 @@ class FhirBuilder {
           type: {
             coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'MR', display: 'Medical record number' }]
           },
-          system: 'https://healthway.maharashtra.gov.in/patient-id',
+          system: 'https://healthway.example.org/patient-id',
           value: patientData.patientId || 'HW-PAT-001'
         },
         {
@@ -58,8 +58,8 @@ class FhirBuilder {
           use: 'home',
           line: patientData.addressLine || ['Sub-Centre Vadgaon, Shirur'],
           city: patientData.city || 'Shirur',
-          district: patientData.district || 'Pune',
-          state: patientData.state || 'Maharashtra',
+          district: patientData.district || 'Central District',
+          state: patientData.state || 'HealthWay Network',
           postalCode: patientData.postalCode || '412210',
           country: 'IND'
         }
@@ -89,7 +89,7 @@ class FhirBuilder {
         display: encounterData.patientName || 'Sunita Ramchandra Jadhav'
       },
       serviceProvider: {
-        display: encounterData.facilityName || 'Primary Health Centre Wagholi, Pune'
+        display: encounterData.facilityName || 'Primary Health Centre Wagholi'
       },
       period: {
         start,
@@ -256,7 +256,7 @@ class FhirBuilder {
       },
       patient: { reference: `Patient/${immData.patientId || 'PT-001'}` },
       occurrenceDateTime: immData.date || new Date().toISOString(),
-      lotNumber: immData.lotNumber || 'LOT-MH-2024-81',
+      lotNumber: immData.lotNumber || 'LOT-HW-2024-81',
       doseQuantity: {
         value: 0.5,
         unit: 'mL',
@@ -290,12 +290,12 @@ class FhirBuilder {
       date: timestamp,
       author: [
         {
-          display: compData.doctorName || 'Dr. Rajesh Deshmukh, MBBS (Reg: MMC-2015-0842)'
+          display: compData.doctorName || 'Dr. Rajesh Deshmukh, MBBS (Reg: HW-MED-2015-0842)'
         }
       ],
       title: compData.title || 'PHC Wagholi Outpatient Record',
       custodian: {
-        display: 'Public Health Department, Government of Maharashtra'
+        display: 'HealthWay Clinical Operations Network'
       },
       section: compData.sections || [
         {
@@ -318,7 +318,10 @@ class FhirBuilder {
    * Build Full FHIR R4 Bundle for any of the 6 Document Types
    */
   static buildDocumentBundle(documentType = 'OPConsultation', data = {}) {
-    const bundleId = `HW-FHIR-${documentType}-${Date.now()}`;
+    const bundleId =
+      typeof data.bundleId === 'string' && data.bundleId.trim()
+        ? data.bundleId.trim()
+        : `HW-FHIR-${documentType}-${Date.now()}`;
     const timestamp = new Date().toISOString();
     
     const patient = this.buildPatient(data.patient || {});
@@ -395,7 +398,7 @@ class FhirBuilder {
         profile: ['https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle']
       },
       identifier: {
-        system: 'https://healthway.maharashtra.gov.in/fhir',
+        system: 'https://healthway.example.org/fhir',
         value: bundleId
       },
       type: 'document',

@@ -1,6 +1,6 @@
 /**
  * HealthWay Native Mobile Application Entry Point
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  * Milestone 2: Navigation Hub, Auth & Shared Hubs
  */
 import React, { useEffect, useState } from 'react';

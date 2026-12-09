@@ -16,7 +16,7 @@ router.get('/status', (req, res) => {
   res.json({
     success: true,
     service: 'HealthWay State Sync Gateway',
-    version: '1.0.0-MH',
+    version: '1.0.0',
     serverTime: new Date().toISOString(),
     status: 'OPERATIONAL',
     supportedProtocols: ['REST-JSON', 'IndexedDB-Replication']

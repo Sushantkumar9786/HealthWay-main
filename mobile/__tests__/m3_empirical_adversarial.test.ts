@@ -1,7 +1,7 @@
 /**
  * Milestone 3 Empirical Adversarial Test Suite
  * Independent validation for Patient Portal & ASHA Community Module (Features 21 - 30)
- * Stress-tests domain services, clinical thresholds, trilingual guidance, persistence contracts, and zero-emoji compliance.
+ * Stress-tests domain services, clinical thresholds, English guidance, persistence contracts, and zero-emoji compliance.
  */
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -32,7 +32,7 @@ import {
 } from '../src/services/fieldTriageService';
 import { storageEngine } from '../src/storage/storageEngine';
 import { DEFAULT_PATIENT_PROFILE, INITIAL_PHR_DOCUMENTS } from '../src/data/patientData';
-import { TAPOLA_VILLAGE_BEAT, INITIAL_PREGNANT_ROSTER } from '../src/data/ashaData';
+import { NORTH_VILLAGE_BEAT, INITIAL_PREGNANT_ROSTER } from '../src/data/ashaData';
 
 describe('Tier 5 Adversarial: 1. Vitals Service & Clinical Boundary Analysis', () => {
   it('ADV-M3-VITALS-01: calculateBmi handles zero and valid positive inputs, documents negative weight edge-case', () => {
@@ -47,10 +47,10 @@ describe('Tier 5 Adversarial: 1. Vitals Service & Clinical Boundary Analysis', (
     expect(negBmi).toBe(-22.9);
   });
 
-  it('ADV-M3-VITALS-02: getBmiCategory handles all classification boundaries and trilingual labels', () => {
+  it('ADV-M3-VITALS-02: getBmiCategory handles all classification boundaries and English labels', () => {
     const na = getBmiCategory(0);
     expect(na.labelEn).toBe('N/A');
-    expect(na.labelMr).toBe('लागू नाही');
+    expect(na.color).toBe('#546E7A');
 
     const under = getBmiCategory(18.4);
     expect(under.labelEn).toBe('Underweight');
@@ -153,10 +153,11 @@ describe('Tier 5 Adversarial: 2. Clinical Symptom Triage Engine', () => {
     expect(respiratoryArrest.level).toBe('RED');
   });
 
-  it('ADV-M3-TRIAGE-04: verifies trilingual emergency guidance contains Marathi and Hindi numerals (१०८ vs 108)', () => {
-    expect(TRIAGE_TRILINGUAL_GUIDANCE.RED.mr).toContain('१०८');
-    expect(TRIAGE_TRILINGUAL_GUIDANCE.RED.hi).toContain('108');
+  it('ADV-M3-TRIAGE-04: verifies English emergency guidance references 108 ambulance', () => {
     expect(TRIAGE_TRILINGUAL_GUIDANCE.RED.en).toContain('108');
+    expect(TRIAGE_TRILINGUAL_GUIDANCE.ORANGE.en).toContain('PHC/Hospital OPD');
+    expect(TRIAGE_TRILINGUAL_GUIDANCE.YELLOW.en).toContain('OPD queue');
+    expect(TRIAGE_TRILINGUAL_GUIDANCE.GREEN.en).toContain('home care');
   });
 
   it('ADV-M3-TRIAGE-05: handles unmapped symptom keys gracefully by grading severity level', () => {
@@ -182,18 +183,18 @@ describe('Tier 5 Adversarial: 3. ASHA Voice Intake & Entity Extraction', () => {
     expect(capAudioDuration(240)).toBe(180);
   });
 
-  it('ADV-M3-VOICE-02: extractClinicalEntities extracts Marathi clinical entities and duration', () => {
-    const textMr = 'रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे';
-    const extracted = extractClinicalEntities(textMr);
+  it('ADV-M3-VOICE-02: extractClinicalEntities extracts English fever and cough entities with duration', () => {
+    const textEn = 'Patient has had fever and cough for two days';
+    const extracted = extractClinicalEntities(textEn);
     expect(extracted.symptoms).toContain('FEVER');
     expect(extracted.symptoms).toContain('COUGH');
     expect(extracted.duration).toBe('2 days');
     expect(extracted.chiefComplaint).toContain('FEVER, COUGH');
   });
 
-  it('ADV-M3-VOICE-03: extractClinicalEntities extracts Hindi clinical entities and duration', () => {
-    const textHi = 'मरीज को तीन दिनों से तेज बुखार और सिर दर्द है';
-    const extracted = extractClinicalEntities(textHi);
+  it('ADV-M3-VOICE-03: extractClinicalEntities extracts English fever and headache entities with duration', () => {
+    const textEn = 'Patient has high fever and severe headache for three days';
+    const extracted = extractClinicalEntities(textEn);
     expect(extracted.symptoms).toContain('FEVER');
     expect(extracted.symptoms).toContain('HEADACHE');
     expect(extracted.duration).toBe('3 days');
@@ -272,7 +273,7 @@ describe('Tier 5 Adversarial: 4. Field Triage & Priority Referral Engine', () =>
     expect(triage.specialty).toContain('Obstetric High-Risk ICU');
     expect(triage.transportType).toBe('108_AMBULANCE');
     expect(triage.isEmergency).toBe(true);
-    expect(triage.referralNumber).toMatch(/^REF-MH-STR-2026-\d{4}$/);
+    expect(triage.referralNumber).toMatch(/^REF-HW-CEN-2026-\d{4}$/);
 
     // QR payload JSON validation
     const qrData = JSON.parse(triage.qrPayload);

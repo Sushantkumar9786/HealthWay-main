@@ -1,6 +1,6 @@
 /**
- * HealthWay - Emergency Helplines & Contacts Directory (Demand 12)
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Emergency Helplines & Contacts Directory
+ * HealthWay Emergency Services - Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -15,22 +15,14 @@ import {
   HeartHandshake, 
   Baby, 
   LifeBuoy, 
-  Hospital, 
-  User, 
-  ExternalLink 
+  Hospital
 } from 'lucide-react';
-import { useLanguage } from '../../i18n/LanguageContext';
-import { EMERGENCY_SERVICES } from '../../services/emergencyService';
 
 interface EmergencyContactItem {
   id: string;
   number: string;
   nameEn: string;
-  nameMr: string;
-  nameHi: string;
   descEn: string;
-  descMr: string;
-  descHi: string;
   icon: any;
   colorBg: string;
   colorBorder: string;
@@ -39,7 +31,6 @@ interface EmergencyContactItem {
 }
 
 export default function EmergencyContacts() {
-  const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedNumber, setCopiedNumber] = useState<string | null>(null);
 
@@ -48,11 +39,7 @@ export default function EmergencyContacts() {
       id: '108',
       number: '108',
       nameEn: 'Ambulance Emergency Response (108)',
-      nameMr: 'रुग्णवाहिका आणीबाणी सेवा (१०८)',
-      nameHi: 'एम्बुलेंस आपातकालीन सेवा (१०८)',
-      descEn: '24x7 Free medical ambulance dispatch across Maharashtra',
-      descMr: 'महाराष्ट्रभर २४x७ मोफत वैद्यकीय रुग्णवाहिका सेवा',
-      descHi: 'महाराष्ट्र भर में २४x७ निःशुल्क एम्बुलेंस सेवा',
+      descEn: '24x7 Free medical ambulance dispatch across HealthWay Care Network',
       icon: PhoneCall,
       colorBg: 'bg-red-50 hover:bg-red-100/70',
       colorBorder: 'border-red-200',
@@ -63,11 +50,7 @@ export default function EmergencyContacts() {
       id: '100',
       number: '100',
       nameEn: 'Police Control Room (100)',
-      nameMr: 'पोलीस नियंत्रण कक्ष (१००)',
-      nameHi: 'पुलिस नियंत्रण कक्ष (१००)',
       descEn: 'Police assistance, crime reporting & emergency security',
-      descMr: 'पोलीस मदत, कायदा व सुव्यवस्था आणीबाणी',
-      descHi: 'पुलिस सहायता एवं सुरक्षा आपातकाल',
       icon: Shield,
       colorBg: 'bg-blue-50 hover:bg-blue-100/70',
       colorBorder: 'border-blue-200',
@@ -78,11 +61,7 @@ export default function EmergencyContacts() {
       id: '101',
       number: '101',
       nameEn: 'Fire Brigade (101)',
-      nameMr: 'अग्निशमन दल (१०१)',
-      nameHi: 'अग्निशमन विभाग (१०१)',
       descEn: 'Fire outbreak, chemical spill & technical rescue',
-      descMr: 'आग, रासायनिक दुर्घटना आणि सुटका कार्य',
-      descHi: 'आग व दुर्घटना बचाव कार्य',
       icon: Flame,
       colorBg: 'bg-amber-50 hover:bg-amber-100/70',
       colorBorder: 'border-amber-200',
@@ -93,11 +72,7 @@ export default function EmergencyContacts() {
       id: '181',
       number: '181',
       nameEn: 'Women Helpline (181)',
-      nameMr: 'महिला हेल्पलाइन (१८१)',
-      nameHi: 'महिला हेल्पलाइन (१८१)',
-      descEn: 'Immediate support for women in distress, domestic violence',
-      descMr: 'संकटग्रस्त महिलांसाठी तातडीची मदत व समुपदेशन',
-      descHi: 'संकटग्रस्त महिलाओं के लिए त्वरित सहायता',
+      descEn: 'Immediate support for women in distress and safety emergencies',
       icon: HeartHandshake,
       colorBg: 'bg-purple-50 hover:bg-purple-100/70',
       colorBorder: 'border-purple-200',
@@ -108,11 +83,7 @@ export default function EmergencyContacts() {
       id: '1098',
       number: '1098',
       nameEn: 'Childline Helpline (1098)',
-      nameMr: 'बाल हेल्पलाइन (१०९८)',
-      nameHi: 'बाल हेल्पलाइन (१०९८)',
       descEn: 'Emergency rescue, nutrition and care for vulnerable children',
-      descMr: 'बालकांची सुरक्षा, काळजी व संकटात मदत',
-      descHi: 'बच्चों की सुरक्षा एवं सहायता',
       icon: Baby,
       colorBg: 'bg-emerald-50 hover:bg-emerald-100/70',
       colorBorder: 'border-emerald-200',
@@ -123,11 +94,7 @@ export default function EmergencyContacts() {
       id: '1077',
       number: '1077',
       nameEn: 'Disaster Management (1077)',
-      nameMr: 'आपत्ती व्यवस्थापन कक्ष (१०७७)',
-      nameHi: 'आपदा प्रबंधन कक्ष (१०७७)',
       descEn: 'Floods, landslides, structural collapse & storm alerts',
-      descMr: 'पूर, दरड कोसळणे, वादळ व आपत्ती व्यवस्थापन',
-      descHi: 'बाढ़, भूस्खलन एवं प्राकृतिक आपदा सहायता',
       icon: LifeBuoy,
       colorBg: 'bg-teal-50 hover:bg-teal-100/70',
       colorBorder: 'border-teal-200',
@@ -139,24 +106,18 @@ export default function EmergencyContacts() {
   const LOCAL_FACILITIES = [
     {
       nameEn: 'PHC Wagholi Emergency Casualty Desk',
-      nameMr: 'प्राथमिक आरोग्य केंद्र वाघोली आणीबाणी कक्ष',
-      nameHi: 'प्राथमिक स्वास्थ्य केंद्र वाघोली आपातकालीन कक्ष',
       number: '020-27051234',
       type: 'PHC',
       doctor: 'Dr. Vivek Shinde'
     },
     {
-      nameEn: 'District Hospital Sassoon Trauma Centre, Pune',
-      nameMr: 'ससून सर्वोपचार रुग्णालय ट्रॉमा सेंटर, पुणे',
-      nameHi: 'ससून अस्पताल ट्रॉमा सेंटर, पुणे',
+      nameEn: 'Central District Hospital Trauma Centre',
       number: '020-26059999',
       type: 'District Hospital (Level 1)',
       doctor: 'Casualty In-Charge'
     },
     {
       nameEn: 'ASHA Worker Meena Jadhav (Wagholi Ward 2)',
-      nameMr: 'आशा कार्यकर्ती मीना जाधव (वाघोली वॉर्ड २)',
-      nameHi: 'आशा कार्यकर्ता मीना जाधव (वाघोली वार्ड २)',
       number: '+91 98220 12345',
       type: 'Frontline Worker',
       doctor: 'Community Health'
@@ -174,8 +135,6 @@ export default function EmergencyContacts() {
     return (
       c.number.includes(q) ||
       c.nameEn.toLowerCase().includes(q) ||
-      c.nameMr.toLowerCase().includes(q) ||
-      c.nameHi.toLowerCase().includes(q) ||
       c.descEn.toLowerCase().includes(q)
     );
   });
@@ -186,10 +145,10 @@ export default function EmergencyContacts() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-[#1C2B3A]">
-            {language === 'mr' ? 'शासकीय आणीबाणी हेल्पलाइन' : language === 'hi' ? 'सरकारी आपातकालीन हेल्पलाइन' : 'Government Emergency Helplines'}
+            Emergency Helplines &amp; Dispatch Directory
           </h2>
           <p className="text-xs text-[#546E7A] mt-0.5">
-            {language === 'mr' ? 'महाराष्ट्र शासनाची २४x७ मोफत आणीबाणी संपर्क सेवा' : language === 'hi' ? 'महाराष्ट्र सरकार की २४x७ निःशुल्क आपातकालीन संपर्क सेवा' : 'Government of Maharashtra 24x7 Toll-Free Emergency Dispatch Directory'}
+            HealthWay 24x7 Toll-Free Emergency Dispatch Directory
           </p>
         </div>
 
@@ -199,8 +158,8 @@ export default function EmergencyContacts() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={language === 'mr' ? 'हेल्पलाइन शोधा...' : language === 'hi' ? 'हेल्पलाइन खोजें...' : 'Search helpline or service...'}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#CFD8DC] text-xs focus:ring-2 focus:ring-[#1A4B8C] outline-hidden shadow-xs"
+            placeholder="Search helpline or service..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#CFD8DC] text-xs focus:ring-2 focus:ring-[#1A4B8C] outline-none shadow-xs"
           />
         </div>
       </div>
@@ -214,7 +173,7 @@ export default function EmergencyContacts() {
           return (
             <div
               key={contact.id}
-              className={`p-5 rounded-3xl border transition shadow-xs flex flex-col justify-between ${contact.colorBg} ${contact.colorBorder}`}
+              className={`p-5 rounded-2xl border transition shadow-xs flex flex-col justify-between ${contact.colorBg} ${contact.colorBorder}`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -231,10 +190,10 @@ export default function EmergencyContacts() {
                     {contact.number}
                   </div>
                   <h3 className="text-sm font-bold text-[#1C2B3A] mt-1 line-clamp-1">
-                    {language === 'mr' ? contact.nameMr : language === 'hi' ? contact.nameHi : contact.nameEn}
+                    {contact.nameEn}
                   </h3>
                   <p className="text-xs text-[#546E7A] mt-1 leading-relaxed line-clamp-2">
-                    {language === 'mr' ? contact.descMr : language === 'hi' ? contact.descHi : contact.descEn}
+                    {contact.descEn}
                   </p>
                 </div>
               </div>
@@ -246,7 +205,7 @@ export default function EmergencyContacts() {
                   className="flex-1 py-2.5 px-3 rounded-xl bg-[#1C2B3A] hover:bg-black text-white text-xs font-bold text-center flex items-center justify-center gap-2 transition shadow-xs"
                 >
                   <PhoneCall className="w-3.5 h-3.5" />
-                  <span>{language === 'mr' ? 'कॉल करा' : language === 'hi' ? 'कॉल करें' : 'Call Now'}</span>
+                  <span>Call Now</span>
                 </a>
 
                 <button
@@ -268,21 +227,21 @@ export default function EmergencyContacts() {
       </div>
 
       {/* Local Healthcare Contacts */}
-      <div className="bg-white rounded-3xl border border-[#CFD8DC] p-6 shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#CFD8DC] p-6 shadow-xs">
         <h3 className="text-sm font-extrabold text-[#1C2B3A] uppercase tracking-wider mb-4 flex items-center gap-2">
           <Hospital className="w-4 h-4 text-[#1A4B8C]" />
-          <span>{language === 'mr' ? 'स्थानिक आरोग्य संस्था व मदतनीस' : language === 'hi' ? 'स्थानीय स्वास्थ्य सुविधाएं एवं सहयोगी' : 'Local Rural Facility & Staff Emergency Desks'}</span>
+          <span>Local Rural Facility &amp; Staff Emergency Desks</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {LOCAL_FACILITIES.map((fac, idx) => (
-            <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
               <div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#1A4B8C] border border-blue-200">
                   {fac.type}
                 </span>
                 <div className="text-sm font-bold text-[#1C2B3A] mt-2">
-                  {language === 'mr' ? fac.nameMr : language === 'hi' ? fac.nameHi : fac.nameEn}
+                  {fac.nameEn}
                 </div>
                 <div className="text-xs text-[#546E7A] mt-0.5">
                   {fac.doctor}

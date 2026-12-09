@@ -4,34 +4,27 @@ import {
   Stethoscope,
   ArrowLeft,
   Activity,
-  HeartPulse,
   PhoneCall,
   CheckCircle2,
   AlertTriangle,
   AlertOctagon,
-  User,
   Hospital,
-  Clock,
   Video,
-  Wifi,
-  ShieldAlert,
-  Send
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { VILLAGE_PATIENTS_REGISTRY } from '../../data/mockData';
 import {
   calculateTriage,
   saveTriageEntry,
-  TRIAGE_LEVELS,
-  TriageResult
+  TriageResult,
 } from '../../services/triageEngine';
 
 export default function AshaTriage() {
   const navigate = useNavigate();
-  const { lang } = useLanguage();
 
-  const [selectedPatientId, setSelectedPatientId] = useState<string>(VILLAGE_PATIENTS_REGISTRY[0].id);
+  const [selectedPatientId, setSelectedPatientId] = useState<string>(
+    VILLAGE_PATIENTS_REGISTRY[0].id
+  );
   const [complaint, setComplaint] = useState('');
   const [duration, setDuration] = useState<'sudden' | 'hours' | 'day' | 'days'>('hours');
   const [hasEmergencySign, setHasEmergencySign] = useState(false);
@@ -45,29 +38,31 @@ export default function AshaTriage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [triageResult, setTriageResult] = useState<TriageResult | null>(null);
 
-  const currentPatient = VILLAGE_PATIENTS_REGISTRY.find(p => p.id === selectedPatientId) || VILLAGE_PATIENTS_REGISTRY[0];
+  const currentPatient =
+    VILLAGE_PATIENTS_REGISTRY.find((p) => p.id === selectedPatientId) ||
+    VILLAGE_PATIENTS_REGISTRY[0];
 
   const handleDispatchConsult = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Map ASHA input to clinical triage engine
     const symptoms: string[] = [];
     if (hasEmergencySign) symptoms.push('pregnancy_emergency');
     if (Number(vitals.temp) >= 101) symptoms.push('high_fever');
     else if (Number(vitals.temp) >= 99.5) symptoms.push('moderate_fever');
 
-    if (complaint.toLowerCase().includes('chest') || complaint.toLowerCase().includes('छाती')) symptoms.push('chest_pain');
-    if (complaint.toLowerCase().includes('breath') || complaint.toLowerCase().includes('श्वास')) symptoms.push('difficulty_breathing');
-    if (complaint.toLowerCase().includes('bleed') || complaint.toLowerCase().includes('रक्त')) symptoms.push('heavy_bleeding');
-    if (complaint.toLowerCase().includes('vomit') || complaint.toLowerCase().includes('उलटी')) symptoms.push('persistent_vomiting');
-    if (complaint.toLowerCase().includes('pain') || complaint.toLowerCase().includes('कळ')) symptoms.push('severe_abdominal');
+    const lower = complaint.toLowerCase();
+    if (lower.includes('chest')) symptoms.push('chest_pain');
+    if (lower.includes('breath')) symptoms.push('difficulty_breathing');
+    if (lower.includes('bleed')) symptoms.push('heavy_bleeding');
+    if (lower.includes('vomit')) symptoms.push('persistent_vomiting');
+    if (lower.includes('pain')) symptoms.push('severe_abdominal');
 
     if (symptoms.length === 0) symptoms.push('mild_headache');
 
     const result = calculateTriage({
       patientName: currentPatient.nameEn,
       age: currentPatient.age,
-      gender: currentPatient.gender.toLowerCase() as any,
+      gender: currentPatient.gender.toLowerCase() as 'female' | 'male' | 'other',
       isPregnant: currentPatient.gender === 'Female' && currentPatient.age <= 35,
       duration,
       symptoms,
@@ -77,7 +72,7 @@ export default function AshaTriage() {
         temperature: vitals.temp,
         spo2: vitals.spO2.replace('%', ''),
       },
-      existingConditions: currentPatient.conditions.map(c => c.toLowerCase()),
+      existingConditions: currentPatient.conditions.map((c) => c.toLowerCase()),
       abhaId: currentPatient.abhaId,
       phone: currentPatient.phone,
       notes: complaint,
@@ -92,16 +87,16 @@ export default function AshaTriage() {
     <DashboardLayout>
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Navigation Breadcrumbs */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <button
             onClick={() => navigate('/asha')}
             className="inline-flex items-center gap-2 text-xs font-bold text-[#546E7A] hover:text-[#1A4B8C] transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            {lang === 'mr' ? 'आशा डॅशबोर्डवर परत' : 'Back to ASHA Dashboard'}
+            <span>Back to ASHA Dashboard</span>
           </button>
           <span className="text-xs font-bold px-3 py-1 bg-[#E8F0FE] text-[#1A4B8C] rounded-full">
-            {lang === 'mr' ? 'टेलीकन्सल्टेशन सिस्टीम' : 'PHC Teleconsultation Gateway'}
+            PHC Teleconsultation Gateway
           </span>
         </div>
 
@@ -112,13 +107,11 @@ export default function AshaTriage() {
                 <Stethoscope className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">
-                  {lang === 'mr' ? 'फील्ड ट्रायज व डॉक्टर थेट सल्ला (Teleconsult)' : 'Field Triage & Doctor Teleconsult'}
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                  Field Triage &amp; Doctor Teleconsult
                 </h1>
                 <p className="text-xs text-blue-100 mt-0.5">
-                  {lang === 'mr'
-                    ? 'गावात प्रत्यक्ष रुग्णाचे व्हायटल्स तपासा आणि प्राथमिक आरोग्य केंद्रातील डॉक्टरांशी संपर्क जोडा'
-                    : 'Record field vitals and initiate video teleconsultation with PHC Medical Officer'}
+                  Record field vitals and initiate video teleconsultation with PHC Medical Officer
                 </p>
               </div>
             </div>
@@ -127,7 +120,7 @@ export default function AshaTriage() {
               {/* 1. Patient Selection */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#546E7A] mb-2">
-                  {lang === 'mr' ? '१. रुग्ण निवडा' : '1. Select Patient from Registry'}
+                  1. Select Patient from Registry
                 </label>
                 <select
                   value={selectedPatientId}
@@ -136,7 +129,7 @@ export default function AshaTriage() {
                 >
                   {VILLAGE_PATIENTS_REGISTRY.map((pt) => (
                     <option key={pt.id} value={pt.id}>
-                      {pt.nameMr} ({pt.nameEn}) — ABHA: {pt.abhaId} — वय: {pt.age} वर्षे
+                      {pt.nameEn} — ABHA: {pt.abhaId} — Age: {pt.age} yrs
                     </option>
                   ))}
                 </select>
@@ -144,9 +137,9 @@ export default function AshaTriage() {
                 {/* Patient preview pill */}
                 <div className="mt-3 p-3.5 bg-slate-50 rounded-xl border border-[#CFD8DC] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <span className="font-bold text-[#1C2B3A]">{currentPatient.nameMr}</span>
+                    <span className="font-bold text-[#1C2B3A]">{currentPatient.nameEn}</span>
                     <span className="text-[#546E7A] ml-2">
-                      ({currentPatient.gender === 'Female' ? 'स्त्री' : 'पुरुष'}, वय {currentPatient.age})
+                      ({currentPatient.gender}, {currentPatient.age} yrs)
                     </span>
                   </div>
                   <div className="text-[11px] text-[#546E7A]">
@@ -158,12 +151,14 @@ export default function AshaTriage() {
               {/* 2. Record Field Vitals */}
               <div className="space-y-3">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#546E7A]">
-                  {lang === 'mr' ? '२. प्रत्यक्ष मोजलेले व्हायटल्स (Field Vitals)' : '2. Real-Time Measured Vitals'}
+                  2. Real-Time Measured Vitals
                 </label>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div>
-                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">रक्तदाब (BP)</span>
+                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">
+                      Blood Pressure (BP)
+                    </span>
                     <input
                       type="text"
                       required
@@ -175,7 +170,9 @@ export default function AshaTriage() {
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">साखर (Blood Sugar)</span>
+                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">
+                      Blood Sugar (mg/dL)
+                    </span>
                     <input
                       type="text"
                       required
@@ -187,7 +184,9 @@ export default function AshaTriage() {
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">नाडी (Pulse bpm)</span>
+                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">
+                      Pulse (bpm)
+                    </span>
                     <input
                       type="text"
                       required
@@ -199,7 +198,9 @@ export default function AshaTriage() {
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">तापमान (Temp °F)</span>
+                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">
+                      Temperature (°F)
+                    </span>
                     <input
                       type="text"
                       required
@@ -211,7 +212,9 @@ export default function AshaTriage() {
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">ऑक्सिजन (SpO2 %)</span>
+                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">
+                      Oxygen (SpO2 %)
+                    </span>
                     <input
                       type="text"
                       required
@@ -223,16 +226,20 @@ export default function AshaTriage() {
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">कालावधी (Duration)</span>
+                    <span className="text-[11px] font-bold text-[#1C2B3A] block mb-1">
+                      Symptom Duration
+                    </span>
                     <select
                       value={duration}
-                      onChange={(e) => setDuration(e.target.value as any)}
+                      onChange={(e) =>
+                        setDuration(e.target.value as 'sudden' | 'hours' | 'day' | 'days')
+                      }
                       className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl bg-white"
                     >
-                      <option value="sudden">अचानक (&lt; १ तास)</option>
-                      <option value="hours">१ ते १२ तास</option>
-                      <option value="day">कालपासून</option>
-                      <option value="days">२ ते ३ दिवस</option>
+                      <option value="sudden">Sudden (&lt; 1 hour)</option>
+                      <option value="hours">1 to 12 hours</option>
+                      <option value="day">Since yesterday</option>
+                      <option value="days">2 to 3 days</option>
                     </select>
                   </div>
                 </div>
@@ -249,10 +256,10 @@ export default function AshaTriage() {
                   />
                   <div>
                     <div className="text-xs font-bold text-[#9A3412]">
-                      {lang === 'mr' ? 'धोक्याची लक्षणे (कळ, तीव्र रक्तस्त्राव, धाप किंवा चक्कर)' : 'High Risk Danger Signs (Bleeding, severe pain, breathing distress)'}
+                      High Risk Danger Signs (Bleeding, severe pain, breathing distress)
                     </div>
                     <div className="text-[11px] text-[#C2410C]">
-                      {lang === 'mr' ? 'तातडीने लाल (RED) किंवा नारंगी (ORANGE) प्राधान्य दिले जाईल' : 'Instantly fast-tracks priority triage in PHC duty queue'}
+                      Instantly fast-tracks priority triage in PHC duty queue
                     </div>
                   </div>
                 </label>
@@ -261,14 +268,14 @@ export default function AshaTriage() {
               {/* 3. Clinical observations */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#546E7A] mb-2">
-                  {lang === 'mr' ? '३. मुख्य तक्रार / डॉक्टरांसाठी शेरा' : '3. Chief Complaint & Symptoms'}
+                  3. Chief Complaint &amp; Symptoms
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={complaint}
                   onChange={(e) => setComplaint(e.target.value)}
-                  placeholder={lang === 'mr' ? 'उदा. दोन दिवसांपासून ताप व पोटात कळ येत आहे...' : 'Describe patient symptoms e.g. acute fever, severe headache, abdominal pain...'}
+                  placeholder="Describe patient symptoms e.g. acute fever, severe headache, abdominal pain..."
                   className="w-full px-4 py-2.5 text-xs rounded-xl border border-[#CFD8DC] focus:outline-none focus:border-[#1A4B8C]"
                 />
               </div>
@@ -280,14 +287,14 @@ export default function AshaTriage() {
                   onClick={() => navigate('/asha')}
                   className="px-5 py-2.5 text-xs font-bold text-[#546E7A] hover:text-[#1C2B3A]"
                 >
-                  {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-[#1A4B8C] text-white text-xs font-bold hover:bg-[#0D3470] transition shadow-sm flex items-center gap-2"
                 >
                   <Activity className="w-4 h-4" />
-                  {lang === 'mr' ? 'ट्रायज नोंदवा व डॉक्टरांशी जोडा' : 'Process Triage & Connect'}
+                  <span>Process Triage &amp; Connect</span>
                 </button>
               </div>
             </form>
@@ -309,7 +316,7 @@ export default function AshaTriage() {
                 )}
               </div>
               <h2 className="text-xl font-bold text-[#1C2B3A]">
-                {lang === 'mr' ? 'फील्ड ट्रायज यशस्वीरीत्या नोंदवले' : 'Field Triage Successfully Dispatched'}
+                Field Triage Successfully Dispatched
               </h2>
               <div className="text-xs font-mono font-bold text-[#1A4B8C]">
                 {triageResult?.referenceId}
@@ -325,19 +332,14 @@ export default function AshaTriage() {
               }}
             >
               <div className="flex items-center justify-between">
-                <span
-                  className="text-sm font-black"
-                  style={{ color: triageResult?.triageLevel.color }}
-                >
+                <span className="text-sm font-black" style={{ color: triageResult?.triageLevel.color }}>
                   {triageResult?.triageLevel.level} PRIORITY ({triageResult?.triageLevel.waitTimeEn})
                 </span>
                 <span className="text-xs font-bold text-[#1C2B3A]">
                   Score: {triageResult?.score} / 30
                 </span>
               </div>
-              <p className="text-xs text-[#334155]">
-                {lang === 'mr' ? triageResult?.urgencyAdviceMr : triageResult?.urgencyAdviceEn}
-              </p>
+              <p className="text-xs text-[#334155]">{triageResult?.urgencyAdviceEn}</p>
             </div>
 
             {/* Action buttons */}
@@ -348,7 +350,7 @@ export default function AshaTriage() {
                   className="col-span-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#DC2626] text-white text-xs font-black shadow hover:bg-[#B91C1C]"
                 >
                   <PhoneCall className="w-4 h-4 animate-pulse" />
-                  {lang === 'mr' ? '१०८ रुग्णवाहिकेला तात्काळ कॉल करा' : 'Call 108 Emergency Ambulance'}
+                  <span>Call 108 Emergency Ambulance</span>
                 </a>
               )}
 
@@ -357,7 +359,7 @@ export default function AshaTriage() {
                 className="py-2.5 rounded-xl bg-[#1A4B8C] text-white text-xs font-bold hover:bg-[#153D70] flex items-center justify-center gap-2 shadow-sm"
               >
                 <Video className="w-4 h-4" />
-                {lang === 'mr' ? 'थेट व्हिडिओ कॉल सुरू करा' : 'Start Video Call'}
+                <span>Start Video Call</span>
               </button>
 
               <button
@@ -365,14 +367,14 @@ export default function AshaTriage() {
                 className="py-2.5 rounded-xl border border-[#BED7F7] bg-[#E8F0FE] text-[#1A4B8C] text-xs font-bold hover:bg-[#D2E3FC] flex items-center justify-center gap-2"
               >
                 <Hospital className="w-4 h-4" />
-                {lang === 'mr' ? 'आरोग्य केंद्र रांग पहा' : 'View PHC Queue'}
+                <span>View PHC Queue</span>
               </button>
 
               <button
                 onClick={() => setIsSubmitted(false)}
                 className="py-2.5 rounded-xl border border-[#CBD5E1] bg-white text-[#475569] text-xs font-bold hover:bg-[#F8FAFC]"
               >
-                {lang === 'mr' ? 'नवीन रुग्ण ट्रायज करा' : 'Next Patient'}
+                Next Patient
               </button>
             </div>
           </div>

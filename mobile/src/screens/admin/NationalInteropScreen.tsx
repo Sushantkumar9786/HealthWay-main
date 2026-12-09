@@ -1,6 +1,6 @@
 /**
- * HealthWay Admin ABDM & National Health Interoperability Screen
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay Admin ABDM & Health Interoperability Screen
+ * HealthWay - Integrated Rural Health Platform
  * Feature 37: ABDM Certification, HMIS Form Upload & Multi-System Gateway Monitor
  */
 import React, { useState } from 'react';
@@ -21,7 +21,6 @@ import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 
 interface HealthSystem {
@@ -38,7 +37,6 @@ interface HealthSystem {
 export const NationalInteropScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { session } = useAuth();
-  const { language } = useLanguage();
 
   const [systems, setSystems] = useState<HealthSystem[]>([
     {
@@ -141,7 +139,7 @@ export const NationalInteropScreen: React.FC = () => {
     try {
       const hmisReport = {
         reportingMonth: '2026-08',
-        districtCode: 'DIST-RAIGAD',
+        districtCode: 'DIST-CENTRAL',
         formsCompleted: 12,
         totalForms: 12,
         submissionStatus: 'VALIDATED_AND_SYNCED',
@@ -153,10 +151,8 @@ export const NationalInteropScreen: React.FC = () => {
       setHmisStatus('VALIDATED_AND_SYNCED');
 
       Alert.alert(
-        language === 'mr' ? 'HMIS मासिक अहवाल यशस्वी!' : 'HMIS Upload Complete',
-        language === 'mr'
-          ? 'मासिक निर्देशक फॉर्म १ ते १२ राष्ट्रीय HMIS पोर्टलवर पूर्णपणे प्रमाणित व समक्रमित झाले आहेत.'
-          : 'Monthly Indicator Forms 1-12 successfully validated and synced to the National HMIS Gateway.',
+        'HMIS Upload Complete',
+        'Monthly Indicator Forms 1-12 successfully validated and synced to the National HMIS Gateway.',
         [{ text: 'OK' }]
       );
     } catch (err) {

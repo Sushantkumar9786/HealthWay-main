@@ -16,7 +16,6 @@ import {
   Search, 
   Phone 
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { 
   referralService, 
   UrgencyLevel, 
@@ -35,7 +34,6 @@ interface CreateReferralProps {
 }
 
 export default function CreateReferral({ onClose, onSuccess, preselectedPatientId }: CreateReferralProps) {
-  const { lang } = useLanguage();
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Step 1: Patient & Urgency
@@ -48,7 +46,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
   // Step 2: Hospital & Department Selection
   const [selectedHospitalId, setSelectedHospitalId] = useState<string>(HOSPITALS_DIRECTORY[0].id);
-  const [selectedDepartment, setSelectedDepartment] = useState<string>('स्त्रीरोग व प्रसूती (OBGYN)');
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('Obstetrics & Gynecology (OBGYN)');
   const [hospitalSearch, setHospitalSearch] = useState('');
   const [filterSpecialty, setFilterSpecialty] = useState('ALL');
   const [filterAmbulanceOnly, setFilterAmbulanceOnly] = useState(false);
@@ -61,7 +59,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
   const [transportNeeded, setTransportNeeded] = useState(true);
   const [transportType, setTransportType] = useState<'108_AMBULANCE' | '102_JANANI' | 'OWN_VEHICLE'>('102_JANANI');
   const [ashaEscortAssigned, setAshaEscortAssigned] = useState(true);
-  const [ashaName, setAshaName] = useState('सुमन ताई पाटील (Suman Tai Patil)');
+  const [ashaName, setAshaName] = useState('Suman Tai Patil');
   const [ashaPhone, setAshaPhone] = useState('9423180912');
   const [sendSmsToPatient, setSendSmsToPatient] = useState(true);
   const [sendSmsToAsha, setSendSmsToAsha] = useState(true);
@@ -69,7 +67,6 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
   // Filter hospitals directory
   const filteredHospitals = HOSPITALS_DIRECTORY.filter(h => {
     const matchesSearch = 
-      h.nameMr.toLowerCase().includes(hospitalSearch.toLowerCase()) ||
       h.nameEn.toLowerCase().includes(hospitalSearch.toLowerCase()) ||
       h.specialties.some(s => s.toLowerCase().includes(hospitalSearch.toLowerCase()));
 
@@ -87,7 +84,6 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
     const createdRef = referralService.createReferral({
       patientId: selectedPatient.id,
-      patientNameMr: selectedPatient.nameMr,
       patientNameEn: selectedPatient.nameEn,
       patientPhone: selectedPatient.phone,
       patientVillage: `${selectedPatient.village}, ${selectedPatient.block}`,
@@ -95,19 +91,14 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
       patientGender: selectedPatient.gender,
       abhaId: selectedPatient.abhaId,
 
-      referringFacilityMr: 'प्राथमिक आरोग्य केंद्र शिरूर',
       referringFacilityEn: 'Primary Health Centre Shirur',
-      referringDoctorMr: 'डॉ. मीरा देशमुख (वैद्यकीय अधिकारी)',
       referringDoctorEn: 'Dr. Meera Deshmukh (Medical Officer)',
 
       targetHospitalId: selectedHospital.id,
-      targetHospitalNameMr: selectedHospital.nameMr,
       targetHospitalNameEn: selectedHospital.nameEn,
-      departmentMr: selectedDepartment,
       departmentEn: selectedDepartment,
 
       urgency,
-      primaryReasonMr: primaryReason || 'तज्ञ तपासणी व उपचारांसाठी शिफारस',
       primaryReasonEn: primaryReason || 'Referral for tertiary clinical evaluation and specialist intervention.',
       provisionalDiagnosis: provisionalDiagnosis || 'Clinical Investigation Pending',
       vitalsSummary: {
@@ -120,11 +111,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
       transportNeeded,
       transportType: transportNeeded ? transportType : undefined,
       transportStatus: transportNeeded ? {
-        vehicleNumber: transportType === '108_AMBULANCE' ? 'MH-12-EM-1088' : 'MH-12-AH-8419',
-        driverName: transportType === '108_AMBULANCE' ? 'सचिन गायकवाड (108 ALS)' : 'गजानन शिंदे (102 Janani)',
+        vehicleNumber: transportType === '108_AMBULANCE' ? 'HW-AMB-1088' : 'HW-AMB-8419',
+        driverName: transportType === '108_AMBULANCE' ? 'Sachin Gaikwad (108 ALS)' : 'Gajanan Shinde (102 Janani)',
         driverPhone: '9890123450',
         etaMinutes: 20,
-        liveStatusMr: 'रुग्णवाहिका पाठवली आहे, लवकरच गावात पोहोचेल.',
         liveStatusEn: 'Ambulance vehicle dispatched, ETA 20 mins.',
       } : undefined,
 
@@ -138,11 +128,11 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
     if (sendSmsToPatient) {
       smsService.sendReferralSms(
         selectedPatient.phone,
-        selectedPatient.nameMr,
+        selectedPatient.nameEn,
         createdRef.id,
-        selectedHospital.nameMr,
-        transportNeeded ? (transportType === '108_AMBULANCE' ? '108 ALS रुग्णवाहिका' : '102 जननी एक्सप्रेस') : undefined,
-        lang === 'mr' ? 'mr' : 'en'
+        selectedHospital.nameEn,
+        transportNeeded ? (transportType === '108_AMBULANCE' ? '108 ALS Ambulance' : '102 Janani Express') : undefined,
+        'en'
       );
     }
 
@@ -150,10 +140,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
       smsService.sendAshaAlert(
         ashaPhone,
         ashaName,
-        selectedPatient.nameMr,
+        selectedPatient.nameEn,
         createdRef.id,
         urgency,
-        lang === 'mr' ? 'mr' : 'en'
+        'en'
       );
     }
 
@@ -162,7 +152,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-2xl w-full border border-[#CFD8DC] shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh]">
+      <div className="bg-white rounded-2xl max-w-2xl w-full border border-[#CFD8DC] shadow-2xl overflow-hidden flex flex-col my-auto max-h-[90vh]">
         
         {/* Modal Top Ribbon */}
         <div className="p-4 sm:p-5 bg-[#1A4B8C] text-white flex items-center justify-between shrink-0">
@@ -172,10 +162,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
             </div>
             <div>
               <h3 className="font-bold text-sm sm:text-base">
-                {lang === 'mr' ? 'नवीन तज्ञ रेफरल नोंदणी (४ टप्पे)' : 'Create Specialist Referral (4-Step Wizard)'}
+                Create Specialist Referral (4-Step Wizard)
               </h3>
               <p className="text-[11px] text-blue-100">
-                {lang === 'mr' ? 'शासकीय आंतररुग्णालय रेफरल ट्रॅकिंग प्रणाली' : 'Government Inter-Facility Referral Pipeline'}
+                HealthWay Inter-Facility Referral Pipeline
               </p>
             </div>
           </div>
@@ -193,7 +183,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${currentStep === 1 ? 'bg-[#1A4B8C] text-white' : currentStep > 1 ? 'bg-emerald-600 text-white' : 'bg-slate-300'}`}>
               {currentStep > 1 ? <CheckCircle2 className="w-3.5 h-3.5" /> : '1'}
             </span>
-            <span className="hidden sm:inline">{lang === 'mr' ? '१. रुग्ण व निकड' : '1. Urgency & Reason'}</span>
+            <span className="hidden sm:inline">1. Urgency & Reason</span>
           </div>
 
           <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
@@ -202,7 +192,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${currentStep === 2 ? 'bg-[#1A4B8C] text-white' : currentStep > 2 ? 'bg-emerald-600 text-white' : 'bg-slate-300'}`}>
               {currentStep > 2 ? <CheckCircle2 className="w-3.5 h-3.5" /> : '2'}
             </span>
-            <span className="hidden sm:inline">{lang === 'mr' ? '२. रुग्णालय निवड' : '2. Hospital Select'}</span>
+            <span className="hidden sm:inline">2. Hospital Select</span>
           </div>
 
           <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
@@ -211,7 +201,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${currentStep === 3 ? 'bg-[#1A4B8C] text-white' : currentStep > 3 ? 'bg-emerald-600 text-white' : 'bg-slate-300'}`}>
               {currentStep > 3 ? <CheckCircle2 className="w-3.5 h-3.5" /> : '3'}
             </span>
-            <span className="hidden sm:inline">{lang === 'mr' ? '३. वाहतूक व आशा' : '3. Vitals & Transport'}</span>
+            <span className="hidden sm:inline">3. Vitals & Transport</span>
           </div>
 
           <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
@@ -220,7 +210,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${currentStep === 4 ? 'bg-[#1A4B8C] text-white' : 'bg-slate-300'}`}>
               4
             </span>
-            <span className="hidden sm:inline">{lang === 'mr' ? '४. पडताळणी' : '4. Review & Dispatch'}</span>
+            <span className="hidden sm:inline">4. Review & Dispatch</span>
           </div>
         </div>
 
@@ -229,10 +219,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
           
           {/* ================= STEP 1 ================= */}
           {currentStep === 1 && (
-            <div className="space-y-4 animate-in fade-in">
+            <div className="space-y-4 animate-fadeIn">
               <div>
                 <label className="block font-bold text-[#1C2B3A] mb-1">
-                  {lang === 'mr' ? 'रेफरलसाठी रुग्ण निवडा (Select Patient)' : 'Select Patient from Registry'}
+                  Select Patient from Registry
                 </label>
                 <select
                   value={selectedPatientId}
@@ -241,21 +231,21 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                 >
                   {VILLAGE_PATIENTS_REGISTRY.map(p => (
                     <option key={p.id} value={p.id}>
-                      {p.nameMr} ({p.nameEn}) · ABHA: {p.abhaId} · {p.village}
+                      {p.nameEn} · ABHA: {p.abhaId} · {p.village}
                     </option>
                   ))}
                 </select>
                 <div className="mt-1 text-[11px] text-[#546E7A] flex items-center gap-2">
-                  <span>वय: {selectedPatient.age} वर्षे</span> ·
-                  <span>लिंग: {selectedPatient.gender}</span> ·
-                  <span>फोन: {selectedPatient.phone}</span>
+                  <span>Age: {selectedPatient.age} yrs</span> ·
+                  <span>Gender: {selectedPatient.gender}</span> ·
+                  <span>Phone: {selectedPatient.phone}</span>
                 </div>
               </div>
 
               {/* Urgency Level Selector */}
               <div>
                 <label className="block font-bold text-[#1C2B3A] mb-1.5">
-                  {lang === 'mr' ? 'रेफरलची निकड / निकड स्तर (Urgency Level)' : 'Clinical Urgency & Target SLA'}
+                  Clinical Urgency & Target SLA
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {(['EMERGENCY', 'URGENT', 'ROUTINE', 'ELECTIVE'] as UrgencyLevel[]).map((lvl) => {
@@ -276,10 +266,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                           {cfg.level}
                         </span>
                         <span className="font-bold text-[#1C2B3A] text-xs">
-                          {lang === 'mr' ? cfg.labelMr.split(' (')[0] : cfg.labelEn.split(' (')[0]}
+                          {cfg.labelEn.split(' (')[0]}
                         </span>
                         <span className="text-[10px] text-[#546E7A] mt-1 font-mono">
-                          {'<='} {cfg.maxHours} {lang === 'mr' ? 'तास' : 'hours'}
+                          {'<='} {cfg.maxHours} hours
                         </span>
                       </button>
                     );
@@ -290,14 +280,14 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               {/* Primary Clinical Reason */}
               <div>
                 <label className="block font-bold text-[#1C2B3A] mb-1">
-                  {lang === 'mr' ? 'रेफरलचे मुख्य कारण व क्लिनिकल इंडिकेशन *' : 'Primary Clinical Indication *'}
+                  Primary Clinical Indication *
                 </label>
                 <textarea
                   rows={2}
                   required
                   value={primaryReason}
                   onChange={(e) => setPrimaryReason(e.target.value)}
-                  placeholder={lang === 'mr' ? 'उदा. ७वा महिना उच्च जोखीम गरोदरपण, गर्भाची असामान्य वाढ किंवा तीव्र छातीत कळ...' : 'e.g., Severe pre-eclampsia with Doppler anomaly scan required...'}
+                  placeholder="e.g., Severe pre-eclampsia with Doppler anomaly scan required..."
                   className="w-full p-2.5 border border-[#CFD8DC] rounded-xl text-xs focus:ring-2 focus:ring-[#1A4B8C]"
                 />
               </div>
@@ -305,13 +295,13 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               {/* Provisional Diagnosis */}
               <div>
                 <label className="block font-bold text-[#1C2B3A] mb-1">
-                  {lang === 'mr' ? 'तात्पुरते निदान / संशयित आजार (Provisional Diagnosis)' : 'Provisional Diagnosis / ICD Code'}
+                  Provisional Diagnosis / ICD Code
                 </label>
                 <input
                   type="text"
                   value={provisionalDiagnosis}
                   onChange={(e) => setProvisionalDiagnosis(e.target.value)}
-                  placeholder="उदा. High-Risk Pregnancy (O36.5) / Acute Coronary Syndrome"
+                  placeholder="e.g., High-Risk Pregnancy (O36.5) / Acute Coronary Syndrome"
                   className="w-full p-2.5 border border-[#CFD8DC] rounded-xl text-xs focus:ring-2 focus:ring-[#1A4B8C]"
                 />
               </div>
@@ -320,14 +310,14 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
           {/* ================= STEP 2 ================= */}
           {currentStep === 2 && (
-            <div className="space-y-4 animate-in fade-in">
+            <div className="space-y-4 animate-fadeIn">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h4 className="font-bold text-[#1C2B3A]">
-                    {lang === 'mr' ? 'संदर्भ रुग्णालय निवडा' : 'Select Destination Hospital'}
+                    Select Destination Hospital
                   </h4>
                   <p className="text-[11px] text-[#546E7A]">
-                    {lang === 'mr' ? 'अंतर, खाटांची उपलब्धता व विशेष सेवांनुसार क्रमवारी' : 'Sorted by distance, bed availability & ambulance access'}
+                    Sorted by distance, bed availability & ambulance access
                   </p>
                 </div>
 
@@ -337,7 +327,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                     <input
                       type="text"
-                      placeholder={lang === 'mr' ? 'रुग्णालय किंवा विभाग शोधा...' : 'Search facility...'}
+                      placeholder="Search facility..."
                       value={hospitalSearch}
                       onChange={(e) => setHospitalSearch(e.target.value)}
                       className="pl-8 pr-3 py-1.5 rounded-xl border border-[#CFD8DC] text-xs w-48"
@@ -356,16 +346,16 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                   }`}
                 >
                   <Truck className="w-3 h-3" />
-                  <span>{lang === 'mr' ? 'रुग्णवाहिका' : 'Ambulance'}</span>
+                  <span>Ambulance</span>
                 </button>
 
                 {[
-                  { key: 'ALL', labelMr: 'सर्व', labelEn: 'All' },
-                  { key: 'स्त्रीरोग', labelMr: 'स्त्रीरोग', labelEn: 'OBGYN' },
-                  { key: 'हृदयरोग', labelMr: 'हृदयरोग', labelEn: 'Cardio' },
-                  { key: 'बालरोग', labelMr: 'बालरोग', labelEn: 'Pediatrics' },
-                  { key: 'सर्जरी', labelMr: 'सर्जरी', labelEn: 'Surgery' },
-                  { key: 'क्षयरोग', labelMr: 'श्वसनरोग', labelEn: 'Pulmo' },
+                  { key: 'ALL', labelEn: 'All' },
+                  { key: 'OBGYN', labelEn: 'OBGYN' },
+                  { key: 'Cardio', labelEn: 'Cardio' },
+                  { key: 'Pediatrics', labelEn: 'Pediatrics' },
+                  { key: 'Surgery', labelEn: 'Surgery' },
+                  { key: 'Pulmo', labelEn: 'Pulmo' },
                 ].map(spec => (
                   <button
                     type="button"
@@ -377,7 +367,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    {lang === 'mr' ? spec.labelMr : spec.labelEn}
+                    {spec.labelEn}
                   </button>
                 ))}
               </div>
@@ -399,10 +389,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <h5 className="font-bold text-xs text-[#1C2B3A]">
-                            {lang === 'mr' ? hosp.nameMr : hosp.nameEn}
+                            {hosp.nameEn}
                           </h5>
                           <span className="text-[10px] text-[#546E7A] block">
-                            {lang === 'mr' ? hosp.typeMr : hosp.typeEn} · {hosp.address}
+                            {hosp.typeEn} · {hosp.address}
                           </span>
                         </div>
                         <span className="font-bold text-[11px] text-[#1A4B8C] bg-white px-2 py-0.5 rounded border border-blue-200 shrink-0">
@@ -412,10 +402,10 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
                       <div className="flex items-center gap-3 text-[11px] text-slate-600 flex-wrap pt-1">
                         <span className="font-semibold text-emerald-700">
-                          {lang === 'mr' ? `ICU खाटा: ${hosp.icuBedsAvailable}` : `ICU Beds: ${hosp.icuBedsAvailable}`}
+                          {`ICU Beds: ${hosp.icuBedsAvailable}`}
                         </span>
                         <span>·</span>
-                        <span>{lang === 'mr' ? `जनरल खाटा: ${hosp.generalBedsAvailable}` : `Gen Beds: ${hosp.generalBedsAvailable}`}</span>
+                        <span>{`Gen Beds: ${hosp.generalBedsAvailable}`}</span>
                         <span>·</span>
                         <span className="flex items-center gap-1 text-[#1A4B8C]">
                           <Truck className="w-3 h-3" />
@@ -424,7 +414,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                       </div>
 
                       <div className="text-[10px] text-slate-500 pt-0.5">
-                        <strong className="text-slate-700">{lang === 'mr' ? 'विभाग:' : 'Specialties:'}</strong> {hosp.specialties.slice(0, 3).join(', ')}...
+                        <strong className="text-slate-700">Specialties:</strong> {hosp.specialties.slice(0, 3).join(', ')}...
                       </div>
                     </div>
                   );
@@ -434,20 +424,20 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               {/* Department Input */}
               <div>
                 <label className="block font-bold text-[#1C2B3A] mb-1">
-                  {lang === 'mr' ? 'विशिष्ट विभाग / स्पेशालिटी (Target Specialty)' : 'Target Clinical Specialty / OPD Desk'}
+                  Target Clinical Specialty / OPD Desk
                 </label>
                 <select
                   value={selectedDepartment}
                   onChange={(e) => setSelectedDepartment(e.target.value)}
                   className="w-full p-2.5 border border-[#CFD8DC] rounded-xl bg-white font-semibold text-xs"
                 >
-                  <option value="स्त्रीरोग व प्रसूती (OBGYN)">स्त्रीरोग व प्रसूती (Obstetrics & Gynecology - High Risk)</option>
-                  <option value="हृदयरोग विभाग (Cardiology & ICCU)">हृदयरोग विभाग (Cardiology & Emergency ICCU)</option>
-                  <option value="बालरोग व नवजात अतिदक्षता (Pediatrics & SNCU)">बालरोग व नवजात अतिदक्षता (Pediatrics & SNCU)</option>
-                  <option value="जनरल सर्जरी (General Surgery)">जनरल सर्जरी (General Surgery)</option>
-                  <option value="अस्थिव्यंग विभाग (Orthopedics)">अस्थिव्यंग विभाग (Orthopedics)</option>
-                  <option value="श्वसनरोग व क्षयरोग केंद्र (Pulmonology)">श्वसनरोग व क्षयरोग केंद्र (Pulmonology & DOTS)</option>
-                  <option value="नेत्ररोग विभाग (Ophthalmology)">नेत्ररोग विभाग (Ophthalmology)</option>
+                  <option value="Obstetrics & Gynecology (OBGYN)">Obstetrics & Gynecology - High Risk</option>
+                  <option value="Cardiology & ICCU">Cardiology & Emergency ICCU</option>
+                  <option value="Pediatrics & SNCU">Pediatrics & SNCU</option>
+                  <option value="General Surgery">General Surgery</option>
+                  <option value="Orthopedics">Orthopedics</option>
+                  <option value="Pulmonology & DOTS">Pulmonology & DOTS</option>
+                  <option value="Ophthalmology">Ophthalmology</option>
                 </select>
               </div>
             </div>
@@ -455,11 +445,11 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
           {/* ================= STEP 3 ================= */}
           {currentStep === 3 && (
-            <div className="space-y-4 animate-in fade-in">
+            <div className="space-y-4 animate-fadeIn">
               {/* Vitals Snapshot */}
               <div>
                 <label className="block font-bold text-[#1C2B3A] mb-1.5">
-                  {lang === 'mr' ? 'सद्य जीवनचिन्हे (Patient Vitals Snapshot)' : 'Current Vitals Snapshot'}
+                  Current Vitals Snapshot
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
@@ -511,7 +501,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                     className="rounded text-[#1A4B8C]"
                   />
                   <span>
-                    {lang === 'mr' ? 'शासकीय रुग्णवाहिका सहाय्य आवश्यक (102 / 108 Emergency Transport)' : 'Government Transport Assistance Required'}
+                    Emergency Transport Assistance Required
                   </span>
                 </label>
 
@@ -528,8 +518,8 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                         className="text-[#1A4B8C]"
                       />
                       <div>
-                        <div className="text-xs">१०२ जननी एक्सप्रेस (JSSK Free)</div>
-                        <div className="text-[10px] text-[#546E7A] font-normal">गरोदर माता व बालकांसाठी मोफत</div>
+                        <div className="text-xs">102 Janani Express (Free)</div>
+                        <div className="text-[10px] text-[#546E7A] font-normal">Dedicated maternal & infant transport</div>
                       </div>
                     </label>
 
@@ -544,8 +534,8 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                         className="text-[#1A4B8C]"
                       />
                       <div>
-                        <div className="text-xs">१०८ आपत्कालीन रुग्णवाहिका (ALS)</div>
-                        <div className="text-[10px] text-[#546E7A] font-normal">जीवनरक्षक व्हेंटिलेटर व डॉक्टरसह</div>
+                        <div className="text-xs">108 Emergency Ambulance (ALS)</div>
+                        <div className="text-[10px] text-[#546E7A] font-normal">Life-support equipped with paramedic</div>
                       </div>
                     </label>
                   </div>
@@ -562,14 +552,14 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                     className="rounded text-emerald-700"
                   />
                   <span>
-                    {lang === 'mr' ? 'स्थानिक आशा कार्यकर्ती सोबत जाण्यासाठी नियुक्त (ASHA Escort Assigned)' : 'Assign ASHA Worker Escort'}
+                    Assign ASHA Worker Escort
                   </span>
                 </label>
 
                 {ashaEscortAssigned && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <div>
-                      <span className="text-[10px] font-semibold text-slate-600 block mb-0.5">आशा कार्यकर्ती नाव</span>
+                      <span className="text-[10px] font-semibold text-slate-600 block mb-0.5">ASHA Worker Name</span>
                       <input
                         type="text"
                         value={ashaName}
@@ -578,7 +568,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] font-semibold text-slate-600 block mb-0.5">आशा मोबाईल क्रमांक</span>
+                      <span className="text-[10px] font-semibold text-slate-600 block mb-0.5">ASHA Mobile Number</span>
                       <input
                         type="text"
                         value={ashaPhone}
@@ -599,7 +589,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                     onChange={(e) => setSendSmsToPatient(e.target.checked)}
                     className="rounded text-[#1A4B8C]"
                   />
-                  <span>{lang === 'mr' ? 'रुग्णास डिजिटल रेफरल टोकन व रुग्णवाहिका माहिती एसएमएसने पाठवा' : 'Send SMS with token and transport tracking to patient phone'}</span>
+                  <span>Send SMS with token and transport tracking to patient phone</span>
                 </label>
                 <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                   <input
@@ -608,7 +598,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
                     onChange={(e) => setSendSmsToAsha(e.target.checked)}
                     className="rounded text-[#1A4B8C]"
                   />
-                  <span>{lang === 'mr' ? 'आशा कार्यकर्तीस तात्काळ रेफरल अलर्ट एसएमएस पाठवा' : 'Send high-priority escort dispatch SMS to ASHA worker'}</span>
+                  <span>Send high-priority escort dispatch SMS to ASHA worker</span>
                 </label>
               </div>
             </div>
@@ -616,12 +606,12 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
           {/* ================= STEP 4 ================= */}
           {currentStep === 4 && (
-            <div className="space-y-4 animate-in fade-in">
+            <div className="space-y-4 animate-fadeIn">
               <div className="bg-slate-50 p-4 rounded-xl border border-[#CFD8DC] space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                   <div>
                     <span className="text-[10px] font-bold uppercase text-[#546E7A]">
-                      {lang === 'mr' ? 'रेफरल टोकन पूर्वदृष्य' : 'Referral Token Preview'}
+                      Referral Token Preview
                     </span>
                     <h4 className="font-mono text-base font-bold text-[#1A4B8C]">
                       REF-{new Date().toISOString().slice(0, 10).replace(/-/g, '')}-XXXX
@@ -634,23 +624,23 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-500 font-bold block">{lang === 'mr' ? 'रुग्ण:' : 'Patient:'}</span>
-                    <strong className="text-sm text-[#1C2B3A]">{lang === 'mr' ? selectedPatient.nameMr : selectedPatient.nameEn}</strong>
+                    <span className="text-[10px] text-slate-500 font-bold block">Patient:</span>
+                    <strong className="text-sm text-[#1C2B3A]">{selectedPatient.nameEn}</strong>
                     <div className="text-[11px] text-slate-600">ABHA: {selectedPatient.abhaId}</div>
-                    <div className="text-[11px] text-slate-600">{lang === 'mr' ? 'गाव:' : 'Village:'} {selectedPatient.village} · {lang === 'mr' ? 'फोन:' : 'Phone:'} {selectedPatient.phone}</div>
+                    <div className="text-[11px] text-slate-600">Village: {selectedPatient.village} · Phone: {selectedPatient.phone}</div>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-slate-500 font-bold block">{lang === 'mr' ? 'रेफर केलेले रुग्णालय:' : 'Destination Hospital:'}</span>
-                    <strong className="text-sm text-[#1A4B8C]">{lang === 'mr' ? selectedHospital.nameMr : selectedHospital.nameEn}</strong>
+                    <span className="text-[10px] text-slate-500 font-bold block">Destination Hospital:</span>
+                    <strong className="text-sm text-[#1A4B8C]">{selectedHospital.nameEn}</strong>
                     <div className="text-[11px] font-semibold text-slate-700">{selectedDepartment}</div>
-                    <div className="text-[11px] text-slate-500">{lang === 'mr' ? `अंतर: ${selectedHospital.distanceKm} किमी` : `Distance: ${selectedHospital.distanceKm} km`}</div>
+                    <div className="text-[11px] text-slate-500">{`Distance: ${selectedHospital.distanceKm} km`}</div>
                   </div>
                 </div>
 
                 <div className="border-t border-slate-200 pt-2 space-y-1">
-                  <span className="text-[10px] text-slate-500 font-bold block">{lang === 'mr' ? 'क्लिनिकल इंडिकेशन व कारण:' : 'Clinical Indication:'}</span>
-                  <p className="text-slate-800 font-medium">{primaryReason || (lang === 'mr' ? 'विशेषज्ञ तपासणी व पुढील उपचारांसाठी शिफारस' : 'Referral for specialist evaluation and intervention.')}</p>
+                  <span className="text-[10px] text-slate-500 font-bold block">Clinical Indication:</span>
+                  <p className="text-slate-800 font-medium">{primaryReason || 'Referral for specialist evaluation and intervention.'}</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2 rounded-lg border border-slate-200 text-[11px]">
@@ -662,16 +652,15 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
 
                 <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1">
                   <span>
-                    {lang === 'mr' ? 'वाहतूक सहाय्य: ' : 'Transport: '}
+                    Transport:{' '}
                     {transportNeeded 
                       ? (transportType === '108_AMBULANCE' 
-                          ? (lang === 'mr' ? '१०८ रुग्णवाहिका (ALS)' : '108 Ambulance (ALS)') 
-                          : (lang === 'mr' ? '१०२ जननी एक्सप्रेस' : '102 Janani Express')) 
-                      : (lang === 'mr' ? 'नाही (स्वतःचे वाहन)' : 'None (Own vehicle)')}
+                          ? '108 Ambulance (ALS)' 
+                          : '102 Janani Express') 
+                      : 'None (Own vehicle)'}
                   </span>
                   <span>
-                    {lang === 'mr' ? 'आशा सोबत: ' : 'ASHA Escort: '}
-                    {ashaEscortAssigned ? ashaName : (lang === 'mr' ? 'नाही' : 'None')}
+                    ASHA Escort: {ashaEscortAssigned ? ashaName : 'None'}
                   </span>
                 </div>
               </div>
@@ -679,9 +668,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-2 text-xs text-emerald-900 font-medium">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
-                  {lang === 'mr' 
-                    ? 'पुष्टी केल्यानंतर डिजिटल टोकन जारी होईल आणि रुग्णालय डॅशबोर्डवर तात्काळ अलर्ट जाईल.' 
-                    : 'Upon dispatch, the digital token is created, patient/ASHA receive instant SMS, and receiving hospital is alerted.'}
+                  Upon dispatch, the digital token is created, patient/ASHA receive instant SMS, and receiving hospital is alerted.
                 </span>
               </div>
             </div>
@@ -698,7 +685,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               className="px-4 py-2 rounded-xl border border-[#CFD8DC] bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{lang === 'mr' ? 'मागील टप्पा' : 'Previous Step'}</span>
+              <span>Previous Step</span>
             </button>
           ) : (
             <button
@@ -706,7 +693,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 transition"
             >
-              {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+              Cancel
             </button>
           )}
 
@@ -716,7 +703,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               onClick={() => setCurrentStep((currentStep + 1) as any)}
               className="px-5 py-2 rounded-xl bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
             >
-              <span>{lang === 'mr' ? 'पुढील टप्पा' : 'Next Step'}</span>
+              <span>Next Step</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           ) : (
@@ -726,7 +713,7 @@ export default function CreateReferral({ onClose, onSuccess, preselectedPatientI
               className="px-6 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{lang === 'mr' ? 'रेफरल पाठवा व टोकन जारी करा' : 'Confirm & Dispatch Referral'}</span>
+              <span>Confirm & Dispatch Referral</span>
             </button>
           )}
         </div>

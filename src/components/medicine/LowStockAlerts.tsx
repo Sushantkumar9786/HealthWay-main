@@ -1,14 +1,12 @@
 import React, { useMemo } from 'react';
 import { AlertCircle, AlertTriangle, Clock, Truck, CheckCircle2, ArrowRight, Pill } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
-import { FacilityStockItem, MedicineEngineService } from '../../services/medicineEngine';
+import { MedicineEngineService } from '../../services/medicineEngine';
 
 interface LowStockAlertsProps {
   onReorder?: (facilityId: string) => void;
 }
 
 export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
-  const { lang } = useLanguage();
   const stockList = useMemo(() => MedicineEngineService.getAllStock(), []);
   const catalog = useMemo(() => MedicineEngineService.getMedicinesCatalog(), []);
 
@@ -22,12 +20,10 @@ export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
         <div>
           <h3 className="text-sm font-bold text-[#1C2B3A] flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-red-600" />
-            <span>{lang === 'mr' ? 'साठा सतर्कता व टंचाई व्यवस्थापन' : 'Low Stock & Critical Alert Center'}</span>
+            <span>Low Stock &amp; Critical Alert Center</span>
           </h3>
           <p className="text-xs text-[#546E7A] mt-0.5">
-            {lang === 'mr'
-              ? 'आरोग्य उपकेंद्रे आणि प्राथमिक केंद्रांमधील तातडीच्या औषध पुनर्नोंदणीची थेट यादी'
-              : 'Real-time surveillance of stockouts, depleted buffers, and expiring drug batches'}
+            Real-time surveillance of stockouts, depleted buffers, and expiring drug batches
           </p>
         </div>
 
@@ -37,7 +33,7 @@ export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
             className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0"
           >
             <Truck className="w-4 h-4" />
-            <span>{lang === 'mr' ? 'सर्व टंचाईसाठी एकत्रित पुरवठा आदेश' : 'Trigger Bulk Replenishment'}</span>
+            <span>Trigger Bulk Replenishment</span>
           </button>
         )}
       </div>
@@ -78,7 +74,7 @@ export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
                     {!isStockout && !isCritical && !isExpiring && <AlertTriangle className="w-4 h-4" />}
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-[#1C2B3A]">{lang === 'mr' ? med.nameMr : med.nameEn}</h4>
+                    <h4 className="text-xs font-bold text-[#1C2B3A]">{med.nameEn}</h4>
                     <p className="text-[11px] text-[#546E7A]">{med.genericName}</p>
                   </div>
                 </div>
@@ -96,16 +92,16 @@ export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
               <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-[#CFD8DC]/60">
                 <div>
                   <span className="text-[10px] text-[#78909C] uppercase font-bold block">
-                    {lang === 'mr' ? 'आरोग्य केंद्र:' : 'Facility:'}
+                    Facility:
                   </span>
-                  <strong className="text-[#1C2B3A]">{lang === 'mr' ? item.facilityNameMr : item.facilityName}</strong>
+                  <strong className="text-[#1C2B3A]">{item.facilityName}</strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[#78909C] uppercase font-bold block">
-                    {lang === 'mr' ? 'शिल्लक प्रमाण:' : 'Current Qty:'}
+                    Current Qty:
                   </span>
                   <strong className={`font-mono ${isStockout ? 'text-red-700' : 'text-[#1C2B3A]'}`}>
-                    {item.currentStock} {lang === 'mr' ? item.unitMr : item.unit}
+                    {item.currentStock} {item.unit}
                   </strong>
                   <span className="text-[10px] text-[#78909C] ml-1">({item.daysOfSupplyRemaining}d buffer)</span>
                 </div>
@@ -121,7 +117,7 @@ export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
                     className="px-3 py-1 bg-[#1A4B8C] hover:bg-[#0D3470] text-white rounded-lg text-xs font-bold transition flex items-center gap-1"
                   >
                     <Truck className="w-3 h-3" />
-                    <span>{lang === 'mr' ? 'मागणी नोंदवा' : 'Reorder'}</span>
+                    <span>Reorder</span>
                   </button>
                 )}
               </div>
@@ -134,10 +130,10 @@ export default function LowStockAlerts({ onReorder }: LowStockAlertsProps) {
         <div className="bg-white rounded-2xl border border-[#CFD8DC] p-10 text-center text-[#546E7A] space-y-2">
           <CheckCircle2 className="w-10 h-10 mx-auto text-green-600" />
           <h4 className="font-bold text-sm text-[#1C2B3A]">
-            {lang === 'mr' ? 'अभिनंदन! सर्व औषध साठा पुरेसा आहे' : 'All essential medicines in adequate stock!'}
+            All essential medicines in adequate stock!
           </h4>
           <p className="text-xs">
-            {lang === 'mr' ? 'कोणत्याही आरोग्य केंद्रात टंचाई किंवा संपलेला साठा नाही.' : 'No stockouts or low-buffer alerts currently active.'}
+            No stockouts or low-buffer alerts currently active.
           </p>
         </div>
       )}

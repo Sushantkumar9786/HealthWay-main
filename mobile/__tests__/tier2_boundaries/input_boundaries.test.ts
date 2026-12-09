@@ -165,10 +165,10 @@ describe('Tier 2: Boundary & Corner Cases — Input Validation & Null States', (
     expect(validateName('An')).toBe(true);
   });
 
-  it('B26: supports Marathi Unicode characters in beneficiary name (सुनीता जाधव)', () => {
-    const isMarathiOrEnglish = (n: string) => /^[\u0900-\u097F\sA-Za-z.'-]+$/.test(n);
-    expect(isMarathiOrEnglish('सुनीता रामचंद्र जाधव')).toBe(true);
-    expect(isMarathiOrEnglish('Sunita Jadhav')).toBe(true);
+  it('B26: supports standard English characters and punctuation in beneficiary name', () => {
+    const isValidEnglishName = (n: string) => /^[A-Za-z\s.'-]+$/.test(n);
+    expect(isValidEnglishName('Sunita Ramchandra Jadhav')).toBe(true);
+    expect(isValidEnglishName("Dr. O'Connor-Patil")).toBe(true);
   });
 
   it('B27: handles extremely long name strings (255 characters boundary) safely', () => {

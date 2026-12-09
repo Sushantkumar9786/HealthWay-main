@@ -24,7 +24,6 @@ import { Button } from '../../components/Button';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { storageEngine } from '../../storage/storageEngine';
 import { Patient, Gender } from '../../types/patient';
@@ -32,14 +31,13 @@ import { Patient, Gender } from '../../types/patient';
 export const BeneficiaryRegistrationScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { language } = useLanguage();
   const { session } = useAuth();
 
   // Form Fields
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<Gender>('Female');
-  const [village, setVillage] = useState(route.params?.initialVillage || 'Tapola');
+  const [village, setVillage] = useState(route.params?.initialVillage || 'Greenfield');
   const [pada, setPada] = useState('Gaikwad Pada');
   const [phone, setPhone] = useState('');
   const [maritalStatus] = useState('Married');
@@ -165,13 +163,12 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
         abhaId: normalizedAbha,
         aadhaarLast4: aadhaarLast4.trim() || undefined,
         nameEn: name.trim().replace(/\s+/g, ' '),
-        nameMr: name.trim().replace(/\s+/g, ' '),
         age: parseInt(age, 10),
         gender,
         phone: phone.trim() || '+91 98220 12345',
         village: village.trim(),
-        block: 'Mahabaleshwar',
-        district: 'Satara',
+        block: 'North Block',
+        district: 'Central District',
         conditions: isPregnant ? ['Antenatal'] : [],
         riskLevel: isPregnant ? 'moderate' : 'normal',
         isPregnant,
@@ -202,7 +199,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
       style={styles.container}
     >
       <Header
-        title={language === 'mr' ? 'लाभार्थी नोंदणी' : 'Beneficiary Registration'}
+        title="Beneficiary Registration"
         subtitle="Offline Primary Intake & Photo Capture"
         showBack={true}
         onBack={() => navigation.goBack()}
@@ -213,17 +210,13 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
         <View style={styles.offlineNotice}>
           <AppIcon name="cloudDone" size={16} color="#15803D" />
           <Text style={styles.offlineNoticeText}>
-            {language === 'mr'
-              ? 'ऑफलाइन मोड सक्रिय: माहिती तात्काळ स्थानिक स्टोरेजमध्ये सेव्ह केली जाईल'
-              : 'Offline First: Record is cached locally and queued for automatic sync.'}
+            Offline First: Record is cached locally and queued for automatic sync.
           </Text>
         </View>
 
         {/* Photo Capture Section (F27-2) */}
         <Card variant="elevated" style={styles.photoCard}>
-          <Text style={styles.formSectionTitle}>
-            {language === 'mr' ? 'लाभार्थ्याचे छायाचित्र' : 'Beneficiary Photo'}
-          </Text>
+          <Text style={styles.formSectionTitle}>Beneficiary Photo</Text>
 
           <View style={styles.photoContainer}>
             {photoUri ? (
@@ -231,13 +224,13 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
                 <Image source={{ uri: photoUri }} style={styles.photoPreview} />
                 <View style={styles.photoActionsRow}>
                   <Button
-                    title={language === 'mr' ? 'पुन्हा फोटो काढा' : 'Retake'}
+                    title="Retake"
                     variant="secondary"
                     size="sm"
                     onPress={openCamera}
                   />
                   <Button
-                    title={language === 'mr' ? 'काढून टाका' : 'Remove'}
+                    title="Remove"
                     variant="ghost"
                     size="sm"
                     onPress={() => setPhotoUri(null)}
@@ -247,9 +240,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
             ) : (
               <TouchableOpacity onPress={openCamera} style={styles.photoPlaceholder}>
                 <AppIcon name="camera" size={36} color={colors.primary.DEFAULT} />
-                <Text style={styles.photoPlaceholderText}>
-                  {language === 'mr' ? 'कॅमेऱ्याने फोटो काढा' : 'Tap to Capture Photo'}
-                </Text>
+                <Text style={styles.photoPlaceholderText}>Tap to Capture Photo</Text>
                 <Text style={styles.photoSubtext}>Native Expo Camera Integration</Text>
               </TouchableOpacity>
             )}
@@ -258,13 +249,11 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
 
         {/* Demographic Fields (F27-1, F27-5) */}
         <Card variant="elevated" style={styles.formCard}>
-          <Text style={styles.formSectionTitle}>
-            {language === 'mr' ? 'वैयक्तिक माहिती' : 'Demographic Details'}
-          </Text>
+          <Text style={styles.formSectionTitle}>Demographic Details</Text>
 
           {/* Full Name */}
           <FormInput
-            label={language === 'mr' ? 'पूर्ण नाव (मराठी किंवा इंग्रजी)' : 'Full Name'}
+            label="Full Name"
             value={name}
             onChangeText={(text) => {
               setName(text);
@@ -280,7 +269,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
           <View style={styles.rowInputs}>
             <View style={{ flex: 1 }}>
               <FormInput
-                label={language === 'mr' ? 'वय (वर्षे)' : 'Age (Years)'}
+                label="Age (Years)"
                 value={age}
                 onChangeText={(text) => {
                   setAge(text);
@@ -295,7 +284,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
 
             <View style={{ flex: 1.5, marginLeft: spacing.md }}>
               <Text style={styles.fieldLabel}>
-                {language === 'mr' ? 'लिंग' : 'Gender'} <Text style={styles.asterisk}>*</Text>
+                Gender <Text style={styles.asterisk}>*</Text>
               </Text>
               <View style={styles.genderSelectRow}>
                 {(['Female', 'Male', 'Other'] as const).map((g) => (
@@ -323,10 +312,10 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
           <View style={styles.rowInputs}>
             <View style={{ flex: 1 }}>
               <FormInput
-                label={language === 'mr' ? 'गाव / वस्ती' : 'Village'}
+                label="Village"
                 value={village}
                 onChangeText={setVillage}
-                placeholder="Tapola"
+                placeholder="Greenfield"
                 required={true}
                 error={errors.village}
                 icon="location"
@@ -334,7 +323,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
             </View>
             <View style={{ flex: 1, marginLeft: spacing.sm }}>
               <FormInput
-                label={language === 'mr' ? 'पाडा / गल्ली' : 'Pada / Hamlet'}
+                label="Pada / Hamlet"
                 value={pada}
                 onChangeText={setPada}
                 placeholder="Gaikwad Pada"
@@ -344,7 +333,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
 
           {/* Phone Number */}
           <FormInput
-            label={language === 'mr' ? 'मोबाईल नंबर' : 'Mobile Phone'}
+            label="Mobile Phone"
             value={phone}
             onChangeText={setPhone}
             placeholder="+91 98220 12345"
@@ -355,7 +344,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
 
           {/* ABHA ID (F27-3) */}
           <FormInput
-            label={language === 'mr' ? '१४-अंकी आभा क्रमांक (पर्यायी)' : '14-Digit ABHA ID (Optional)'}
+            label="14-Digit ABHA ID (Optional)"
             value={abhaId}
             onChangeText={setAbhaId}
             placeholder="14-4821-9876-5432"
@@ -366,7 +355,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
 
           {/* Aadhaar Last 4 */}
           <FormInput
-            label={language === 'mr' ? 'आधार शेवटचे ४ अंक' : 'Aadhaar Last 4 Digits'}
+            label="Aadhaar Last 4 Digits"
             value={aadhaarLast4}
             onChangeText={setAadhaarLast4}
             placeholder="4821"
@@ -378,13 +367,9 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
           {/* Antenatal Care Toggle */}
           <View style={styles.pregnancyToggleRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.toggleTitle}>
-                {language === 'mr' ? 'गरोदर माता नोंदणी (प्रसूतीपूर्व)?' : 'Antenatal Care (Pregnant)?'}
-              </Text>
+              <Text style={styles.toggleTitle}>Antenatal Care (Pregnant)?</Text>
               <Text style={styles.toggleSub}>
-                {language === 'mr'
-                  ? 'नोंदणीनंतर उच्च जोखीम तपासणी फॉर्म उघडेल'
-                  : 'Enables trimester tracking & danger sign surveillance'}
+                Enables trimester tracking & danger sign surveillance
               </Text>
             </View>
             <TouchableOpacity
@@ -400,11 +385,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
 
         {/* Submit Button */}
         <Button
-          title={
-            isSubmitting
-              ? (language === 'mr' ? 'साठवत आहे...' : 'Saving Offline...')
-              : (language === 'mr' ? 'नोंदणी पूर्ण करा (ऑफलाइन सेव्ह)' : 'Save Registration Offline')
-          }
+          title={isSubmitting ? 'Saving Offline...' : 'Save Registration Offline'}
           onPress={handleSubmit}
           loading={isSubmitting}
           fullWidth={true}
@@ -451,9 +432,7 @@ export const BeneficiaryRegistrationScreen: React.FC = () => {
               <View style={styles.successBadgeCircle}>
                 <AppIcon name="checkCircle" size={32} color={colors.status.success} />
               </View>
-              <Text style={styles.confirmTitle}>
-                {language === 'mr' ? 'लाभार्थी नोंदणी यशस्वी!' : 'Beneficiary Registered!'}
-              </Text>
+              <Text style={styles.confirmTitle}>Beneficiary Registered!</Text>
               <Text style={styles.confirmSub}>
                 Record saved to local cache and queued for sync.
               </Text>

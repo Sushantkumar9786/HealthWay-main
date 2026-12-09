@@ -1,6 +1,6 @@
 /**
  * HealthWay Native ABHA Login Screen
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay - Integrated Rural Health Platform
  */
 import React, { useState } from 'react';
 import {
@@ -26,7 +26,7 @@ import { textStyles } from '../../theme/typography';
 
 export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { loginWithAbha, loginWithBiometrics, setRole, isBiometricSupported } = useAuth();
-  const { language, speak } = useLanguage();
+  const { speak } = useLanguage();
 
   const [step, setStep] = useState<'abha' | 'otp'>('abha');
   const [rawAbha, setRawAbha] = useState<string>('');
@@ -53,15 +53,11 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   const handleValidateAbha = () => {
     if (!rawAbha || rawAbha.trim().length === 0) {
-      setErrorMessage(language === 'mr' ? 'कृपया ABHA क्रमांक टाका' : 'Please enter 14-digit ABHA ID');
+      setErrorMessage('Please enter 14-digit ABHA ID');
       return;
     }
     if (rawAbha.length !== 14) {
-      setErrorMessage(
-        language === 'mr'
-          ? `ABHA क्रमांक १४ अंकी असणे आवश्यक आहे (सध्या: ${rawAbha.length})`
-          : `ABHA ID must be exactly 14 digits (currently: ${rawAbha.length})`
-      );
+      setErrorMessage(`ABHA ID must be exactly 14 digits (currently: ${rawAbha.length})`);
       return;
     }
 
@@ -83,17 +79,13 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   const handleVerifyOtp = async () => {
     if (isLocked) {
-      setErrorMessage(
-        language === 'mr'
-          ? 'खूप चुकीचे प्रयत्न. ३ अयशस्वी प्रयत्नांनंतर खाते ५ मिनिटांसाठी लॉक केले गेले आहे.'
-          : 'Too many invalid attempts. Verification locked after 3 failures (MAX_ATTEMPTS_EXCEEDED).'
-      );
+      setErrorMessage('Too many invalid attempts. Verification locked after 3 failures (MAX_ATTEMPTS_EXCEEDED).');
       return;
     }
 
     const enteredOtp = otpDigits.join('');
     if (enteredOtp.length !== 6) {
-      setErrorMessage(language === 'mr' ? 'कृपया पूर्ण ६-अंकी OTP टाका' : 'Please enter complete 6-digit OTP');
+      setErrorMessage('Please enter complete 6-digit OTP');
       return;
     }
 
@@ -110,17 +102,9 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
       setOtpAttempts(nextAttempts);
       if (nextAttempts >= 3) {
         setIsLocked(true);
-        setErrorMessage(
-          language === 'mr'
-            ? '३ अयशस्वी प्रयत्नांनंतर खाते लॉक केले गेले आहे (MAX_ATTEMPTS_EXCEEDED)'
-            : 'Authentication locked: Maximum OTP attempts exceeded (3/3)'
-        );
+        setErrorMessage('Authentication locked: Maximum OTP attempts exceeded (3/3)');
       } else {
-        setErrorMessage(
-          language === 'mr'
-            ? `अवैध OTP. उर्वरित प्रयत्न: ${3 - nextAttempts}`
-            : `Invalid OTP code. Remaining attempts: ${3 - nextAttempts}`
-        );
+        setErrorMessage(`Invalid OTP code. Remaining attempts: ${3 - nextAttempts}`);
       }
     }
   };
@@ -139,11 +123,7 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const success = await loginWithBiometrics();
     setIsLoading(false);
     if (!success) {
-      setErrorMessage(
-        language === 'mr'
-          ? 'बायोमेट्रिक प्रमाणीकरण अयशस्वी किंवा रद्द झाले'
-          : 'Biometric verification failed or cancelled. Please use ABHA ID & OTP.'
-      );
+      setErrorMessage('Biometric verification failed or cancelled. Please use ABHA ID & OTP.');
     }
   };
 
@@ -158,13 +138,7 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     >
       <Header
         title="HealthWay"
-        subtitle={
-          language === 'mr'
-            ? 'रुग्ण प्रवेश व ABHA लॉगिन'
-            : language === 'hi'
-            ? 'मरीज़ प्रवेश व आभा लॉगिन'
-            : 'Patient Access & ABHA Login'
-        }
+        subtitle="Patient Access & ABHA Login"
         showBack={true}
         onBack={() => {
           if (step === 'otp') setStep('abha');
@@ -174,23 +148,15 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Government Emblem Banner */}
+        {/* HealthWay Badge Banner */}
         <View style={styles.topBadgeRow}>
           <Badge label="ABDM Milestone 1, 2, 3 Compliant" variant="success" size="sm" />
           <TouchableOpacity
-            onPress={() =>
-              speak(
-                language === 'mr'
-                  ? 'आपला १४-अंकी ABHA क्रमांक टाका किंवा त्वरित बायोमेट्रिक लॉगिन करा.'
-                  : 'Enter your 14-digit ABHA ID or use fast biometric login.'
-              )
-            }
+            onPress={() => speak('Enter your 14-digit ABHA ID or use fast biometric login.')}
             style={styles.audioGuideBtn}
           >
             <AppIcon name="volumeHigh" size={14} color={colors.primary.DEFAULT} />
-            <Text style={styles.audioGuideText}>
-              {language === 'mr' ? 'ऐका' : language === 'hi' ? 'सुनें' : 'Listen'}
-            </Text>
+            <Text style={styles.audioGuideText}>Listen</Text>
           </TouchableOpacity>
         </View>
 
@@ -201,21 +167,11 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
               <AppIcon name="lock" size={28} color={colors.primary.DEFAULT} />
             </View>
             <Text style={styles.title}>
-              {step === 'abha'
-                ? language === 'mr'
-                  ? 'ABHA ओळख क्रमांक लॉगिन'
-                  : 'ABHA Health ID Login'
-                : language === 'mr'
-                ? 'OTP पडताळणी'
-                : 'Enter 6-Digit OTP'}
+              {step === 'abha' ? 'ABHA Health ID Login' : 'Enter 6-Digit OTP'}
             </Text>
             <Text style={styles.subtitle}>
               {step === 'abha'
-                ? language === 'mr'
-                  ? 'आपल्या डिजिटल आरोग्य नोंदी आणि तपासणी अहवाल पाहण्यासाठी'
-                  : 'Access longitudinal health locker, prescriptions & test results'
-                : language === 'mr'
-                ? `आधार लिंक केलेल्या मोबाईलवर पाठवलेला OTP टाका (${formattedAbha})`
+                ? 'Access longitudinal health locker, prescriptions & test results'
                 : `OTP sent to Aadhaar-linked mobile for ABHA ${formattedAbha}`}
             </Text>
           </View>
@@ -231,9 +187,7 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           {/* Step 1: ABHA Input */}
           {step === 'abha' && (
             <View style={styles.formGroup}>
-              <Text style={styles.inputLabel}>
-                {language === 'mr' ? '१४-अंकी ABHA आयडी' : '14-DIGIT ABHA ID NUMBER'}
-              </Text>
+              <Text style={styles.inputLabel}>14-DIGIT ABHA ID NUMBER</Text>
               <TextInput
                 value={formattedAbha}
                 onChangeText={handleAbhaChange}
@@ -244,14 +198,12 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 style={styles.textInput}
               />
               <Text style={styles.inputHint}>
-                {language === 'mr'
-                  ? 'उदा. 14-4821-9876-5432 (फक्त अंक टाका)'
-                  : 'e.g. 14-4821-9876-5432 (14 numeric digits)'}
+                e.g. 14-4821-9876-5432 (14 numeric digits)
               </Text>
 
               <View style={styles.btnRow}>
                 <Button
-                  title={isLoading ? 'Verifying...' : language === 'mr' ? 'पुढे जा' : 'Continue with OTP'}
+                  title={isLoading ? 'Verifying...' : 'Continue with OTP'}
                   variant="primary"
                   onPress={handleValidateAbha}
                   loading={isLoading}
@@ -271,12 +223,8 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 >
                   <AppIcon name="fingerprint" size={20} color={colors.primary.DEFAULT} />
                   <View style={styles.biometricBtnContent}>
-                    <Text style={styles.biometricBtnTitle}>
-                      {language === 'mr' ? 'जलद बायोमेट्रिक लॉगिन' : 'Fast Biometric Login'}
-                    </Text>
-                    <Text style={styles.biometricBtnSub}>
-                      {language === 'mr' ? 'फिंगरप्रिंट किंवा फेस आयडी वापरा' : 'Touch fingerprint sensor or Face Unlock'}
-                    </Text>
+                    <Text style={styles.biometricBtnTitle}>Fast Biometric Login</Text>
+                    <Text style={styles.biometricBtnSub}>Touch fingerprint sensor or Face Unlock</Text>
                   </View>
                   <AppIcon name="chevronRight" size={16} color="#94A3B8" />
                 </TouchableOpacity>
@@ -303,7 +251,7 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
               <View style={styles.btnRow}>
                 <Button
-                  title={isLoading ? 'Verifying...' : language === 'mr' ? 'पडताळणी करा' : 'Verify & Continue'}
+                  title={isLoading ? 'Verifying...' : 'Verify & Continue'}
                   variant="primary"
                   onPress={handleVerifyOtp}
                   loading={isLoading}
@@ -321,26 +269,20 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 }}
                 style={styles.resendBtn}
               >
-                <Text style={styles.resendText}>
-                  {language === 'mr' ? 'डेमो OTP भरा (123456)' : 'Autofill Demo OTP (123456)'}
-                </Text>
+                <Text style={styles.resendText}>Autofill Demo OTP (123456)</Text>
               </TouchableOpacity>
             </View>
           )}
 
           {/* Quick Demo Helper */}
           <TouchableOpacity onPress={handleAutoFillDemo} style={styles.demoFillLink}>
-            <Text style={styles.demoFillText}>
-              {language === 'mr' ? 'डेमो क्रेडेन्शियल्स भरा' : 'Populate Demo Patient Credentials'}
-            </Text>
+            <Text style={styles.demoFillText}>Populate Demo Patient Credentials</Text>
           </TouchableOpacity>
         </Card>
 
-        {/* Instant Demo Role Switcher for Evaluators */}
-        <View style={styles.evaluatorSection}>
-          <Text style={styles.evaluatorHeader}>
-            {language === 'mr' ? 'मूल्यांकनकर्ता / इन्स्टंट डेमो भूमिका' : 'EVALUATOR DEMO JUMPERS (1-TAP ACCESS)'}
-          </Text>
+        {/* Instant Demo Role Switcher */}
+        <View style={styles.demoSection}>
+          <Text style={styles.demoHeader}>QUICK DEMO ACCESS (1-TAP)</Text>
           <View style={styles.rolesGrid}>
             <TouchableOpacity
               onPress={() => handleDemoRoleSwitch('patient')}
@@ -387,7 +329,7 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 <AppIcon name="admin" size={20} color="#7E22CE" />
               </View>
               <Text style={styles.roleName}>Admin</Text>
-              <Text style={styles.roleSub}>Prerna Patil IAS</Text>
+              <Text style={styles.roleSub}>Prerna Patil</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -568,10 +510,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.accent.DEFAULT,
   },
-  evaluatorSection: {
+  demoSection: {
     marginTop: spacing.lg,
   },
-  evaluatorHeader: {
+  demoHeader: {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,

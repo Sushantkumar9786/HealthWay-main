@@ -16,15 +16,14 @@ export const DEPARTMENTS = [
 export const QUEUE_PRIORITIES: Record<QueuePriority, {
   weight: number;
   labelEn: string;
-  labelMr: string;
   badgeVariant: 'danger' | 'purple' | 'warning' | 'primary' | 'neutral';
 }> = {
-  emergency: { weight: 100, labelEn: 'Emergency (100)', labelMr: 'तातडीची (१००)', badgeVariant: 'danger' },
-  antenatal: { weight: 75, labelEn: 'Antenatal (75)', labelMr: 'प्रसूतीपूर्व (७५)', badgeVariant: 'purple' },
-  senior: { weight: 50, labelEn: 'Senior 60+ (50)', labelMr: 'ज्येष्ठ नागरिक (५०)', badgeVariant: 'warning' },
-  general: { weight: 25, labelEn: 'General (25)', labelMr: 'सर्वसाधारण (२५)', badgeVariant: 'primary' },
-  urgent: { weight: 80, labelEn: 'Urgent (80)', labelMr: 'तातडीची (८०)', badgeVariant: 'danger' },
-  normal: { weight: 30, labelEn: 'Normal (30)', labelMr: 'सामान्य (३०)', badgeVariant: 'neutral' },
+  emergency: { weight: 100, labelEn: 'Emergency (100)', badgeVariant: 'danger' },
+  antenatal: { weight: 75, labelEn: 'Antenatal (75)', badgeVariant: 'purple' },
+  senior: { weight: 50, labelEn: 'Senior 60+ (50)', badgeVariant: 'warning' },
+  general: { weight: 25, labelEn: 'General (25)', badgeVariant: 'primary' },
+  urgent: { weight: 80, labelEn: 'Urgent (80)', badgeVariant: 'danger' },
+  normal: { weight: 30, labelEn: 'Normal (30)', badgeVariant: 'neutral' },
 };
 
 export const INITIAL_QUEUE_TOKENS: QueueToken[] = [

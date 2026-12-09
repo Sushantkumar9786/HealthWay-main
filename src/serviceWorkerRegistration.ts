@@ -1,6 +1,6 @@
 /**
  * Service Worker Registration & Lifecycle Management
- * Government of Maharashtra - HealthWay Platform
+ * HealthWay Healthcare Platform
  * Zero unicode emojis.
  */
 

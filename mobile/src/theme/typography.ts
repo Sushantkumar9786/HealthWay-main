@@ -1,6 +1,6 @@
 /**
  * HealthWay Mobile Typography Tokens
- * Supports Latin and Devanagari (Marathi/Hindi) scripts with safe vertical metrics.
+ * Clean Latin typography scale with safe vertical metrics.
  */
 import { TextStyle, Platform } from 'react-native';
 
@@ -30,7 +30,7 @@ export const fontWeight = {
   extrabold: '800' as TextStyle['fontWeight'],
 };
 
-// Line heights designed specifically so Devanagari upper/lower vowel signs don't clip
+// Line heights tuned for crisp vertical rhythm across headings and body text
 export const lineHeight = {
   xs: 16,
   sm: 19,

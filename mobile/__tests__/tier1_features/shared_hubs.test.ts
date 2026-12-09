@@ -280,9 +280,9 @@ describe('Tier 1: Feature 12 — Diagnostics Hub: Report Viewer', () => {
     const reportMetadata = {
       patientId: 'PT-001',
       doctorName: 'Dr. Deshmukh',
-      facility: 'CHC Wai',
+      facility: 'CHC West',
       format: 'application/pdf',
-      downloadUrl: 'https://healthway.gov.in/reports/REP-9921.pdf',
+      downloadUrl: 'https://healthway.example.org/reports/REP-9921.pdf',
     };
     expect(reportMetadata.format).toBe('application/pdf');
     expect(reportMetadata.downloadUrl).toMatch(/\.pdf$/);
@@ -292,7 +292,7 @@ describe('Tier 1: Feature 12 — Diagnostics Hub: Report Viewer', () => {
     const shareIntent = {
       title: 'Lab Report: Complete Blood Count',
       message: 'HealthWay Diagnostic Report for Sunita Jadhav (ABHA: 14-4821-9876-5432)',
-      url: 'https://healthway.gov.in/reports/REP-9921.pdf',
+      url: 'https://healthway.example.org/reports/REP-9921.pdf',
     };
     expect(shareIntent.title).toContain('Lab Report');
     expect(shareIntent.message).toContain('Sunita');
@@ -320,8 +320,8 @@ describe('Tier 1: Feature 13 — Referrals Hub: 7-Stage Pipeline', () => {
   it('F13-2: records inter-facility routing (originating facility to destination hospital)', () => {
     const referral = {
       id: 'REF-2026-001',
-      fromFacility: 'FAC007', // Sub-Centre Tapola
-      toFacility: 'FAC001',   // District Hospital Satara
+      fromFacility: 'FAC007', // Sub-Centre North
+      toFacility: 'FAC001',   // Central District Hospital
       urgency: 'URGENT',
       stage: 'CREATED',
     };
@@ -345,14 +345,14 @@ describe('Tier 1: Feature 13 — Referrals Hub: 7-Stage Pipeline', () => {
   it('F13-4: maintains transit timeline with timestamps and transit notes', () => {
     const timeline = [
       { stage: 'CREATED', timestamp: 1000, note: 'Referred by ANM for severe anemia' },
-      { stage: 'ACCEPTED', timestamp: 2000, note: 'Accepted by Duty Medical Officer, DH Satara' },
+      { stage: 'ACCEPTED', timestamp: 2000, note: 'Accepted by Duty Medical Officer, Central DH' },
     ];
     expect(timeline.length).toBe(2);
     expect(timeline[1].note).toContain('Duty Medical Officer');
   });
 
   it('F13-5: tracks transport type specification (108 Ambulance vs Self-Arranged)', () => {
-    const ref1 = { transport: '108_AMBULANCE', vehicleId: 'MH-12-1080' };
+    const ref1 = { transport: '108_AMBULANCE', vehicleId: 'AMB-12-1080' };
     const ref2 = { transport: 'PATIENT_OWN', vehicleId: null };
     expect(ref1.transport).toBe('108_AMBULANCE');
     expect(ref2.transport).toBe('PATIENT_OWN');
@@ -395,11 +395,11 @@ describe('Tier 1: Feature 14 — Referrals Hub: SLA & Counter-Referrals', () => 
 
   it('F14-5: routes counter-referral back to original referring ANM/ASHA', () => {
     const feedbackRoute = {
-      originatingAshaId: 'ASHA-TAPOLA-01',
+      originatingAshaId: 'ASHA-NORTH-01',
       patientId: 'PT-001',
       status: 'FEEDBACK_DELIVERED',
     };
-    expect(feedbackRoute.originatingAshaId).toBe('ASHA-TAPOLA-01');
+    expect(feedbackRoute.originatingAshaId).toBe('ASHA-NORTH-01');
   });
 });
 
@@ -478,11 +478,9 @@ describe('Tier 1: Feature 16 — Queue Hub: Waiting Room TV Screen', () => {
     expect(activeDisplay.roomNumber).toBe('OPD Room 2');
   });
 
-  it('F16-2: generates bilingual audio announcement chime text', () => {
+  it('F16-2: generates English audio announcement chime text', () => {
     const chimeEn = 'Token Number ANC-01, please proceed to OPD Room 2';
-    const chimeMr = 'टोकन क्रमांक ANC-01, कृपया ओपीडी कक्ष २ मध्ये यावे';
     expect(chimeEn).toContain('ANC-01');
-    expect(chimeMr).toContain('ANC-01');
   });
 
   it('F16-3: displays next 3 upcoming waiting tokens on screen banner', () => {
@@ -616,7 +614,7 @@ describe('Tier 1: Feature 19 — Emergency SOS: 1-Tap Dispatch', () => {
 
   it('F19-3: emits pre-arrival CASUALTY ward alert to nearest trauma center', () => {
     const preArrivalAlert = {
-      targetHospitalId: 'FAC001', // District Hospital Satara
+      targetHospitalId: 'FAC001', // Central District Hospital
       alertType: 'CODE_RED_TRAUMA',
       estimatedArrivalMinutes: 14,
       traumaTeamMobilized: true,
@@ -654,7 +652,7 @@ describe('Tier 1: Feature 20 — Emergency SOS: Live Ambulance Tracking', () => 
 
   it('F20-1: initializes 14-minute default arrival countdown timer', () => {
     const telemetry: AmbulanceTelemetry = {
-      vehicleId: 'MH-12-1080',
+      vehicleId: 'AMB-12-1080',
       stage: 'DISPATCHED',
       etaMinutes: 14,
       driverPhone: '+91 98221 10800',

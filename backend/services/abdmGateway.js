@@ -10,7 +10,7 @@ const crypto = require('crypto');
 
 class AbdmGateway {
   constructor() {
-    this.clientId = process.env.ABDM_CLIENT_ID || 'MH_HEALTHWAY_PROD_001';
+    this.clientId = process.env.ABDM_CLIENT_ID || 'HW_HEALTHWAY_PROD_001';
     this.clientSecret = process.env.ABDM_CLIENT_SECRET || 'MOCK_SECRET_KEY';
     this.gatewayUrl = process.env.ABDM_GATEWAY_URL || 'https://dev.abdm.gov.in/gateway';
     
@@ -99,7 +99,7 @@ class AbdmGateway {
     }
 
     record.verified = true;
-    const cleanId = record.identifier.replace(/\D/g, '');
+    const cleanId = String(record.identifier || '').replace(/\D/g, '');
     const abhaNumber = `14-${cleanId.slice(0, 4) || '9182'}-${cleanId.slice(4, 8) || '3456'}-${cleanId.slice(8, 12) || '7890'}`;
     const abhaAddress = `patient.${cleanId.slice(0, 6) || 'rural'}@abdm`;
 
@@ -110,7 +110,7 @@ class AbdmGateway {
       gender: 'F',
       dateOfBirth: '14/05/1996',
       mobile: '+91 98230 12345',
-      address: 'Sub-Centre Vadgaon, Shirur, Pune, Maharashtra - 412210',
+      address: 'Sub-Centre Vadgaon, Shirur - 412210',
       kycVerified: true,
       token: `auth-token-${crypto.randomBytes(16).toString('hex')}`
     };
@@ -126,22 +126,23 @@ class AbdmGateway {
    * Search Patient by 14-digit ABHA ID or PHR Address
    */
   async searchByAbha(identifier) {
-    if (!identifier) {
+    const cleanIdentifier = String(identifier || '').trim();
+    if (!cleanIdentifier) {
       return { success: false, error: 'ABHA identifier is required' };
     }
 
-    const isAddress = identifier.includes('@');
+    const isAddress = cleanIdentifier.includes('@');
     return {
       success: true,
       patient: {
-        abhaNumber: isAddress ? '14-8842-1928-3011' : identifier,
-        abhaAddress: isAddress ? identifier : 'sunita.jadhav@abdm',
+        abhaNumber: isAddress ? '14-8842-1928-3011' : cleanIdentifier,
+        abhaAddress: isAddress ? cleanIdentifier : 'sunita.jadhav@abdm',
         name: 'Sunita Ramchandra Jadhav',
         gender: 'Female',
         yearOfBirth: 1996,
         mobile: '+91 98230 12345',
-        state: 'Maharashtra',
-        district: 'Pune',
+        state: 'HealthWay Network',
+        district: 'Central District',
         kycStatus: 'VERIFIED',
         linkedCareContextsCount: 3
       }
@@ -168,7 +169,7 @@ class AbdmGateway {
           },
           {
             referenceNumber: 'CC-REF-2024-88',
-            display: 'Tertiary Referral to District Hospital Pune'
+            display: 'Tertiary Referral to Central District Hospital'
           }
         ]
       }
@@ -201,7 +202,7 @@ class AbdmGateway {
       patientName: payload.patientName || 'Sunita Ramchandra Jadhav',
       purpose: payload.purpose || { code: 'CARE_MANAGEMENT', text: 'Care Management / Treatment' },
       hip: payload.hip || { id: 'PHC-WAGHOLI', name: 'Primary Health Centre Wagholi' },
-      hiu: payload.hiu || { id: 'DH-PUNE', name: 'District Hospital Pune' },
+      hiu: payload.hiu || { id: 'DH-CENTRAL', name: 'Central District Hospital' },
       dataTypes: payload.dataTypes || ['OPConsultation', 'DiagnosticReport', 'Prescription'],
       permission: payload.permission || {
         accessMode: 'VIEW',
@@ -231,7 +232,7 @@ class AbdmGateway {
       return { success: false, error: 'Consent request not found' };
     }
 
-    const consentId = `CONSENT-MH-${Date.now()}`;
+    const consentId = `CONSENT-HW-${Date.now()}`;
     const signature = crypto.createHash('sha256').update(`${consentId}-${req.patientAbhaId}-${Date.now()}`).digest('hex');
 
     req.status = 'GRANTED';

@@ -13,7 +13,6 @@ import {
   Search
 } from 'lucide-react';
 import { AlertItem, Facility, dispatchFacilityAction } from '../../services/dashboardService';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface AlertsPanelProps {
   alerts: AlertItem[];
@@ -28,7 +27,6 @@ export default function AlertsPanel({
   onSelectFacility,
   onAlertHandled 
 }: AlertsPanelProps) {
-  const { lang } = useLanguage();
   const [filterSeverity, setFilterSeverity] = useState<'ALL' | 'CRITICAL' | 'WARNING' | 'INFO'>('ALL');
   const [actionFeedback, setActionFeedback] = useState<{ id: string; message: string } | null>(null);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
@@ -52,7 +50,7 @@ export default function AlertsPanel({
 
     setActionFeedback({
       id: alertKey,
-      message: lang === 'mr' ? res.messageMr : res.messageEn
+      message: res.messageEn
     });
 
     if (onAlertHandled && alert.id) {
@@ -74,13 +72,11 @@ export default function AlertsPanel({
               <AlertOctagon className="w-4 h-4" />
             </div>
             <h3 className="text-base font-bold text-[#1C2B3A]">
-              {lang === 'mr' ? 'जिल्हास्तरीय अलर्ट व तातडीच्या सूचना' : 'District Live Operational Alerts Stream'}
+              Live Operational Alerts Stream
             </h3>
           </div>
           <p className="text-xs text-[#546E7A] mt-1">
-            {lang === 'mr' 
-              ? 'औषध तुटवडा, कर्मचारी गैरहजेरी व उद्दिष्ट विलंबाच्या स्वयंचलित सूचना' 
-              : 'Real-time stockouts, staff deficits, and overdue high-risk patient flags'}
+            Real-time stockouts, staff deficits, and overdue high-risk patient flags
           </p>
         </div>
 
@@ -94,7 +90,7 @@ export default function AlertsPanel({
                 : 'bg-slate-100 text-[#546E7A] hover:bg-slate-200'
             }`}
           >
-            {lang === 'mr' ? 'सर्व' : 'All'} ({alerts.length})
+            All ({alerts.length})
           </button>
 
           <button
@@ -106,7 +102,7 @@ export default function AlertsPanel({
             }`}
           >
             <AlertOctagon className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'गंभीर' : 'Critical'} ({criticalCount})</span>
+            <span>Critical ({criticalCount})</span>
           </button>
 
           <button
@@ -118,7 +114,7 @@ export default function AlertsPanel({
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'इशारा' : 'Warning'} ({warningCount})</span>
+            <span>Warning ({warningCount})</span>
           </button>
 
           <button
@@ -130,7 +126,7 @@ export default function AlertsPanel({
             }`}
           >
             <Info className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'माहिती' : 'Info'} ({infoCount})</span>
+            <span>Info ({infoCount})</span>
           </button>
         </div>
       </div>
@@ -149,10 +145,10 @@ export default function AlertsPanel({
           <div className="py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
             <p className="text-xs font-bold text-[#1C2B3A]">
-              {lang === 'mr' ? 'निवडलेल्या श्रेणीत कोणतेही अलर्ट नाहीत' : 'No active alerts in this category'}
+              No active alerts in this category
             </p>
             <p className="text-[11px] text-[#546E7A] mt-0.5">
-              {lang === 'mr' ? 'सर्व केंद्रांची कामगिरी सुरळीत आहे' : 'All facility operations are within threshold'}
+              All facility operations are within threshold
             </p>
           </div>
         ) : (
@@ -198,7 +194,7 @@ export default function AlertsPanel({
                         {alert.type}
                       </span>
                       <strong className="text-xs text-[#1C2B3A]">
-                        {alert.facilityName || (matchingFacility ? (lang === 'mr' ? matchingFacility.nameMr : matchingFacility.name) : 'Facility')}
+                        {alert.facilityName || (matchingFacility ? matchingFacility.name : 'Facility')}
                       </strong>
                       <span className="text-[11px] text-slate-400">·</span>
                       <span className="text-[11px] text-[#546E7A] uppercase font-bold tracking-wider">
@@ -207,7 +203,7 @@ export default function AlertsPanel({
                     </div>
 
                     <p className="text-xs font-semibold text-[#1C2B3A] mt-1">
-                      {lang === 'mr' ? alert.messageMr : alert.messageEn}
+                      {alert.messageEn}
                     </p>
                   </div>
                 </div>
@@ -221,7 +217,7 @@ export default function AlertsPanel({
                       className="px-3 py-1.5 rounded-lg bg-[#1A4B8C] hover:bg-blue-800 text-white text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <Truck className="w-3.5 h-3.5" />
-                      <span>{lang === 'mr' ? 'साठा पाठवा' : 'Dispatch Stock'}</span>
+                      <span>Dispatch Stock</span>
                     </button>
                   )}
 
@@ -232,7 +228,7 @@ export default function AlertsPanel({
                       className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50"
                     >
                       <FileText className="w-3.5 h-3.5" />
-                      <span>{lang === 'mr' ? 'नोटीस बजावा' : 'Issue Notice'}</span>
+                      <span>Issue Notice</span>
                     </button>
                   )}
 
@@ -242,7 +238,7 @@ export default function AlertsPanel({
                       className="px-3 py-1.5 rounded-lg bg-white border border-[#CFD8DC] hover:border-[#1A4B8C] text-[#1C2B3A] text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
                     >
                       <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{lang === 'mr' ? 'कॉल करा' : 'Call Officer'}</span>
+                      <span>Call Officer</span>
                     </a>
                   )}
 
@@ -251,7 +247,7 @@ export default function AlertsPanel({
                       onClick={() => onSelectFacility(alert.facilityId!)}
                       className="px-2.5 py-1.5 rounded-lg bg-white border border-[#CFD8DC] hover:border-[#1A4B8C] text-xs font-bold text-[#1A4B8C] transition"
                     >
-                      {lang === 'mr' ? 'पहा' : 'View'}
+                      View
                     </button>
                   )}
                 </div>

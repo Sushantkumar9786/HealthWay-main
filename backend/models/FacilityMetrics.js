@@ -9,11 +9,10 @@ const PerformanceGradeEnum = ['A', 'B', 'C', 'D', 'F'];
 const FacilityMetricsSchemaDefinition = {
   facilityId: { type: String, required: true, unique: true, index: true },
   facilityName: { type: String, required: true },
-  facilityNameMr: { type: String },
   facilityType: { type: String, enum: FacilityTypeEnum, required: true, index: true },
   block: { type: String, required: true, index: true },
-  district: { type: String, default: 'Pune District', index: true },
-  state: { type: String, default: 'Maharashtra' },
+  district: { type: String, default: 'Central District', index: true },
+  state: { type: String, default: 'HealthWay Network' },
   inCharge: {
     name: { type: String, required: true },
     designation: { type: String },
@@ -55,7 +54,6 @@ const FacilityMetricsSchemaDefinition = {
       type: { type: String, enum: ['CRITICAL', 'WARNING', 'INFO'], required: true },
       category: { type: String, enum: ['medicine', 'staff', 'performance', 'highrisk', 'referral'] },
       messageEn: String,
-      messageMr: String,
       createdAt: { type: Date, default: Date.now }
     }
   ],

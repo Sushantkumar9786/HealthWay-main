@@ -22,11 +22,10 @@ import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { storageEngine } from '../../storage/storageEngine';
 import { syncEngine } from '../../services/syncEngine';
 import {
-  TAPOLA_VILLAGE_BEAT,
+  NORTH_VILLAGE_BEAT,
   INITIAL_PREGNANT_ROSTER,
   INITIAL_IMMUNIZATION_DUE_LIST,
   INITIAL_DAILY_TASKS,
@@ -39,7 +38,6 @@ import {
 export const AshaFieldDashboardScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { session } = useAuth();
-  const { language } = useLanguage();
 
   const [refreshing, setRefreshing] = useState(false);
   const [pendingSyncCount, setPendingSyncCount] = useState<number>(0);
@@ -50,7 +48,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
   const [immunizationFilter, setImmunizationFilter] = useState<'ALL' | 'OVERDUE' | 'UPCOMING'>('ALL');
 
   const ashaName = session.user?.name || 'Sister Anandi Gaikwad';
-  const facility = session.user?.facilityName || 'Sub-Centre Tapola';
+  const facility = session.user?.facilityName || 'Sub-Centre North';
 
   // Load sync badge and offline records
   const loadDashboardData = useCallback(async () => {
@@ -107,7 +105,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
       {/* Institutional Navigation Header */}
       <Header
         title="HealthWay"
-        subtitle={language === 'mr' ? 'आशा कार्यकर्ती डॅशबोर्ड' : 'ASHA Field Operations'}
+        subtitle="ASHA Field Operations"
         showBack={false}
         showSosButton={true}
         onSosPress={() => navigation.navigate('EmergencySOS')}
@@ -127,9 +125,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
               ]}
             />
             <Text style={styles.networkStatusText}>
-              {connectionQuality === 'OFFLINE'
-                ? (language === 'mr' ? 'ऑफलाइन मोड (कॅश सक्रिय)' : 'Offline Mode (Local Cache)')
-                : (language === 'mr' ? 'ऑनलाइन सिंक सुरू' : 'Online Sync Active')}
+              {connectionQuality === 'OFFLINE' ? 'Offline Mode (Local Cache)' : 'Online Sync Active'}
             </Text>
           </View>
           {pendingSyncCount > 0 ? (
@@ -138,12 +134,10 @@ export const AshaFieldDashboardScreen: React.FC = () => {
               style={styles.pendingBadgeBtn}
             >
               <AppIcon name="sync" size={14} color={colors.white} />
-              <Text style={styles.pendingBadgeText}>
-                {`${pendingSyncCount} ${language === 'mr' ? 'प्रलंबित' : 'Pending'}`}
-              </Text>
+              <Text style={styles.pendingBadgeText}>{`${pendingSyncCount} Pending`}</Text>
             </TouchableOpacity>
           ) : (
-            <Badge label={language === 'mr' ? 'सिंक पूर्ण' : 'Fully Synced'} variant="success" size="sm" />
+            <Badge label="Fully Synced" variant="success" size="sm" />
           )}
         </View>
 
@@ -155,10 +149,10 @@ export const AshaFieldDashboardScreen: React.FC = () => {
             </View>
             <View style={styles.profileInfo}>
               <Text style={styles.ashaNameText}>{ashaName}</Text>
-              <Text style={styles.facilityText}>{facility} · Block Mahabaleshwar</Text>
+              <Text style={styles.facilityText}>{facility} · North Block</Text>
               <View style={styles.profileBadges}>
-                <Badge label="Beat Tapola (#4)" variant="purple" size="sm" />
-                <Badge label="Reg: MH-ASHA-7012" variant="neutral" size="sm" />
+                <Badge label="Beat Greenfield (#4)" variant="purple" size="sm" />
+                <Badge label="Reg: HW-ASHA-7012" variant="neutral" size="sm" />
               </View>
             </View>
           </View>
@@ -199,7 +193,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
             <Text style={[styles.mainActionTitle, { color: '#D97706' }]}>
               Voice STT
             </Text>
-            <Text style={styles.mainActionSub}>mr / hi / en</Text>
+            <Text style={styles.mainActionSub}>English STT</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -220,35 +214,27 @@ export const AshaFieldDashboardScreen: React.FC = () => {
           <View style={styles.cardHeaderRow}>
             <View style={styles.cardHeaderTitleWrap}>
               <AppIcon name="home" size={18} color={colors.primary.DEFAULT} />
-              <Text style={styles.cardHeaderTitle}>
-                {language === 'mr' ? 'ग्राम कुटुंब सर्वेक्षण सारांश' : 'Village Household Survey Summary'}
-              </Text>
+              <Text style={styles.cardHeaderTitle}>Village Household Survey Summary</Text>
             </View>
-            <Badge label={`Beat: ${TAPOLA_VILLAGE_BEAT.villageName}`} variant="primary" size="sm" />
+            <Badge label={`Beat: ${NORTH_VILLAGE_BEAT.villageName}`} variant="primary" size="sm" />
           </View>
 
           <View style={styles.statsGrid}>
             <View style={styles.statBox}>
-              <Text style={styles.statNumber}>{TAPOLA_VILLAGE_BEAT.totalHouseholds}</Text>
-              <Text style={styles.statLabel}>
-                {language === 'mr' ? 'एकूण कुटुंबे' : 'Total Households'}
-              </Text>
+              <Text style={styles.statNumber}>{NORTH_VILLAGE_BEAT.totalHouseholds}</Text>
+              <Text style={styles.statLabel}>Total Households</Text>
             </View>
             <View style={styles.statBox}>
               <Text style={[styles.statNumber, { color: colors.status.success }]}>
-                {TAPOLA_VILLAGE_BEAT.surveyedHouseholds}
+                {NORTH_VILLAGE_BEAT.surveyedHouseholds}
               </Text>
-              <Text style={styles.statLabel}>
-                {language === 'mr' ? 'सर्वेक्षण पूर्ण' : 'Surveyed'}
-              </Text>
+              <Text style={styles.statLabel}>Surveyed</Text>
             </View>
             <View style={styles.statBox}>
               <Text style={[styles.statNumber, { color: colors.accent.DEFAULT }]}>
-                {`${((TAPOLA_VILLAGE_BEAT.surveyedHouseholds / TAPOLA_VILLAGE_BEAT.totalHouseholds) * 100).toFixed(0)}%`}
+                {`${((NORTH_VILLAGE_BEAT.surveyedHouseholds / NORTH_VILLAGE_BEAT.totalHouseholds) * 100).toFixed(0)}%`}
               </Text>
-              <Text style={styles.statLabel}>
-                {language === 'mr' ? 'कव्हरेज दर' : 'Coverage Rate'}
-              </Text>
+              <Text style={styles.statLabel}>Coverage Rate</Text>
             </View>
           </View>
 
@@ -256,16 +242,16 @@ export const AshaFieldDashboardScreen: React.FC = () => {
             <View
               style={[
                 styles.surveyProgressFill,
-                { width: `${(TAPOLA_VILLAGE_BEAT.surveyedHouseholds / TAPOLA_VILLAGE_BEAT.totalHouseholds) * 100}%` },
+                { width: `${(NORTH_VILLAGE_BEAT.surveyedHouseholds / NORTH_VILLAGE_BEAT.totalHouseholds) * 100}%` },
               ]}
             />
           </View>
 
           <Button
-            title={language === 'mr' ? '+ नवीन लाभार्थी नोंदणी करा' : '+ Register New Beneficiary'}
+            title="+ Register New Beneficiary"
             variant="outline"
             size="sm"
-            onPress={() => navigation.navigate('BeneficiaryRegistration', { initialVillage: 'Tapola' })}
+            onPress={() => navigation.navigate('BeneficiaryRegistration', { initialVillage: 'Greenfield' })}
             style={{ marginTop: spacing.sm }}
           />
         </Card>
@@ -276,16 +262,14 @@ export const AshaFieldDashboardScreen: React.FC = () => {
             <View style={styles.cardHeaderTitleWrap}>
               <AppIcon name="heartPulse" size={18} color={colors.status.error} />
               <Text style={[styles.cardHeaderTitle, { color: colors.status.error }]}>
-                {language === 'mr' ? 'उच्च जोखीम गरोदर माता' : 'High-Risk Pregnant Women'}
+                High-Risk Pregnant Women
               </Text>
             </View>
             <Badge label={`${highRiskMothers.length} High-Risk`} variant="danger" size="sm" />
           </View>
 
           <Text style={styles.alertSubtext}>
-            {language === 'mr'
-              ? 'साप्ताहिक गृहभेट व रक्तदाब तपासणी आवश्यक असलेल्या माता'
-              : 'Beneficiaries requiring weekly mandatory visits & BP surveillance'}
+            Beneficiaries requiring weekly mandatory visits & BP surveillance
           </Text>
 
           {pregnantRoster.map((mother) => (
@@ -333,9 +317,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
           <View style={styles.cardHeaderRow}>
             <View style={styles.cardHeaderTitleWrap}>
               <AppIcon name="testTube" size={18} color="#0D9488" />
-              <Text style={styles.cardHeaderTitle}>
-                {language === 'mr' ? 'बाल लसीकरण वेळापत्रक' : 'Pediatric Immunization Due List'}
-              </Text>
+              <Text style={styles.cardHeaderTitle}>Pediatric Immunization Due List</Text>
             </View>
             <Badge label={`${overdueImmunizations.length} Overdue`} variant="danger" size="sm" />
           </View>
@@ -395,9 +377,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
           <View style={styles.cardHeaderRow}>
             <View style={styles.cardHeaderTitleWrap}>
               <AppIcon name="records" size={18} color={colors.accent.DEFAULT} />
-              <Text style={styles.cardHeaderTitle}>
-                {language === 'mr' ? 'दैनिक क्षेत्रीय कार्य सूची' : 'Daily Field Tasks'}
-              </Text>
+              <Text style={styles.cardHeaderTitle}>Daily Field Tasks</Text>
             </View>
             <Text style={styles.taskRateText}>
               {`${completedTasksCount}/${tasks.length} (${(taskCompletionRate * 100).toFixed(0)}%)`}
@@ -419,7 +399,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
                 {task.completed && <AppIcon name="check" size={14} color={colors.white} />}
               </View>
               <Text style={[styles.taskText, task.completed && styles.taskTextCompleted]}>
-                {language === 'mr' ? task.taskMr : task.task}
+                {task.task}
               </Text>
               {task.priority === 'HIGH' && <Badge label="Urgent" variant="danger" size="sm" />}
             </TouchableOpacity>
@@ -429,7 +409,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
         {/* 5. Direct Emergency Speed Dialers */}
         <Card variant="elevated" style={[styles.sectionCard, { backgroundColor: '#FEF2F2' }]}>
           <Text style={[styles.cardHeaderTitle, { color: colors.status.error, marginBottom: spacing.sm }]}>
-            {language === 'mr' ? 'तातडीचे आपत्कालीन क्रमांक' : 'EMERGENCY DIRECT SPEED DIAL'}
+            EMERGENCY DIRECT SPEED DIAL
           </Text>
           <View style={styles.dialerRow}>
             {EMERGENCY_SPEED_DIALERS.map((dialer) => (
@@ -447,9 +427,7 @@ export const AshaFieldDashboardScreen: React.FC = () => {
         </Card>
 
         {/* 6. Quick Action Navigation Hubs */}
-        <Text style={styles.sectionLabel}>
-          {language === 'mr' ? 'आरोग्य कार्यप्रणाली केंद्रे' : 'OPERATIONAL HUBS'}
-        </Text>
+        <Text style={styles.sectionLabel}>OPERATIONAL HUBS</Text>
         <View style={styles.hubGrid}>
           <TouchableOpacity
             style={styles.hubTile}

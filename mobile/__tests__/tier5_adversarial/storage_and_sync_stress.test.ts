@@ -140,7 +140,7 @@ describe('Tier 5 Adversarial: 8-Store CRUD Operations on Real Storage Engine', (
   });
 
   // Test 5: Adversarial Payloads (deep nesting, unicode, special characters, large payload)
-  it('ADV-PAYLOADS: handles deeply nested objects, multilingual unicode, and large data without corruption', async () => {
+  it('ADV-PAYLOADS: handles deeply nested objects, special characters, and large data without corruption', async () => {
     // Deeply nested object (15 levels)
     let deepObj: any = { depth: 15, value: 'bottom' };
     for (let i = 14; i >= 0; i--) {
@@ -150,16 +150,16 @@ describe('Tier 5 Adversarial: 8-Store CRUD Operations on Real Storage Engine', (
     const retrievedNested = await storage.getItem('patient_cache', 'nested-patient');
     expect(retrievedNested).toEqual(deepObj);
 
-    // Multilingual Marathi, Hindi, and special characters
-    const multilingual = {
-      marathi: 'रुग्ण नोंदणी आणि आरोग्य केंद्र',
-      hindi: 'प्राथमिक स्वास्थ्य केंद्र एवं आपातकालीन सेवा',
+    // Special characters and UTF-8 punctuation
+    const specialPayload = {
+      english: 'Patient Registration & Health Center — Primary Care',
+      accents: 'Café résumé naïve',
       symbols: '!@#$%^&*()_+~`|}{[]:;?><,./-= \n\t\\',
       quotes: '"Single \' and "Double" quotes',
     };
-    await storage.saveItem('settings', 'i18n-test', multilingual);
+    await storage.saveItem('settings', 'i18n-test', specialPayload);
     const retrievedI18n = await storage.getItem('settings', 'i18n-test');
-    expect(retrievedI18n).toEqual(multilingual);
+    expect(retrievedI18n).toEqual(specialPayload);
 
     // Large payload: 100KB string
     const largeString = 'X'.repeat(100 * 1024);
@@ -315,7 +315,7 @@ describe('Tier 5 Adversarial: Sync Queue, Priority Ordering, and Retry Math', ()
       validNumber: 120,
       validBool: false,
       nested: {
-        city: '  Satara  ',
+        city: '  Central City  ',
         emptyVal: '',
       },
     };
@@ -326,7 +326,7 @@ describe('Tier 5 Adversarial: Sync Queue, Priority Ordering, and Retry Math', ()
       validNumber: 120,
       validBool: false,
       nested: {
-        city: 'Satara',
+        city: 'Central City',
       },
     });
 

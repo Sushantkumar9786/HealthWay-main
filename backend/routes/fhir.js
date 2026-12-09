@@ -15,11 +15,11 @@ router.get('/metadata', (req, res) => {
     id: 'healthway-fhir-server',
     status: 'active',
     date: new Date().toISOString(),
-    publisher: 'Government of Maharashtra Public Health Department',
+    publisher: 'HealthWay Healthcare Platform',
     kind: 'instance',
     software: {
       name: 'HealthWay Interoperability Engine',
-      version: '1.0.0-MH'
+      version: '1.0.0'
     },
     fhirVersion: '4.0.1',
     format: ['application/fhir+json', 'application/json'],

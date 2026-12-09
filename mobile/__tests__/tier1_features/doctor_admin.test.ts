@@ -157,18 +157,18 @@ describe('Tier 1: Feature 33 — Doctor Portal: Digital Rx & Clinical Notes', ()
     const rx: PrescriptionOrder = {
       rxId: 'RX-2026-0091',
       patientAbhaId: '14-4821-9876-5432',
-      doctorRegistrationNo: 'MCI-MH-2015-09871',
+      doctorRegistrationNo: 'MCI-HW-2015-09871',
       diagnosis: 'Upper Respiratory Tract Infection (URTI)',
       medicines: [
         { medicineId: 'MED001', medicineName: 'Paracetamol 500mg', dosage: '500mg', frequency: '1-0-1', durationDays: 3 },
       ],
       diagnosticTests: [],
     };
-    expect(rx.doctorRegistrationNo).toMatch(/^MCI-MH-/);
+    expect(rx.doctorRegistrationNo).toMatch(/^MCI-HW-/);
     expect(rx.medicines.length).toBe(1);
   });
 
-  it('F33-2: selects drugs from Maharashtra Essential Drug List (EDL) master catalog', () => {
+  it('F33-2: selects drugs from HealthWay Essential Drug List (EDL) master catalog', () => {
     const med = EDL_MEDICINE_CATALOG.find(m => m.code === 'EDL-02')!;
     expect(med.name).toContain('Amoxicillin');
     expect(med.category).toBe('Antibiotic');
@@ -194,7 +194,7 @@ describe('Tier 1: Feature 33 — Doctor Portal: Digital Rx & Clinical Notes', ()
       status: 'active',
       intent: 'order',
       medicationCodeableConcept: {
-        coding: [{ system: 'http://healthway.gov.in/edl', code: 'EDL-01', display: 'Paracetamol 500mg' }],
+        coding: [{ system: 'http://healthway.example.org/edl', code: 'EDL-01', display: 'Paracetamol 500mg' }],
       },
       subject: { reference: 'Patient/14-4821-9876-5432' },
     };
@@ -210,9 +210,9 @@ describe('Tier 1: Feature 33 — Doctor Portal: Digital Rx & Clinical Notes', ()
       diagnosis: 'Preeclampsia with Severe Features',
       medicines: [],
       diagnosticTests: [],
-      referralNote: 'Transfer to District Hospital Satara for obstetric intensive monitoring',
+      referralNote: 'Transfer to Central District Hospital for obstetric intensive monitoring',
     };
-    expect(rx.referralNote).toContain('District Hospital Satara');
+    expect(rx.referralNote).toContain('Central District Hospital');
   });
 });
 
@@ -226,8 +226,8 @@ describe('Tier 1: Feature 34 — Admin Portal: District Health Overview', () => 
   it('F34-2: computes facility bed occupancy and health index percentage', () => {
     const computeOccupancy = (occupiedBeds: number, totalBeds: number) =>
       +((occupiedBeds / totalBeds) * 100).toFixed(1);
-    expect(computeOccupancy(315, 350)).toBe(90.0); // DH Satara
-    expect(computeOccupancy(22, 30)).toBe(73.3);  // CHC Wai
+    expect(computeOccupancy(315, 350)).toBe(90.0); // Central DH
+    expect(computeOccupancy(22, 30)).toBe(73.3);  // CHC West
   });
 
   it('F34-3: aggregates total district OPD consultations and emergency dispatches', () => {
@@ -241,25 +241,25 @@ describe('Tier 1: Feature 34 — Admin Portal: District Health Overview', () => 
     expect(districtStats.emergencyDispatches24h).toBe(12);
   });
 
-  it('F34-4: filters facility metrics by Taluka / Block (Satara, Karad, Wai, Mahabaleshwar)', () => {
+  it('F34-4: filters facility metrics by Block (Central Block, South Block, West Block, North Block)', () => {
     const blocks = Array.from(new Set(DISTRICT_FACILITIES.map(f => f.block)));
-    expect(blocks).toContain('Satara');
-    expect(blocks).toContain('Karad');
-    expect(blocks).toContain('Wai');
-    expect(blocks).toContain('Mahabaleshwar');
+    expect(blocks).toContain('Central Block');
+    expect(blocks).toContain('South Block');
+    expect(blocks).toContain('West Block');
+    expect(blocks).toContain('North Block');
   });
 
   it('F34-5: provides 1-tap direct phone call action to facility doctor-in-charge', () => {
-    const dhSatara = DISTRICT_FACILITIES.find(f => f.id === 'FAC001')!;
-    expect(dhSatara.phone).toBe('+91 2162 234100');
-    expect(dhSatara.doctorInCharge).toContain('Kulkarni');
+    const centralDh = DISTRICT_FACILITIES.find(f => f.id === 'FAC001')!;
+    expect(centralDh.phone).toBe('+91 2162 234100');
+    expect(centralDh.doctorInCharge).toContain('Kulkarni');
   });
 });
 
 describe('Tier 1: Feature 35 — Admin Portal: Outbreak Tracker & Heatmap', () => {
   interface OutbreakRecord {
     disease: 'Dengue' | 'Malaria' | 'Cholera' | 'Leptospirosis';
-    taluka: string;
+    block: string;
     casesCount: number;
     severity: 'WATCH' | 'ALERT' | 'CRITICAL_EPIDEMIC';
     activeContainmentZone: boolean;
@@ -267,8 +267,8 @@ describe('Tier 1: Feature 35 — Admin Portal: Outbreak Tracker & Heatmap', () =
 
   it('F35-1: monitors vector-borne disease outbreak clusters (Dengue, Malaria, Cholera)', () => {
     const outbreaks: OutbreakRecord[] = [
-      { disease: 'Dengue', taluka: 'Karad', casesCount: 28, severity: 'ALERT', activeContainmentZone: true },
-      { disease: 'Malaria', taluka: 'Jawali', casesCount: 5, severity: 'WATCH', activeContainmentZone: false },
+      { disease: 'Dengue', block: 'South Block', casesCount: 28, severity: 'ALERT', activeContainmentZone: true },
+      { disease: 'Malaria', block: 'Valley Block', casesCount: 5, severity: 'WATCH', activeContainmentZone: false },
     ];
     expect(outbreaks.length).toBe(2);
     expect(outbreaks[0].disease).toBe('Dengue');
@@ -287,15 +287,15 @@ describe('Tier 1: Feature 35 — Admin Portal: Outbreak Tracker & Heatmap', () =
 
   it('F35-3: maps geographic facility coordinates for heatmap visualization', () => {
     const coordinates = [
-      { facilityId: 'FAC001', lat: 17.6805, lng: 74.0183 }, // Satara
-      { facilityId: 'FAC005', lat: 17.9237, lng: 73.6586 }, // Mahabaleshwar
+      { facilityId: 'FAC001', lat: 17.6805, lng: 74.0183 }, // Central Block
+      { facilityId: 'FAC005', lat: 17.9237, lng: 73.6586 }, // North Block
     ];
     expect(coordinates[0].lat).toBeCloseTo(17.6805);
   });
 
   it('F35-4: mobilizes emergency containment resources and additional test kits', () => {
     const containmentAction = {
-      taluka: 'Karad',
+      block: 'South Block',
       rapidDengueKitsDispatched: 500,
       mobileFeverClinicsDeployed: 2,
       status: 'MOBILIZED',
@@ -306,12 +306,12 @@ describe('Tier 1: Feature 35 — Admin Portal: Outbreak Tracker & Heatmap', () =
 
   it('F35-5: broadcasts outbreak advisory alert to all ASHA workers in affected block', () => {
     const advisory = {
-      targetBlock: 'Karad',
+      targetBlock: 'South Block',
       title: 'Dengue Prevention Drive',
-      messageMr: 'सर्व आशा कार्यकर्तींनी तातडीने डास प्रतिबंधक मोहीम राबवावी',
+      messageEn: 'All ASHA workers must conduct urgent vector-borne prevention and fever screening.',
     };
-    expect(advisory.targetBlock).toBe('Karad');
-    expect(advisory.messageMr).toContain('आशा कार्यकर्तींनी');
+    expect(advisory.targetBlock).toBe('South Block');
+    expect(advisory.messageEn).toContain('ASHA workers');
   });
 });
 
@@ -330,7 +330,7 @@ describe('Tier 1: Feature 36 — Admin Portal: Drug Inventory & Indents', () => 
   it('F36-3: generates emergency central warehouse indent requisition', () => {
     const createWarehouseIndent = (items: Array<{ id: string; qty: number }>) => ({
       indentNumber: `IND-WH-2026-${Date.now()}`,
-      destinationWarehouse: 'Central Medical Stores Organization (CMSO) Pune',
+      destinationWarehouse: 'Central Medical Stores Organization (CMSO)',
       itemsCount: items.length,
       status: 'APPROVED_FOR_DISPATCH',
     });

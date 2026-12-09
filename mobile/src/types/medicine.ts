@@ -27,7 +27,6 @@ export interface Medicine {
   id: string;
   code: string;
   name: string;
-  nameMr: string;
   generic: string;
   category: MedicineCategory;
   unit: string;
@@ -41,7 +40,6 @@ export interface Medicine {
   expiryDate?: string;
   facilityId?: string;
   useFor?: string[];
-  useForMr?: string[];
   program?: string | null;
   lastUpdated?: string;
 }

@@ -13,7 +13,6 @@ import {
   Building2,
   PhoneCall
 } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
 import { 
   RiskEngineService, 
   ClinicalRiskCategory, 
@@ -26,37 +25,33 @@ interface RiskFlagFormProps {
 }
 
 export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps) {
-  const { lang } = useLanguage();
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   // Step 1: Demographics
-  const [nameMr, setNameMr] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [age, setAge] = useState<number>(28);
   const [gender, setGender] = useState<'Female' | 'Male' | 'Other'>('Female');
   const [phone, setPhone] = useState('9822304912');
-  const [village, setVillage] = useState('वडगाव रासाई (Vadgaon)');
-  const [abhaId, setAbhaId] = useState(`MH-PN-24-${Math.floor(10000000 + Math.random() * 90000000)}`);
+  const [village, setVillage] = useState('Vadgaon');
+  const [abhaId, setAbhaId] = useState(`HW-24-${Math.floor(10000000 + Math.random() * 90000000)}`);
 
   // Step 2: Risk Classification
   const [category, setCategory] = useState<ClinicalRiskCategory>('PREGNANT');
   const [severity, setSeverity] = useState<'MODERATE' | 'HIGH' | 'CRITICAL'>('HIGH');
-  const [riskFactorTextMr, setRiskFactorTextMr] = useState('');
   const [riskFactorTextEn, setRiskFactorTextEn] = useState('');
-  const [dangerSignTextMr, setDangerSignTextMr] = useState('');
   const [dangerSignTextEn, setDangerSignTextEn] = useState('');
   const [bp, setBp] = useState('134/88');
   const [sugar, setSugar] = useState('');
   const [hb, setHb] = useState('10.2');
   const [weight, setWeight] = useState('56');
-  const [muac, setMuac] = useState('');
+  const [muac] = useState('');
 
   // Step 3: Assignment & Care Plan
-  const [assignedAshaName, setAssignedAshaName] = useState('सुमन ताई पाटील (Suman Tai)');
+  const [assignedAshaName, setAssignedAshaName] = useState('Suman Tai Patil');
   const [assignedAshaPhone, setAssignedAshaPhone] = useState('9423180912');
-  const [assignedPhcName, setAssignedPhcName] = useState('PHC Shirur');
-  const [assignedPhcNameMr, setAssignedPhcNameMr] = useState('प्राथमिक आरोग्य केंद्र शिरूर');
-  const [assignedDoctorName, setAssignedDoctorName] = useState('डॉ. मीरा देशमुख (Medical Officer)');
+  const [assignedPhcName, setAssignedPhcName] = useState('Shirur Primary Health Centre');
+  const [assignedDoctorName, setAssignedDoctorName] = useState('Dr. Meera Deshmukh (Medical Officer)');
   const [followUpDays, setFollowUpDays] = useState<number>(7);
   const [nextDate, setNextDate] = useState(() => {
     const d = new Date();
@@ -64,20 +59,21 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
     return d.toISOString().split('T')[0];
   });
 
-  const categoriesList: { id: ClinicalRiskCategory; mr: string; en: string }[] = [
-    { id: 'PREGNANT', mr: 'गर्भवती माता (High-Risk ANC)', en: 'Maternal ANC' },
-    { id: 'NEWBORN', mr: 'नवजात बालक व कमी वजन (Neonatal)', en: 'High-Risk Infant' },
-    { id: 'DIABETES', mr: 'अनियंत्रित मधुमेह (Type 2 Diabetes)', en: 'Diabetes' },
-    { id: 'HYPERTENSION', mr: 'तीव्र उच्च रक्तदाब (Hypertension)', en: 'Hypertension' },
-    { id: 'TUBERCULOSIS', mr: 'क्षयरोग (TB DOTS Program)', en: 'Tuberculosis' },
-    { id: 'MENTAL_HEALTH', mr: 'मानसोपचार व फेफरे (Mental Health)', en: 'Mental Health' },
-    { id: 'MALNUTRITION', mr: 'अति-तीव्र बाल कुपोषण (SAM / MAM)', en: 'Malnutrition' },
+  const categoriesList: { id: ClinicalRiskCategory; en: string }[] = [
+    { id: 'PREGNANT', en: 'Maternal ANC' },
+    { id: 'NEWBORN', en: 'High-Risk Infant' },
+    { id: 'DIABETES', en: 'Diabetes' },
+    { id: 'HYPERTENSION', en: 'Hypertension' },
+    { id: 'TUBERCULOSIS', en: 'Tuberculosis' },
+    { id: 'MENTAL_HEALTH', en: 'Mental Health' },
+    { id: 'MALNUTRITION', en: 'Malnutrition' },
   ];
 
   const handleNext = () => {
+    setValidationError(null);
     if (currentStep === 1) {
-      if (!nameMr && !nameEn) {
-        alert(lang === 'mr' ? 'कृपया रुग्णाचे नाव प्रविष्ट करा.' : 'Please enter patient name.');
+      if (!nameEn.trim()) {
+        setValidationError('Please enter patient name before continuing.');
         return;
       }
       setCurrentStep(2);
@@ -93,26 +89,21 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
     const newPt = RiskEngineService.flagNewPatient({
       abhaId,
-      nameEn: nameEn || nameMr,
-      nameMr: nameMr || nameEn,
+      nameEn: nameEn.trim(),
       age: Number(age),
       gender,
       phone,
       village,
-      block: 'शिरूर (Shirur)',
-      district: 'पुणे (Pune)',
+      block: 'Shirur',
+      district: 'Central District',
       category,
       categoryLabelEn: catObj?.en || 'High-Risk',
-      categoryLabelMr: catObj?.mr || 'उच्च जोखीम',
       severity,
       clinicalRiskFactorsEn: riskFactorTextEn ? [riskFactorTextEn] : ['High clinical risk verified during OPD'],
-      clinicalRiskFactorsMr: riskFactorTextMr ? [riskFactorTextMr] : ['बाह्यरुग्ण तपासणीत उच्च जोखीम नोंदवली'],
       dangerSignsEn: dangerSignTextEn ? [dangerSignTextEn] : ['Monitor daily symptoms'],
-      dangerSignsMr: dangerSignTextMr ? [dangerSignTextMr] : ['दररोज लक्षणांची पाहणी आवश्यक'],
       assignedAshaName,
       assignedAshaPhone,
       assignedPhcName,
-      assignedPhcNameMr,
       assignedDoctorName,
       registrationDate: new Date().toISOString().split('T')[0],
       lastVisitDate: new Date().toISOString().split('T')[0],
@@ -139,17 +130,15 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="text-base font-bold text-[#1C2B3A]">
-              {lang === 'mr' ? 'नवीन उच्च जोखीम रुग्ण नोंदणी (Flag Patient)' : 'Flag New High-Risk Patient'}
+              Flag New High-Risk Patient
             </h3>
             <p className="text-xs text-[#546E7A] mt-0.5">
-              {lang === 'mr' 
-                ? 'क्लिनिकल मार्गदर्शक तत्त्वांच्या आधारे रुग्णास सक्रिय दक्षता यादीत समाविष्ट करा' 
-                : 'Enroll patient into active surveillance with automated ASHA & PHC follow-up protocols'}
+              Enroll patient into active surveillance with automated ASHA &amp; PHC follow-up protocols
             </p>
           </div>
 
           <span className="font-mono text-xs font-bold px-3 py-1 bg-slate-100 text-[#1A4B8C] rounded-lg">
-            {lang === 'mr' ? `टप्पा ${currentStep} पैकी ३` : `Step ${currentStep} of 3`}
+            {`Step ${currentStep} of 3`}
           </span>
         </div>
 
@@ -160,47 +149,41 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
         </div>
       </div>
 
+      {validationError && (
+        <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-2 text-xs text-amber-900 font-semibold">
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>{validationError}</span>
+        </div>
+      )}
+
       {/* Step 1: Patient Demographics */}
       {currentStep === 1 && (
-        <div className="space-y-4 animate-in fade-in">
+        <div className="space-y-4 animate-fadeIn">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#546E7A]">
-            {lang === 'mr' ? '१. रुग्ण ओळख व लोकसंख्याशास्त्रीय माहिती' : '1. Patient Identity & Demographics'}
+            1. Patient Identity &amp; Demographics
           </h4>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'रुग्णाचे नाव (मराठीत)' : 'Patient Name (Marathi)'}
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="उदा. मंदाकिनी सुरेश शिंदे"
-                value={nameMr}
-                onChange={(e) => setNameMr(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'रुग्णाचे नाव (इंग्रजीत)' : 'Patient Name (English)'}
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Mandakini Suresh Shinde"
-                value={nameEn}
-                onChange={(e) => setNameEn(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
-              />
-            </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
+              Patient Full Name
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Mandakini Suresh Shinde"
+              value={nameEn}
+              onChange={(e) => {
+                setNameEn(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
+              className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
+            />
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'वय (वर्षे)' : 'Age (Years)'}
+                Age (Years)
               </label>
               <input
                 type="number"
@@ -214,22 +197,22 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'लिंग (Gender)' : 'Gender'}
+                Gender
               </label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as any)}
                 className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl bg-white focus:outline-none focus:border-[#1A4B8C]"
               >
-                <option value="Female">{lang === 'mr' ? 'स्त्री (Female)' : 'Female'}</option>
-                <option value="Male">{lang === 'mr' ? 'पुरुष (Male)' : 'Male'}</option>
-                <option value="Other">{lang === 'mr' ? 'इतर (Other)' : 'Other'}</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
               </select>
             </div>
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'मोबाईल नंबर' : 'Phone Number'}
+                Phone Number
               </label>
               <input
                 type="tel"
@@ -244,7 +227,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'गाव / पाडा (Village)' : 'Village'}
+                Village
               </label>
               <input
                 type="text"
@@ -256,7 +239,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'आभा ओळख क्रमांक (ABHA ID)' : 'ABHA ID'}
+                ABHA ID
               </label>
               <input
                 type="text"
@@ -272,14 +255,14 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
       {/* Step 2: Clinical Risk Classification */}
       {currentStep === 2 && (
-        <div className="space-y-4 animate-in fade-in">
+        <div className="space-y-4 animate-fadeIn">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#546E7A]">
-            {lang === 'mr' ? '२. क्लिनिकल जोखीम वर्ग व तीव्रता' : '2. Clinical Risk Cohort & Severity'}
+            2. Clinical Risk Cohort &amp; Severity
           </h4>
 
           <div>
             <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-2">
-              {lang === 'mr' ? 'जोखीम प्रवर्ग निवडा' : 'Select High-Risk Cohort'}
+              Select High-Risk Cohort
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {categoriesList.map(cat => (
@@ -293,7 +276,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
                       : 'bg-white border-[#CFD8DC] text-[#1C2B3A] hover:bg-slate-50'
                   }`}
                 >
-                  <span>{lang === 'mr' ? cat.mr : cat.en}</span>
+                  <span>{cat.en}</span>
                   {category === cat.id && <CheckCircle2 className="w-4 h-4 text-[#1A4B8C]" />}
                 </button>
               ))}
@@ -302,13 +285,13 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
           <div>
             <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1.5">
-              {lang === 'mr' ? 'तीव्रता पातळी (Severity Grading)' : 'Clinical Severity'}
+              Clinical Severity
             </label>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { id: 'MODERATE', mr: 'मध्यम (Moderate)', en: 'Moderate', color: 'border-yellow-300' },
-                { id: 'HIGH', mr: 'उच्च (High)', en: 'High', color: 'border-amber-400' },
-                { id: 'CRITICAL', mr: 'अति-तीव्र (Critical)', en: 'Critical', color: 'border-red-500' },
+                { id: 'MODERATE', en: 'Moderate' },
+                { id: 'HIGH', en: 'High' },
+                { id: 'CRITICAL', en: 'Critical' },
               ].map(sev => (
                 <button
                   key={sev.id}
@@ -320,7 +303,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
                       : 'bg-white text-[#546E7A] border-[#CFD8DC] hover:bg-slate-50'
                   }`}
                 >
-                  {lang === 'mr' ? sev.mr : sev.en}
+                  {sev.en}
                 </button>
               ))}
             </div>
@@ -330,26 +313,26 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'जोखीम कारण (मराठीत)' : 'Risk Factor (Marathi)'}
+                Primary Clinical Risk Factor
               </label>
               <input
                 type="text"
-                placeholder="उदा. गरोदरपण ७वा महिना, अशक्तपणा Hb 10.2"
-                value={riskFactorTextMr}
-                onChange={(e) => setRiskFactorTextMr(e.target.value)}
+                placeholder="e.g. 7th Month Gestation, Mild Anemia (Hb 10.2)"
+                value={riskFactorTextEn}
+                onChange={(e) => setRiskFactorTextEn(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'जोखीम कारण (इंग्रजीत)' : 'Risk Factor (English)'}
+                Danger Signs to Monitor
               </label>
               <input
                 type="text"
-                placeholder="e.g. 7th Month Gestation, Mild Anemia"
-                value={riskFactorTextEn}
-                onChange={(e) => setRiskFactorTextEn(e.target.value)}
+                placeholder="e.g. Severe headache, swelling, blurred vision"
+                value={dangerSignTextEn}
+                onChange={(e) => setDangerSignTextEn(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
               />
             </div>
@@ -358,7 +341,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
           {/* Measured Vitals Row */}
           <div className="p-3 bg-slate-50 rounded-xl border border-[#CFD8DC] space-y-2">
             <span className="text-[10px] font-bold uppercase text-[#546E7A] block">
-              {lang === 'mr' ? 'सध्याची शारीरिक मापे (Vitals Snapshot):' : 'Current Vitals Snapshot:'}
+              Current Vitals Snapshot:
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
@@ -409,35 +392,35 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
       {/* Step 3: Assignment & Care Plan */}
       {currentStep === 3 && (
-        <div className="space-y-4 animate-in fade-in">
+        <div className="space-y-4 animate-fadeIn">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#546E7A]">
-            {lang === 'mr' ? '३. आशा कार्यकर्ती वाटप व भेटीचे नियोजन' : '3. ASHA Worker Assignment & Care Plan'}
+            3. ASHA Worker Assignment &amp; Care Plan
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'नियुक्त आशा कार्यकर्ती' : 'Assigned ASHA Worker'}
+                Assigned ASHA Worker
               </label>
               <select
                 value={assignedAshaName}
                 onChange={(e) => {
                   setAssignedAshaName(e.target.value);
-                  if (e.target.value.includes('सुमन')) setAssignedAshaPhone('9423180912');
-                  else if (e.target.value.includes('छाया')) setAssignedAshaPhone('9423991200');
+                  if (e.target.value.includes('Suman')) setAssignedAshaPhone('9423180912');
+                  else if (e.target.value.includes('Chhaya')) setAssignedAshaPhone('9423991200');
                   else setAssignedAshaPhone('9423554411');
                 }}
                 className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl bg-white focus:outline-none focus:border-[#1A4B8C]"
               >
-                <option value="सुमन ताई पाटील (Suman Tai)">सुमन ताई पाटील (वडगाव / Vadgaon)</option>
-                <option value="छाया शिंदे (Chhaya Shinde)">छाया शिंदे (टाकळी / Takli)</option>
-                <option value="रेखा शिंदे (Rekha Shinde)">रेखा शिंदे (मांडवगण / Mandavgan)</option>
+                <option value="Suman Tai Patil">Suman Tai Patil (Vadgaon)</option>
+                <option value="Chhaya Shinde">Chhaya Shinde (Takli)</option>
+                <option value="Rekha Shinde">Rekha Shinde (Mandavgan)</option>
               </select>
             </div>
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'आशा कार्यकर्तीचा फोन' : 'ASHA Phone'}
+                ASHA Phone
               </label>
               <input
                 type="tel"
@@ -451,11 +434,11 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'संबंधित आरोग्य केंद्र' : 'Attached Health Center'}
+                Attached Health Center
               </label>
               <input
                 type="text"
-                value={lang === 'mr' ? assignedPhcNameMr : assignedPhcName}
+                value={assignedPhcName}
                 onChange={(e) => setAssignedPhcName(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl focus:outline-none focus:border-[#1A4B8C]"
               />
@@ -463,7 +446,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'तपासणारे वैद्यकीय अधिकारी' : 'Attending Medical Officer'}
+                Attending Medical Officer
               </label>
               <input
                 type="text"
@@ -477,7 +460,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'गृहभेटीची वारंवारता' : 'Home Visit Frequency'}
+                Home Visit Frequency
               </label>
               <select
                 value={followUpDays}
@@ -490,16 +473,16 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
                 }}
                 className="w-full px-3 py-2 text-xs border border-[#CFD8DC] rounded-xl bg-white focus:outline-none focus:border-[#1A4B8C]"
               >
-                <option value={3}>{lang === 'mr' ? 'दर ३ दिवसांनी (अति-दक्षता)' : 'Every 3 Days (Critical)'}</option>
-                <option value={7}>{lang === 'mr' ? 'साप्ताहिक (दर ७ दिवसांनी)' : 'Weekly (Every 7 Days)'}</option>
-                <option value={14}>{lang === 'mr' ? 'पंधरवड्याला (१४ दिवस)' : 'Bi-Weekly (Every 14 Days)'}</option>
-                <option value={30}>{lang === 'mr' ? 'मासिक (३० दिवस)' : 'Monthly (Every 30 Days)'}</option>
+                <option value={3}>Every 3 Days (Critical)</option>
+                <option value={7}>Weekly (Every 7 Days)</option>
+                <option value={14}>Bi-Weekly (Every 14 Days)</option>
+                <option value={30}>Monthly (Every 30 Days)</option>
               </select>
             </div>
 
             <div>
               <label className="block text-[11px] font-bold uppercase text-[#546E7A] mb-1">
-                {lang === 'mr' ? 'पहिल्या भेटीची निश्चित तारीख' : 'First Follow-Up Date'}
+                First Follow-Up Date
               </label>
               <input
                 type="date"
@@ -515,9 +498,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
           <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-start gap-2">
             <ShieldAlert className="w-4 h-4 text-[#1A4B8C] shrink-0 mt-0.5" />
             <span>
-              {lang === 'mr' 
-                ? 'नियम: भेट तारीख उलटून गेल्यास पहिल्या दिवशी आशा कार्यकर्तीला SMS, ३ऱ्या दिवशी प्राथमिक आरोग्य केंद्राच्या वैद्यकीय अधिकाऱ्यांना, व ७व्या दिवशी जिल्हा शल्यचिकित्सकांना स्वयंचलित अलर्ट जाईल.'
-                : 'Escalation Rule: If the visit is missed, automated SMS dispatches to ASHA on Day 1, PHC Medical Officer on Day 3, and District Admin on Day 7.'}
+              Escalation Rule: If the visit is missed, automated SMS dispatches to ASHA on Day 1, PHC Medical Officer on Day 3, and Regional Admin on Day 7.
             </span>
           </div>
 
@@ -533,7 +514,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
             className="px-4 py-2 border border-[#CFD8DC] text-xs font-bold text-[#546E7A] hover:bg-slate-50 rounded-xl transition flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'मागील टप्पा' : 'Previous'}</span>
+            <span>Previous</span>
           </button>
         ) : (
           <button
@@ -541,7 +522,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
             onClick={onCancel}
             className="px-4 py-2 border border-[#CFD8DC] text-xs font-bold text-[#546E7A] hover:bg-slate-50 rounded-xl transition"
           >
-            {lang === 'mr' ? 'रद्द करा' : 'Cancel'}
+            Cancel
           </button>
         )}
 
@@ -551,7 +532,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
             onClick={handleNext}
             className="px-5 py-2 bg-[#1A4B8C] hover:bg-[#0D3470] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
           >
-            <span>{lang === 'mr' ? 'पुढील टप्पा' : 'Next Step'}</span>
+            <span>Next Step</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         ) : (
@@ -561,7 +542,7 @@ export default function RiskFlagForm({ onSuccess, onCancel }: RiskFlagFormProps)
             className="px-5 py-2 bg-green-700 hover:bg-green-800 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>{lang === 'mr' ? 'रुग्ण दक्षता यादीत जोडा' : 'Confirm & Enroll Patient'}</span>
+            <span>Confirm &amp; Enroll Patient</span>
           </button>
         )}
       </div>

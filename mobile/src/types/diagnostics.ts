@@ -10,7 +10,6 @@ export type ParameterFlag = 'NORMAL' | 'BORDERLINE' | 'CRITICAL';
 export interface ParameterResult {
   parameterId: string;
   name: string;
-  nameMr?: string;
   value: string;
   unit: string;
   referenceRange: string;
@@ -26,7 +25,6 @@ export interface LabTest {
   abhaId?: string;
   testCode: string;
   testName: string;
-  testNameMr?: string;
   category: 'Hematology' | 'Biochemistry' | 'Microbiology' | 'Serology' | 'Radiology' | string;
   priority: TestPriority;
   status: TestOrderStatus;

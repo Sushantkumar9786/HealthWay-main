@@ -1,13 +1,11 @@
 /**
- * HealthWay Root Navigator with Evaluator Portal Switcher
+ * HealthWay Root Navigator
  * Mounts AuthNavigator or Role Navigators based on AuthContext state
  */
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Platform, StatusBar } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth, UserRole } from '../context/AuthContext';
-import { PortalSwitcher } from '../components/PortalSwitcher';
-import { syncEngine } from '../services/syncEngine';
+import { useAuth } from '../context/AuthContext';
 import { AuthNavigator } from './AuthNavigator';
 import { PatientNavigator } from './PatientNavigator';
 import { AshaNavigator } from './AshaNavigator';
@@ -16,26 +14,7 @@ import { AdminNavigator } from './AdminNavigator';
 import { colors } from '../theme/colors';
 
 export const RootNavigator: React.FC = () => {
-  const { isAuthenticated, session, switchRole } = useAuth();
-  const [isOnline, setIsOnline] = useState<boolean>(syncEngine.isOnline());
-
-  useEffect(() => {
-    const unsub = syncEngine.subscribe(event => {
-      if (event.type === 'ONLINE') setIsOnline(true);
-      if (event.type === 'OFFLINE') setIsOnline(false);
-    });
-    return () => unsub();
-  }, []);
-
-  const handleToggleOnline = () => {
-    const nextState = !isOnline;
-    syncEngine.setSimulatedOffline(!nextState);
-    setIsOnline(nextState);
-  };
-
-  const handleRoleSelected = async (newRole: UserRole) => {
-    await switchRole(newRole);
-  };
+  const { isAuthenticated, session } = useAuth();
 
   const renderActiveNavigator = () => {
     if (!isAuthenticated) {
@@ -59,13 +38,6 @@ export const RootNavigator: React.FC = () => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <StatusBar barStyle="light-content" backgroundColor="#071A2F" />
-
-      {/* Top Banner Evaluator Switcher Bar */}
-      <PortalSwitcher
-        isOnline={isOnline}
-        onToggleOnline={handleToggleOnline}
-        onRoleSelected={handleRoleSelected}
-      />
 
       {/* Active Role or Auth Stack */}
       <View style={styles.container}>

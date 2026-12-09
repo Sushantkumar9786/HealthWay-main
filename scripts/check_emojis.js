@@ -23,9 +23,7 @@ const files = [
   'src/components/offline/OfflineForm.tsx',
   'src/pages/admin/DistrictDashboardPage.tsx',
   'src/pages/admin/FacilitiesPage.tsx',
-  'src/components/common/PortalSwitcher.tsx',
   'src/components/common/Header.tsx',
-  'src/components/common/HealthcareNetwork3D.tsx',
   'src/services/voiceService.ts',
   'src/components/voice/AudioGuidanceButton.tsx',
   'src/components/voice/VoiceAssistantModal.tsx',
@@ -61,7 +59,7 @@ for (const file of files) {
 }
 
 if (found === 0) {
-  console.log('SUCCESS: Exactly ZERO unicode emojis across all ' + files.length + ' Demand 9 & 10 files!');
+  console.log('SUCCESS: Exactly ZERO unicode emojis across all ' + files.length + ' HealthWay web files!');
 } else {
   console.error('FAILURE: Found ' + found + ' emoji instances.');
   process.exit(1);

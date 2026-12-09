@@ -39,12 +39,12 @@ export function calculateBmi(weightKg: number, heightCm: number): number {
 /**
  * Returns descriptive classification for BMI
  */
-export function getBmiCategory(bmi: number): { labelEn: string; labelMr: string; color: string } {
-  if (bmi <= 0) return { labelEn: 'N/A', labelMr: 'लागू नाही', color: '#546E7A' };
-  if (bmi < 18.5) return { labelEn: 'Underweight', labelMr: 'कमी वजन', color: '#D97706' };
-  if (bmi < 25) return { labelEn: 'Normal', labelMr: 'सामान्य वजन', color: '#16A34A' };
-  if (bmi < 30) return { labelEn: 'Overweight', labelMr: 'जास्त वजन', color: '#EA580C' };
-  return { labelEn: 'Obese', labelMr: 'लठ्ठपणा', color: '#DC2626' };
+export function getBmiCategory(bmi: number): { labelEn: string; color: string } {
+  if (bmi <= 0) return { labelEn: 'N/A', color: '#546E7A' };
+  if (bmi < 18.5) return { labelEn: 'Underweight', color: '#D97706' };
+  if (bmi < 25) return { labelEn: 'Normal', color: '#16A34A' };
+  if (bmi < 30) return { labelEn: 'Overweight', color: '#EA580C' };
+  return { labelEn: 'Obese', color: '#DC2626' };
 }
 
 /**

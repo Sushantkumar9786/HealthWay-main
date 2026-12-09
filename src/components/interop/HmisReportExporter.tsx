@@ -10,10 +10,8 @@ import {
   Calendar
 } from 'lucide-react';
 import { InteropService, HmisIndicator } from '../../services/interopService';
-import { useLanguage } from '../../context/LanguageContext';
 
 export default function HmisReportExporter() {
-  const { lang } = useLanguage();
   const [indicators] = useState<HmisIndicator[]>(() => InteropService.getHmisMonthlyReport());
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isExporting, setIsExporting] = useState(false);
@@ -31,7 +29,7 @@ export default function HmisReportExporter() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `MH_HMIS_PUNE_DISTRICT_2024_06.csv`;
+    a.download = `HW_HMIS_REPORT_2024_06.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -40,7 +38,7 @@ export default function HmisReportExporter() {
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-[#CFD8DC] shadow-sm overflow-hidden space-y-4">
+    <div className="bg-white rounded-2xl border border-[#CFD8DC] shadow-sm overflow-hidden space-y-4">
       
       {/* Header Bar */}
       <div className="p-5 bg-white border-b border-[#CFD8DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -51,16 +49,14 @@ export default function HmisReportExporter() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-extrabold text-base text-[#1C2B3A]">
-                {lang === 'mr' ? 'राष्ट्रीय आरोग्य अभियान — HMIS मासिक अहवाल' : 'National Health Mission — HMIS Monthly Indicator Report'}
+                National Health Mission — HMIS Monthly Indicator Report
               </h3>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                 June 2024
               </span>
             </div>
             <p className="text-xs text-[#546E7A] mt-0.5">
-              {lang === 'mr' 
-                ? 'महाराष्ट्र राज्य आरोग्य सोसायटी पोर्टलवर थेट अपलोड करण्यासाठी प्रमाणित मासिक दर्शक अहवाल' 
-                : 'Standardized monthly health indicators for direct reporting to State Health Society & MoHFW'}
+              Standardized monthly health indicators for direct reporting to HealthWay Regional Directorate &amp; MoHFW
             </p>
           </div>
         </div>
@@ -73,9 +69,7 @@ export default function HmisReportExporter() {
         >
           <Download className="w-3.5 h-3.5" />
           <span>
-            {isExporting 
-              ? (lang === 'mr' ? 'तयार होत आहे...' : 'Generating CSV...') 
-              : (lang === 'mr' ? 'अधिकृत CSV डाउनलोड करा' : 'Export HMIS CSV')}
+            {isExporting ? 'Generating CSV...' : 'Export HMIS CSV'}
           </span>
         </button>
       </div>
@@ -84,7 +78,7 @@ export default function HmisReportExporter() {
       <div className="px-5 flex items-center gap-2 overflow-x-auto pb-1 text-xs">
         <span className="text-[11px] font-bold text-[#546E7A] uppercase tracking-wider shrink-0 flex items-center gap-1">
           <Filter className="w-3.5 h-3.5" />
-          {lang === 'mr' ? 'वर्गवारी:' : 'Category:'}
+          Category:
         </span>
         {categories.map((cat) => (
           <button
@@ -108,11 +102,11 @@ export default function HmisReportExporter() {
             <tr className="bg-slate-50 border-y border-[#CFD8DC] text-[#546E7A] font-bold text-[11px] uppercase tracking-wider">
               <th className="py-3 px-4">Code</th>
               <th className="py-3 px-4">Form</th>
-              <th className="py-3 px-4">{lang === 'mr' ? 'मासिक दर्शक (Indicator)' : 'Indicator Description'}</th>
-              <th className="py-3 px-4 text-right">{lang === 'mr' ? 'लक्ष्य (Target)' : 'Monthly Target'}</th>
-              <th className="py-3 px-4 text-right">{lang === 'mr' ? 'साध्य (Achieved)' : 'Achieved'}</th>
-              <th className="py-3 px-4 text-right">{lang === 'mr' ? 'प्रगती' : 'Progress'}</th>
-              <th className="py-3 px-4 text-center">{lang === 'mr' ? 'स्थिती' : 'Status'}</th>
+              <th className="py-3 px-4">Indicator Description</th>
+              <th className="py-3 px-4 text-right">Monthly Target</th>
+              <th className="py-3 px-4 text-right">Achieved</th>
+              <th className="py-3 px-4 text-right">Progress</th>
+              <th className="py-3 px-4 text-center">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 font-medium text-[#1C2B3A]">
@@ -124,7 +118,7 @@ export default function HmisReportExporter() {
                   <td className="py-3 px-4 font-mono font-bold text-[#1A4B8C]">{ind.code}</td>
                   <td className="py-3 px-4 font-semibold text-slate-500">{ind.formNumber}</td>
                   <td className="py-3 px-4 font-semibold">
-                    <div>{lang === 'mr' ? ind.nameMr : ind.nameEn}</div>
+                    <div>{ind.nameEn}</div>
                     <span className="text-[10px] text-slate-500 font-normal">{ind.category}</span>
                   </td>
                   <td className="py-3 px-4 text-right font-mono text-slate-600">{ind.target.toLocaleString()}</td>
@@ -166,7 +160,7 @@ export default function HmisReportExporter() {
       {/* Summary Footer */}
       <div className="p-4 bg-slate-50 border-t border-[#CFD8DC] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#546E7A]">
         <div>
-          <span>{lang === 'mr' ? 'एकूण ८४७ संस्थांचा एकत्रित डेटा' : 'Aggregated from 847 health facilities across Pune District'}</span>
+          <span>Aggregated from 847 health facilities across HealthWay Network</span>
         </div>
         <div className="font-mono font-semibold text-[#1A4B8C]">
           Reporting Period: June 2024 · Form 1 to 12

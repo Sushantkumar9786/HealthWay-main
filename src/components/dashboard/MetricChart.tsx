@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { TrendItem } from '../../services/dashboardService';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface MetricChartProps {
   consultationTrends: TrendItem[];
@@ -23,7 +22,6 @@ export default function MetricChart({
   referralTrends = [65, 78, 56, 89, 72, 67],
   stockAlertTrends = [12, 18, 15, 22, 19, 23]
 }: MetricChartProps) {
-  const { lang } = useLanguage();
   const [activeTab, setActiveTab] = useState<'consultations' | 'referrals' | 'stock'>('consultations');
 
   // Stats calculation
@@ -51,51 +49,49 @@ export default function MetricChart({
               <BarChart3 className="w-4 h-4" />
             </div>
             <h3 className="text-base font-bold text-[#1C2B3A]">
-              {lang === 'mr' ? '६-दिवसीय दैनंदिन कार्यक्षमता कल' : '6-Day District Operational Trends'}
+              6-Day Operational Trends
             </h3>
           </div>
           <p className="text-xs text-[#546E7A] mt-1">
-            {lang === 'mr' 
-              ? 'पुणे जिल्ह्यातील प्राथमिक केंद्रे व रुग्णालयांमधील प्रत्यक्ष नोंदणी विश्लेषण' 
-              : 'Daily OPD consultations, emergency referrals, and warehouse stock alerts'}
+            Daily OPD consultations, emergency referrals, and warehouse stock alerts
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
           <button
             onClick={() => setActiveTab('consultations')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'consultations'
                 ? 'bg-white text-[#1A4B8C] shadow-xs'
                 : 'text-[#546E7A] hover:text-[#1C2B3A]'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'तपासण्या' : 'Consultations'}</span>
+            <span>Consultations</span>
           </button>
 
           <button
             onClick={() => setActiveTab('referrals')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'referrals'
                 ? 'bg-white text-[#1A4B8C] shadow-xs'
                 : 'text-[#546E7A] hover:text-[#1C2B3A]'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'रेफरल्स' : 'Referrals'}</span>
+            <span>Referrals</span>
           </button>
 
           <button
             onClick={() => setActiveTab('stock')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'stock'
                 ? 'bg-white text-[#1A4B8C] shadow-xs'
                 : 'text-[#546E7A] hover:text-[#1C2B3A]'
             }`}
           >
             <AlertCircle className="w-3.5 h-3.5" />
-            <span>{lang === 'mr' ? 'साठा इशारे' : 'Stock Alerts'}</span>
+            <span>Stock Alerts</span>
           </button>
         </div>
       </div>
@@ -104,7 +100,7 @@ export default function MetricChart({
       <div className="grid grid-cols-3 gap-3">
         <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
           <span className="text-[10px] uppercase font-bold text-[#546E7A] block">
-            {lang === 'mr' ? '६ दिवसांतील एकूण' : '6-Day Total'}
+            6-Day Total
           </span>
           <div className="text-lg font-black font-mono text-[#1C2B3A] mt-0.5">
             {activeTab === 'consultations'
@@ -114,13 +110,13 @@ export default function MetricChart({
                 : stockAlertTrends.reduce((a, b) => a + b, 0)}
           </div>
           <p className="text-[10px] text-slate-500 mt-0.5">
-            {lang === 'mr' ? 'सर्व ८४७ केंद्रांमधून' : 'Across 847 facilities'}
+            Across 847 facilities
           </p>
         </div>
 
         <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
           <span className="text-[10px] uppercase font-bold text-[#546E7A] block">
-            {lang === 'mr' ? 'दैनिक सरासरी' : 'Daily Average'}
+            Daily Average
           </span>
           <div className="text-lg font-black font-mono text-[#1A4B8C] mt-0.5">
             {activeTab === 'consultations'
@@ -131,19 +127,19 @@ export default function MetricChart({
           </div>
           <p className="text-[10px] text-emerald-700 font-semibold mt-0.5 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" />
-            <span>{lang === 'mr' ? '+८.४% वाढ' : '+8.4% vs last week'}</span>
+            <span>+8.4% vs last week</span>
           </p>
         </div>
 
         <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
           <span className="text-[10px] uppercase font-bold text-[#546E7A] block">
-            {lang === 'mr' ? 'कमाल दिवस (Peak Day)' : 'Peak Day'}
+            Peak Day
           </span>
           <div className="text-lg font-black font-mono text-emerald-700 mt-0.5">
             {peakDay ? peakDay.date : '29 Nov'}
           </div>
           <p className="text-[10px] text-slate-500 mt-0.5">
-            {peakDay ? `${peakDay.value.toLocaleString()} ${lang === 'mr' ? 'रुग्ण' : 'patients'}` : ''}
+            {peakDay ? `${peakDay.value.toLocaleString()} patients` : ''}
           </p>
         </div>
       </div>
@@ -167,14 +163,14 @@ export default function MetricChart({
             {activeTab === 'consultations' && (
               <>
                 <ReferenceLine y={3000} stroke="#F57C00" strokeDasharray="3 3" label={{ value: 'Target 3000', position: 'top', fill: '#F57C00', fontSize: 10 }} />
-                <Bar dataKey="consultations" name={lang === 'mr' ? 'तपासण्या' : 'Consultations'} fill="#1A4B8C" radius={[6, 6, 0, 0]} barSize={34} />
+                <Bar dataKey="consultations" name="Consultations" fill="#1A4B8C" radius={[6, 6, 0, 0]} barSize={34} />
               </>
             )}
             {activeTab === 'referrals' && (
-              <Bar dataKey="referrals" name={lang === 'mr' ? 'रेफरल्स' : 'Referrals'} fill="#F57C00" radius={[6, 6, 0, 0]} barSize={34} />
+              <Bar dataKey="referrals" name="Referrals" fill="#F57C00" radius={[6, 6, 0, 0]} barSize={34} />
             )}
             {activeTab === 'stock' && (
-              <Bar dataKey="stockAlerts" name={lang === 'mr' ? 'साठा इशारे' : 'Stock Alerts'} fill="#DC2626" radius={[6, 6, 0, 0]} barSize={34} />
+              <Bar dataKey="stockAlerts" name="Stock Alerts" fill="#DC2626" radius={[6, 6, 0, 0]} barSize={34} />
             )}
           </BarChart>
         </ResponsiveContainer>
@@ -185,18 +181,18 @@ export default function MetricChart({
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#1A4B8C]" />
-            <span>{lang === 'mr' ? 'प्रत्यक्ष साध्य' : 'Achieved Volume'}</span>
+            <span>Achieved Volume</span>
           </div>
           {activeTab === 'consultations' && (
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-0.5 bg-[#F57C00]" />
-              <span>{lang === 'mr' ? 'दैनिक लक्ष्य (३,०००)' : 'Daily Target (3,000)'}</span>
+              <span>Daily Target (3,000)</span>
             </div>
           )}
         </div>
 
         <span className="text-[11px] text-slate-400">
-          {lang === 'mr' ? 'स्त्रोत: HMIS महाराष्ट्र व आभा पोर्टल' : 'Source: HMIS Maharashtra & ABDM'}
+          Source: HealthWay HMIS & ABDM
         </span>
       </div>
     </div>

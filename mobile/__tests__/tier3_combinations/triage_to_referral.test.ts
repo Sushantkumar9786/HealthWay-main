@@ -40,8 +40,8 @@ describe('Tier 3: Cross-Feature Combination — Triage to Referral Pipeline', ()
       patientName: 'Pooja Jadhav',
       triageLevel: triageOutcome.level,
       vitals,
-      fromFacilityId: 'FAC007', // Sub-Centre Tapola
-      toFacilityId: 'FAC001',   // District Hospital Satara
+      fromFacilityId: 'FAC007', // Sub-Centre North
+      toFacilityId: 'FAC001',   // Central District Hospital
       urgency: 'IMMEDIATE',
       slaMinutes: REFERRAL_SLAS.IMMEDIATE,
       stage: 'CREATED',
@@ -64,7 +64,7 @@ describe('Tier 3: Cross-Feature Combination — Triage to Referral Pipeline', ()
     };
     const dest = resolveDestinationFacility('IMMEDIATE', 'OBSTETRIC_ICU');
     expect(dest.id).toBe('FAC001');
-    expect(dest.name).toBe('District Hospital Satara');
+    expect(dest.name).toBe('Central District Hospital');
   });
 
   it('XC03: assigns 108 Emergency Ambulance transport with pre-arrival casualty beacon', () => {
@@ -72,9 +72,9 @@ describe('Tier 3: Cross-Feature Combination — Triage to Referral Pipeline', ()
     const emergencyDispatch = {
       referralId,
       transportType: '108_AMBULANCE',
-      vehicleId: 'MH-12-1080',
+      vehicleId: 'AMB-12-1080',
       preArrivalAlert: {
-        destination: 'District Hospital Satara',
+        destination: 'Central District Hospital',
         traumaDeskAlerted: true,
         etaMinutes: 14,
       },
@@ -116,7 +116,7 @@ describe('Tier 3: Cross-Feature Combination — Triage to Referral Pipeline', ()
       stage: 'COMPLETED',
       finalDiagnosis: 'Severe Preeclampsia successfully managed; Normal Delivery performed',
       infantWeightKg: 2.8,
-      counterReferralAdvice: 'Daily BP monitoring by ANM Tapola. Tab Amlodipine 5mg OD.',
+      counterReferralAdvice: 'Daily BP monitoring by ANM North. Tab Amlodipine 5mg OD.',
       referredBackToFacilityId: 'FAC007',
     };
     await storage.saveItem('referral_drafts', counterReferral.referralId, counterReferral);

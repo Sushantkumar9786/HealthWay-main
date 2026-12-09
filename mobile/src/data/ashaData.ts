@@ -13,13 +13,13 @@ export interface VillageBeatInfo {
   subCenterId: string;
 }
 
-export const TAPOLA_VILLAGE_BEAT: VillageBeatInfo = {
-  villageName: 'Tapola',
+export const NORTH_VILLAGE_BEAT: VillageBeatInfo = {
+  villageName: 'Greenfield',
   totalHouseholds: 142,
   surveyedHouseholds: 138,
-  block: 'Mahabaleshwar',
-  district: 'Satara',
-  subCenterName: 'Sub-Centre Tapola',
+  block: 'North Block',
+  district: 'Central District',
+  subCenterName: 'Sub-Centre North',
   subCenterId: 'FAC007',
 };
 
@@ -50,7 +50,7 @@ export const INITIAL_PREGNANT_ROSTER: PregnantBeneficiary[] = [
     gravida: 'G1P0',
     phone: '+91 98220 11223',
     isHighRisk: false,
-    village: 'Tapola',
+    village: 'Greenfield',
     pada: 'Bazaar Galli',
     lastVisitDate: '2026-08-28',
     nextVisitDate: '2026-09-18',
@@ -66,7 +66,7 @@ export const INITIAL_PREGNANT_ROSTER: PregnantBeneficiary[] = [
     phone: '+91 98220 99887',
     isHighRisk: true,
     dangerReason: 'Severe PIH',
-    village: 'Tapola',
+    village: 'Greenfield',
     pada: 'Gaikwad Pada',
     lastVisitDate: '2026-09-04',
     nextVisitDate: '2026-09-11',
@@ -81,7 +81,7 @@ export const INITIAL_PREGNANT_ROSTER: PregnantBeneficiary[] = [
     gravida: 'G2P1',
     phone: '+91 98220 12345',
     isHighRisk: false,
-    village: 'Tapola',
+    village: 'Greenfield',
     pada: 'Gaikwad Pada',
     lastVisitDate: '2026-09-05',
     nextVisitDate: '2026-09-19',
@@ -132,7 +132,6 @@ export const INITIAL_IMMUNIZATION_DUE_LIST: ImmunizationDueItem[] = [
 export interface DailyFieldTask {
   id: string;
   task: string;
-  taskMr: string;
   completed: boolean;
   priority: 'HIGH' | 'NORMAL';
 }
@@ -141,28 +140,24 @@ export const INITIAL_DAILY_TASKS: DailyFieldTask[] = [
   {
     id: 'T1',
     task: 'Visit Pooja Jadhav (ANC)',
-    taskMr: 'पूजा जाधव यांची प्रसूतीपूर्व तपासणी गृहभेट',
     completed: true,
     priority: 'HIGH',
   },
   {
     id: 'T2',
     task: 'Distribute IFA tablets at Sub-Centre',
-    taskMr: 'उपकेंद्रात आयएफए गोळ्या वाटप',
     completed: false,
     priority: 'NORMAL',
   },
   {
     id: 'T3',
     task: 'Survey 4 pending households in Gaikwad Pada',
-    taskMr: 'गायकवाड पाड्यातील ४ प्रलंबित घरांचे सर्वेक्षण',
     completed: false,
     priority: 'HIGH',
   },
   {
     id: 'T4',
     task: 'Follow up on Aarav Shinde Pentavalent vaccination',
-    taskMr: 'आरव शिंदेच्या पेंटाव्हॅलेंट लसीकरणाची पाठपुरावा भेट',
     completed: true,
     priority: 'HIGH',
   },
@@ -172,7 +167,6 @@ export interface PmsmaVisit {
   visitNo: number;
   idealWeeks: string;
   descriptionEn: string;
-  descriptionMr: string;
 }
 
 export const PMSMA_SCHEDULE: PmsmaVisit[] = [
@@ -180,32 +174,27 @@ export const PMSMA_SCHEDULE: PmsmaVisit[] = [
     visitNo: 1,
     idealWeeks: 'Within 12 weeks',
     descriptionEn: 'First trimester baseline ANC, blood/urine profile, IFA start',
-    descriptionMr: 'पहिल्या त्रैमासिकातील तपासणी, रक्त व लघवी चाचण्या',
   },
   {
     visitNo: 2,
     idealWeeks: '14 - 26 weeks',
     descriptionEn: 'Second trimester anomaly ultrasound, fetal heart rate, TT-1',
-    descriptionMr: 'दुसऱ्या त्रैमासिकातील सोनोग्राफी, गर्भाची वाढ व टीटी-१',
   },
   {
     visitNo: 3,
     idealWeeks: '28 - 34 weeks',
     descriptionEn: 'Third trimester pre-eclampsia surveillance, TT-2, glucose challenge',
-    descriptionMr: 'तिसऱ्या त्रैमासिकातील रक्तदाब तपासणी, टीटी-२ व साखर चाचणी',
   },
   {
     visitNo: 4,
     idealWeeks: '36 weeks till delivery',
     descriptionEn: 'Pre-delivery birth planning, institutional delivery readiness, Hb check',
-    descriptionMr: 'प्रसूतीपूर्व पूर्वतयारी, संस्थात्मक प्रसूती व हिमोग्लोबिन तपासणी',
   },
 ];
 
 export interface DangerSignInfo {
   id: string;
   labelEn: string;
-  labelMr: string;
   guidanceEn: string;
   severity: 'HIGH' | 'CRITICAL';
 }
@@ -214,57 +203,50 @@ export const DANGER_SIGNS_CATALOG: DangerSignInfo[] = [
   {
     id: 'DS-01',
     labelEn: 'Severe persistent headache',
-    labelMr: 'तीव्र सतत डोकेदुखी',
     guidanceEn: 'Indicates severe pre-eclampsia or neurological complication',
     severity: 'CRITICAL',
   },
   {
     id: 'DS-02',
     labelEn: 'Visual blurriness',
-    labelMr: 'अंधुक दृष्टी किंवा डोळ्यांसमोर चमकणे',
     guidanceEn: 'Impending eclampsia symptom requiring urgent stabilization',
     severity: 'CRITICAL',
   },
   {
     id: 'DS-03',
     labelEn: 'Epigastric pain',
-    labelMr: 'पोटाच्या वरील भागात तीव्र कळ',
     guidanceEn: 'Subcapsular hepatic swelling / HELLP syndrome indicator',
     severity: 'CRITICAL',
   },
   {
     id: 'DS-04',
     labelEn: 'Vaginal bleeding or fluid leakage',
-    labelMr: 'रक्तस्त्राव किंवा पाणी जाणे',
     guidanceEn: 'Placental abruption or premature membrane rupture',
     severity: 'CRITICAL',
   },
   {
     id: 'DS-05',
     labelEn: 'Convulsions or fainting fits',
-    labelMr: 'झटके किंवा चक्कर येऊन बेशुद्ध पडणे',
     guidanceEn: 'Eclamptic seizure, immediate parenteral MgSO4 required',
     severity: 'CRITICAL',
   },
   {
     id: 'DS-06',
     labelEn: 'Decreased fetal movement in 3rd trimester',
-    labelMr: 'गर्भाची हालचाल कमी जाणवणे',
     guidanceEn: 'Potential fetal distress, urgent NST/sonography needed',
     severity: 'HIGH',
   },
   {
     id: 'DS-07',
     labelEn: 'High grade fever with rigors',
-    labelMr: 'थंडी वाजून तीव्र ताप',
     guidanceEn: 'Intrauterine or systemic sepsis risk',
     severity: 'HIGH',
   },
 ];
 
 export const EMERGENCY_SPEED_DIALERS = [
-  { number: '108', label: '108 Ambulance (ALS/BLS)', labelMr: '१०८ रुग्णवाहिका' },
-  { number: '102', label: '102 Janani Shishu Transport', labelMr: '१०२ जननी शिशु' },
-  { number: '104', label: '104 Health Helpline', labelMr: '१०४ आरोग्य सल्ला' },
-  { number: '02168290111', label: 'Sub-Centre Medical Officer', labelMr: 'उपकेंद्र वैद्यकीय अधिकारी' },
+  { number: '108', label: '108 Ambulance (ALS/BLS)' },
+  { number: '102', label: '102 Janani Shishu Transport' },
+  { number: '104', label: '104 Health Helpline' },
+  { number: '02168290111', label: 'Sub-Centre Medical Officer' },
 ];

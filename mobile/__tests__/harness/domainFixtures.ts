@@ -29,7 +29,7 @@ export const THEME_TOKENS = {
   },
 };
 
-export type LanguageCode = 'en' | 'mr' | 'hi';
+export type LanguageCode = 'en';
 
 export const I18N_DICTIONARY: Record<LanguageCode, Record<string, string>> = {
   en: {
@@ -47,43 +47,12 @@ export const I18N_DICTIONARY: Record<LanguageCode, Record<string, string>> = {
     referral_hub: 'Referral Pipeline',
     queue_tokens: 'Queue & Token Management',
   },
-  mr: {
-    app_title: 'हेल्थवे मोबाईल',
-    role_patient: 'रुग्ण',
-    role_asha: 'आशा कार्यकर्ती',
-    role_doctor: 'डॉक्टर',
-    role_admin: 'जिल्हा प्रशासन',
-    emergency_sos: 'तातडीची आणीबाणी एसओएस',
-    book_appointment: 'नोंदणी करा',
-    vitals_tracker: 'महत्त्वाचे निर्देशक',
-    symptom_triage: 'लक्षण तपासणी',
-    medicine_checker: 'औषध उपलब्धता',
-    diagnostic_hub: 'निदान केंद्र',
-    referral_hub: 'रुग्ण संदर्भ सेवा',
-    queue_tokens: 'ओपीडी रांग व टोकन',
-  },
-  hi: {
-    app_title: 'हेल्थवे मोबाइल',
-    role_patient: 'मरीज',
-    role_asha: 'आशा कार्यकर्ता',
-    role_doctor: 'डॉक्टर',
-    role_admin: 'जिला प्रशासन',
-    emergency_sos: 'आपातकालीन एसओएस',
-    book_appointment: 'अपॉइंटमेंट बुक करें',
-    vitals_tracker: 'वाइटल्स ट्रैकर',
-    symptom_triage: 'लक्षण ट्राइएज',
-    medicine_checker: 'दवा उपलब्धता',
-    diagnostic_hub: 'जांच केंद्र',
-    referral_hub: 'रेफरल पाइपलाइन',
-    queue_tokens: 'कतार प्रबंधन',
-  },
 };
 
 export interface DistrictFacility {
   id: string;
   code: string;
   name: string;
-  nameMr: string;
   type: 'District Hospital' | 'Rural Hospital' | 'CHC' | 'PHC' | 'Sub-Centre';
   block: string;
   beds: number;
@@ -92,13 +61,13 @@ export interface DistrictFacility {
 }
 
 export const DISTRICT_FACILITIES: DistrictFacility[] = [
-  { id: 'FAC001', code: 'DH-STR', name: 'District Hospital Satara', nameMr: 'जिल्हा रुग्णालय सातारा', type: 'District Hospital', block: 'Satara', beds: 350, doctorInCharge: 'Dr. V. M. Kulkarni', phone: '+91 2162 234100' },
-  { id: 'FAC002', code: 'SDH-KRD', name: 'Sub-District Hospital Karad', nameMr: 'उपजिल्हा रुग्णालय कराड', type: 'Rural Hospital', block: 'Karad', beds: 100, doctorInCharge: 'Dr. S. P. Patil', phone: '+91 2164 222150' },
-  { id: 'FAC003', code: 'CHC-WAI', name: 'Community Health Centre Wai', nameMr: 'ग्रामीण रुग्णालय वाई', type: 'CHC', block: 'Wai', beds: 30, doctorInCharge: 'Dr. A. R. Deshmukh', phone: '+91 2167 220033' },
-  { id: 'FAC004', code: 'CHC-KOR', name: 'Community Health Centre Koregaon', nameMr: 'ग्रामीण रुग्णालय कोरेगाव', type: 'CHC', block: 'Koregaon', beds: 30, doctorInCharge: 'Dr. N. G. Shinde', phone: '+91 2163 220144' },
-  { id: 'FAC005', code: 'PHC-MHB', name: 'Primary Health Centre Mahabaleshwar', nameMr: 'प्राथमिक आरोग्य केंद्र महाबळेश्वर', type: 'PHC', block: 'Mahabaleshwar', beds: 10, doctorInCharge: 'Dr. P. T. More', phone: '+91 2168 260233' },
-  { id: 'FAC006', code: 'PHC-MDH', name: 'Primary Health Centre Medha', nameMr: 'प्राथमिक आरोग्य केंद्र मेढा', type: 'PHC', block: 'Jawali', beds: 10, doctorInCharge: 'Dr. R. B. Chavan', phone: '+91 2160 224422' },
-  { id: 'FAC007', code: 'SC-TPL', name: 'Sub-Centre Tapola', nameMr: 'आरोग्य उपकेंद्र तापोळा', type: 'Sub-Centre', block: 'Mahabaleshwar', beds: 2, doctorInCharge: 'Sister Anandi Gaikwad (ANM)', phone: '+91 2168 290111' },
+  { id: 'FAC001', code: 'DH-CEN', name: 'Central District Hospital', type: 'District Hospital', block: 'Central Block', beds: 350, doctorInCharge: 'Dr. V. M. Kulkarni', phone: '+91 2162 234100' },
+  { id: 'FAC002', code: 'SDH-SOU', name: 'Sub-District Hospital South', type: 'Rural Hospital', block: 'South Block', beds: 100, doctorInCharge: 'Dr. S. P. Patil', phone: '+91 2164 222150' },
+  { id: 'FAC003', code: 'CHC-WST', name: 'Community Health Centre West', type: 'CHC', block: 'West Block', beds: 30, doctorInCharge: 'Dr. A. R. Deshmukh', phone: '+91 2167 220033' },
+  { id: 'FAC004', code: 'CHC-EST', name: 'Community Health Centre East', type: 'CHC', block: 'East Block', beds: 30, doctorInCharge: 'Dr. N. G. Shinde', phone: '+91 2163 220144' },
+  { id: 'FAC005', code: 'PHC-NTH', name: 'Primary Health Centre North', type: 'PHC', block: 'North Block', beds: 10, doctorInCharge: 'Dr. P. T. More', phone: '+91 2168 260233' },
+  { id: 'FAC006', code: 'PHC-VLY', name: 'Primary Health Centre Valley', type: 'PHC', block: 'Valley Block', beds: 10, doctorInCharge: 'Dr. R. B. Chavan', phone: '+91 2160 224422' },
+  { id: 'FAC007', code: 'SC-NTH', name: 'Sub-Centre North', type: 'Sub-Centre', block: 'North Block', beds: 2, doctorInCharge: 'Sister Anandi Gaikwad (ANM)', phone: '+91 2168 290111' },
 ];
 
 export interface EdlMedicine {

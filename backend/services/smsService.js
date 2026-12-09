@@ -10,7 +10,7 @@ class BackendSmsService {
   }
 
   async sendReferralSms(phone, patientName, token, hospital, transport) {
-    const msg = `MH Health Dept: Referral token ${token} generated for ${patientName} to ${hospital}.${transport ? ` Transport: ${transport}.` : ''} 108/104 free helpline.`;
+    const msg = `HealthWay Care Network: Referral token ${token} generated for ${patientName} to ${hospital}.${transport ? ` Transport: ${transport}.` : ''} 108/104 free helpline.`;
     return this.sendSms(phone, msg);
   }
 
@@ -20,7 +20,7 @@ class BackendSmsService {
   }
 
   async sendTestReadySms(phone, patientName, testNames, barcode) {
-    const msg = `MH HealthWay: Lab report (${testNames}) for ${patientName} is ready and synced to ABHA record. Barcode: ${barcode}.`;
+    const msg = `HealthWay: Lab report (${testNames}) for ${patientName} is ready and synced to ABHA record. Barcode: ${barcode}.`;
     return this.sendSms(phone, msg);
   }
 }

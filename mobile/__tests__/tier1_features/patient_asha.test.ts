@@ -28,7 +28,7 @@ describe('Tier 1: Feature 21 — Patient Portal: Main Dashboard', () => {
       aadhaarLast4: '4821',
       dob: '1992-05-14',
       gender: 'Female',
-      qrPayload: 'https://healthway.gov.in/phr/14-4821-9876-5432',
+      qrPayload: 'https://healthway.example.org/phr/14-4821-9876-5432',
     };
     expect(abhaCard.abhaId).toBe('14-4821-9876-5432');
     expect(abhaCard.qrPayload).toContain(abhaCard.abhaId);
@@ -36,7 +36,7 @@ describe('Tier 1: Feature 21 — Patient Portal: Main Dashboard', () => {
 
   it('F21-2: summarizes upcoming appointments with date, doctor, and facility name', () => {
     const upcoming = [
-      { id: 'APT-01', doctorName: 'Dr. Deshmukh', facilityName: 'CHC Wai', date: '2026-09-15', slot: '10:30 AM' },
+      { id: 'APT-01', doctorName: 'Dr. Deshmukh', facilityName: 'CHC West', date: '2026-09-15', slot: '10:30 AM' },
     ];
     expect(upcoming.length).toBe(1);
     expect(upcoming[0].doctorName).toBe('Dr. Deshmukh');
@@ -204,7 +204,7 @@ describe('Tier 1: Feature 24 — Patient Portal: Digital PHR Locker', () => {
       title: 'Discharge Summary - Normal Delivery',
       category: 'DISCHARGE_SUMMARY',
       date: '2026-08-20',
-      facility: 'District Hospital Satara',
+      facility: 'Central District Hospital',
     };
     await storage.saveItem('patient_cache', record.id, record);
     const cached = await storage.getItem<typeof record>('patient_cache', 'REC-001');
@@ -270,23 +270,20 @@ describe('Tier 1: Feature 25 — Patient Portal: AI Symptom Triage', () => {
     expect(result.level).toBe('RED');
   });
 
-  it('F25-5: offers trilingual emergency escalation advice in output payload', () => {
+  it('F25-5: offers English emergency escalation advice in output payload', () => {
     const triageOutput = {
       level: 'RED',
       guidance: {
         en: 'Call 108 emergency ambulance immediately',
-        mr: 'त्वरित १०८ रुग्णवाहिकेला कॉल करा',
-        hi: 'तुरंत 108 एम्बुलेंस को कॉल करें',
       },
     };
-    expect(triageOutput.guidance.mr).toContain('१०८');
-    expect(triageOutput.guidance.hi).toContain('108');
+    expect(triageOutput.guidance.en).toContain('108');
   });
 });
 
 describe('Tier 1: Feature 26 — ASHA Portal: Field Dashboard', () => {
   it('F26-1: displays total households registered in designated village beat', () => {
-    const villageBeat = { villageName: 'Tapola', totalHouseholds: 142, surveyedHouseholds: 138 };
+    const villageBeat = { villageName: 'Greenfield', totalHouseholds: 142, surveyedHouseholds: 138 };
     expect(villageBeat.totalHouseholds).toBe(142);
     expect(villageBeat.surveyedHouseholds).toBeLessThanOrEqual(villageBeat.totalHouseholds);
   });
@@ -340,7 +337,7 @@ describe('Tier 1: Feature 27 — ASHA Portal: Beneficiary Registration', () => {
       name: 'Sunita Ramchandra Jadhav',
       age: 28,
       gender: 'Female',
-      village: 'Tapola',
+      village: 'Greenfield',
       maritalStatus: 'Married',
       phone: '+91 98220 12345',
     };
@@ -378,7 +375,7 @@ describe('Tier 1: Feature 27 — ASHA Portal: Beneficiary Registration', () => {
     const validate = (data: { name?: string; age?: number; gender?: string; village?: string }) => {
       return !!(data.name && data.age && data.gender && data.village);
     };
-    expect(validate({ name: 'Sunita', age: 28, gender: 'Female', village: 'Tapola' })).toBe(true);
+    expect(validate({ name: 'Sunita', age: 28, gender: 'Female', village: 'Greenfield' })).toBe(true);
     expect(validate({ name: 'Sunita', age: 28 })).toBe(false); // Missing gender and village
   });
 });
@@ -445,42 +442,42 @@ describe('Tier 1: Feature 29 — ASHA Portal: Voice Intake / STT Mode', () => {
     expect(voiceSession.sampleRateHz).toBe(16000);
   });
 
-  it('F29-2: converts Marathi spoken audio to Marathi clinical transcript text', () => {
+  it('F29-2: converts English spoken audio to English clinical transcript text', () => {
     const transcriptMock = {
       audioFile: 'voice_note_01.m4a',
-      language: 'mr',
-      text: 'रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे',
+      language: 'en',
+      text: 'Patient has had fever and cough for two days',
     };
-    expect(transcriptMock.language).toBe('mr');
-    expect(transcriptMock.text).toContain('ताप आणि खोकला');
+    expect(transcriptMock.language).toBe('en');
+    expect(transcriptMock.text).toContain('fever and cough');
   });
 
   it('F29-3: extracts clinical entities (symptoms, duration) from transcribed text', () => {
     const extractEntities = (text: string) => {
       const entities: string[] = [];
-      if (text.includes('ताप') || text.includes('fever')) entities.push('FEVER');
-      if (text.includes('खोकला') || text.includes('cough')) entities.push('COUGH');
+      if (text.includes('fever')) entities.push('FEVER');
+      if (text.includes('cough')) entities.push('COUGH');
       return entities;
     };
-    const extracted = extractEntities('रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे');
+    const extracted = extractEntities('Patient has had fever and cough for two days');
     expect(extracted).toContain('FEVER');
     expect(extracted).toContain('COUGH');
   });
 
-  it('F29-4: supports Hindi voice intake transcription mode', () => {
+  it('F29-4: supports English neurological voice intake transcription mode', () => {
     const transcriptMock = {
-      language: 'hi',
-      text: 'मरीज को सिर दर्द और चक्कर आ रहे हैं',
+      language: 'en',
+      text: 'Patient has headache and dizziness',
     };
-    expect(transcriptMock.language).toBe('hi');
-    expect(transcriptMock.text).toContain('सिर दर्द');
+    expect(transcriptMock.language).toBe('en');
+    expect(transcriptMock.text).toContain('headache');
   });
 
   it('F29-5: allows ASHA worker to review, edit, and confirm transcription before saving', () => {
-    let transcript = 'रुग्णाला ताप आहे';
+    let transcript = 'Patient has fever';
     const editTranscript = (corrected: string) => (transcript = corrected);
-    editTranscript('रुग्णाला तीव्र ताप आहे');
-    expect(transcript).toBe('रुग्णाला तीव्र ताप आहे');
+    editTranscript('Patient has high fever');
+    expect(transcript).toBe('Patient has high fever');
   });
 });
 
@@ -499,14 +496,14 @@ describe('Tier 1: Feature 30 — ASHA Portal: Field Triage & Referral Slip', () 
 
   it('F30-2: generates printable/shareable referral slip with unique reference number', () => {
     const slip = {
-      referralNumber: 'REF-MH-STR-2026-0042',
+      referralNumber: 'REF-HW-CEN-2026-0042',
       patientName: 'Sunita Jadhav',
-      destinationFacility: 'District Hospital Satara',
+      destinationFacility: 'Central District Hospital',
       urgency: 'URGENT',
       reason: 'Severe pregnancy-induced hypertension',
     };
-    expect(slip.referralNumber).toMatch(/^REF-MH-/);
-    expect(slip.destinationFacility).toContain('Satara');
+    expect(slip.referralNumber).toMatch(/^REF-HW-/);
+    expect(slip.destinationFacility).toContain('Central District');
   });
 
   it('F30-3: encodes referral details into QR barcode payload for fast hospital scanning', () => {

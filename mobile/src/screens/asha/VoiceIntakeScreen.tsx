@@ -1,7 +1,7 @@
 /**
- * ASHA Multilingual Voice Intake Screen (Feature 29)
+ * ASHA English Voice Intake Screen (Feature 29)
  * HealthWay Native Mobile Platform - ASHA Community Module
- * Low-literacy speech-to-text intake with clinical entity extraction
+ * Speech-to-text intake with clinical entity extraction
  */
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -21,7 +21,6 @@ import { Badge } from '../../components/Badge';
 import { AppIcon } from '../../theme/icons';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius, shadows } from '../../theme/spacing';
-import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { storageEngine } from '../../storage/storageEngine';
 import {
@@ -36,16 +35,13 @@ import {
 export const VoiceIntakeScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { language } = useLanguage();
   const { session } = useAuth();
 
   const patientId = route.params?.patientId || 'PT-WALKIN';
 
   // Recording State Machine: 'IDLE' | 'RECORDING' | 'PROCESSING' | 'REVIEW'
   const [recordingState, setRecordingState] = useState<'IDLE' | 'RECORDING' | 'PROCESSING' | 'REVIEW'>('IDLE');
-  const [selectedLanguage, setSelectedLanguage] = useState<'mr' | 'hi' | 'en'>(
-    (route.params?.language as 'mr' | 'hi' | 'en') || (language as 'mr' | 'hi' | 'en') || 'mr'
-  );
+  const selectedLanguage = 'en' as const;
   const [durationSeconds, setDurationSeconds] = useState<number>(0);
   const [transcript, setTranscript] = useState<string>('');
   const [extractedEntities, setExtractedEntities] = useState<ExtractedClinicalEntities>({
@@ -112,16 +108,9 @@ export const VoiceIntakeScreen: React.FC = () => {
 
     setRecordingState('PROCESSING');
 
-    // Simulate STT model processing (F29-2, F29-4)
+    // Simulate STT model processing
     setTimeout(() => {
-      let simulatedText = '';
-      if (selectedLanguage === 'mr') {
-        simulatedText = SAMPLE_CLINICAL_VOICE_CORPUS.mr[0]; // 'रुग्णाला दोन दिवसांपासून ताप आणि खोकला आहे'
-      } else if (selectedLanguage === 'hi') {
-        simulatedText = SAMPLE_CLINICAL_VOICE_CORPUS.hi[0]; // 'मरीज को सिर दर्द और चक्कर आ रहे हैं'
-      } else {
-        simulatedText = SAMPLE_CLINICAL_VOICE_CORPUS.en[0];
-      }
+      const simulatedText = SAMPLE_CLINICAL_VOICE_CORPUS.en[0];
 
       setTranscript(simulatedText);
       const entities = extractClinicalEntities(simulatedText);
@@ -184,54 +173,20 @@ export const VoiceIntakeScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Header
-        title={language === 'mr' ? 'व्हॉईस क्लिनिकल नोंदणी' : 'Voice Clinical Intake'}
-        subtitle="Multilingual Speech-to-Text & Clinical Entity Extraction"
+        title="Voice Clinical Intake"
+        subtitle="English Speech-to-Text & Clinical Entity Extraction"
         showBack={true}
         onBack={() => navigation.goBack()}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Language Selection Tabs */}
-        <View style={styles.languageSelectRow}>
-          {(
-            [
-              { code: 'mr', label: 'मराठी (Marathi)' },
-              { code: 'hi', label: 'हिन्दी (Hindi)' },
-              { code: 'en', label: 'English' },
-            ] as const
-          ).map((lang) => (
-            <TouchableOpacity
-              key={lang.code}
-              disabled={recordingState === 'RECORDING'}
-              style={[
-                styles.languageTab,
-                selectedLanguage === lang.code && styles.languageTabSelected,
-              ]}
-              onPress={() => setSelectedLanguage(lang.code)}
-            >
-              <Text
-                style={[
-                  styles.languageTabText,
-                  selectedLanguage === lang.code && styles.languageTabTextSelected,
-                ]}
-              >
-                {lang.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
         {/* Microphone Recording Console */}
         <Card variant="elevated" style={styles.micCard}>
           <Text style={styles.recordingPrompt}>
             {recordingState === 'RECORDING'
-              ? selectedLanguage === 'mr'
-                ? 'बोलणे सुरू आहे... (रेकॉर्डिंग सुरू)'
-                : 'Listening... (Speak clearly into microphone)'
+              ? 'Listening... (Speak clearly into microphone)'
               : recordingState === 'PROCESSING'
               ? 'Transcribing clinical speech...'
-              : selectedLanguage === 'mr'
-              ? 'माईक बटण दाबून रुग्णाची लक्षणे सांगा'
               : 'Tap microphone button to record patient symptoms'}
           </Text>
 

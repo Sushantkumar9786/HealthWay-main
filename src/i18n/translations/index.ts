@@ -1,18 +1,14 @@
 /**
- * HealthWay Multilingual System - Translations Registry
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay Translations Registry
+ * Integrated Healthcare Platform
  */
 
 import en from './en';
-import mr from './mr';
-import hi from './hi';
 
-export { en, mr, hi };
+export { en };
 
 export const TRANSLATIONS = {
-  en,
-  mr,
-  hi
+  en
 } as const;
 
 export type SupportedLanguage = keyof typeof TRANSLATIONS;

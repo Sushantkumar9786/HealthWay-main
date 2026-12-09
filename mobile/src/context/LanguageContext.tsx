@@ -1,15 +1,13 @@
 /**
- * HealthWay Native Trilingual Engine & Audio Guidance
- * Government of Maharashtra - Integrated Rural Health Platform
+ * HealthWay English Engine & Audio Guidance
+ * HealthWay - Integrated Rural Health Platform
  */
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
 import en from './translations/en';
-import mr from './translations/mr';
-import hi from './translations/hi';
 
-export type Language = 'en' | 'mr' | 'hi';
+export type Language = 'en';
 
 export interface LanguageMeta {
   code: Language;
@@ -27,23 +25,9 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
     badgeText: 'EN',
     speechCode: 'en-IN',
   },
-  {
-    code: 'mr',
-    name: 'Marathi',
-    nativeName: 'मराठी',
-    badgeText: 'म',
-    speechCode: 'mr-IN',
-  },
-  {
-    code: 'hi',
-    name: 'Hindi',
-    nativeName: 'हिंदी',
-    badgeText: 'हि',
-    speechCode: 'hi-IN',
-  },
 ];
 
-const TRANSLATIONS: Record<Language, any> = { en, mr, hi };
+const TRANSLATIONS: Record<Language, any> = { en };
 
 export interface LanguageContextType {
   language: Language;
@@ -60,7 +44,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 const STORAGE_KEY = '@healthway:selected_language';
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>('mr'); // Default to Marathi per Govt MH mandate
+  const [language, setLanguageState] = useState<Language>('en');
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   // Restore saved language on boot
@@ -68,8 +52,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (async () => {
       try {
         const saved = await AsyncStorage.getItem(STORAGE_KEY);
-        if (saved && (saved === 'en' || saved === 'mr' || saved === 'hi')) {
-          setLanguageState(saved as Language);
+        if (saved === 'en') {
+          setLanguageState('en');
         }
       } catch (err) {
         // Fallback to default
@@ -77,10 +61,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     })();
   }, []);
 
-  const setLanguage = useCallback(async (lang: Language) => {
-    setLanguageState(lang);
+  const setLanguage = useCallback(async (_lang: Language) => {
+    setLanguageState('en');
     try {
-      await AsyncStorage.setItem(STORAGE_KEY, lang);
+      await AsyncStorage.setItem(STORAGE_KEY, 'en');
     } catch (err) {
       console.warn('Failed to persist language preference', err);
     }
@@ -91,24 +75,20 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!key) return defaultText || '';
 
     // Direct string match first (for legacy web strings)
-    const currentDict = TRANSLATIONS[language];
     const enDict = TRANSLATIONS.en;
 
     const resolvePath = (obj: any, path: string) => {
       return path.split('.').reduce((prev, curr) => (prev && prev[curr] !== undefined ? prev[curr] : undefined), obj);
     };
 
-    let result = resolvePath(currentDict, key);
-    if (result === undefined && language !== 'en') {
-      result = resolvePath(enDict, key);
-    }
+    const result = resolvePath(enDict, key);
 
     if (result === undefined) {
       return defaultText !== undefined ? defaultText : key;
     }
 
     return String(result);
-  }, [language]);
+  }, []);
 
   // Audio Guidance Hook with expo-speech
   const speak = useCallback((text: string) => {

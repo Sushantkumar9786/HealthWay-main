@@ -1,6 +1,6 @@
 /**
  * HealthWay - High-Risk Patient Surveillance API Routes
- * Government of Maharashtra - Integrated Rural Health Platform
+ * Integrated Rural Health Platform
  * Strictly zero unicode emojis.
  */
 
@@ -11,18 +11,15 @@ const router = express.Router();
 let highRiskCohort = [
   {
     patientId: 'HRP-101',
-    abhaId: 'MH-PN-24-00000001',
+    abhaId: 'HW-24-00000001',
     nameEn: 'Sunita Ramchandra Jadhav',
-    nameMr: 'सुनीता रामचंद्र जाधव',
     age: '26',
     gender: 'Female',
     village: 'Wagholi',
-    villageMr: 'वाघोली',
     subCentre: 'Wagholi SC',
     facility: 'PHC Wagholi',
     category: 'Maternal High-Risk',
     conditionEn: 'Severe Pre-eclampsia & Gestational Hypertension (32w)',
-    conditionMr: 'गरोदरपणातील अति-उच्च रक्तदाब (३२ आठवडे)',
     severity: 'CRITICAL',
     urgency: 'EMERGENCY',
     assignedAsha: 'Prachi Patil',
@@ -46,18 +43,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-102',
-    abhaId: 'MH-PN-24-00000002',
+    abhaId: 'HW-24-00000002',
     nameEn: 'Ramesh Shankar Jadhav',
-    nameMr: 'रमेश शंकर जाधव',
     age: '58',
     gender: 'Male',
     village: 'Kharadi',
-    villageMr: 'खराडी',
     subCentre: 'Kharadi SC',
     facility: 'PHC Kharadi',
     category: 'Chronic NCD',
     conditionEn: 'Uncontrolled Type 2 Diabetes with Peripheral Neuropathy & HTN',
-    conditionMr: 'अनियंत्रित मधुमेह व रक्तदाब विकार',
     severity: 'HIGH',
     urgency: 'URGENT',
     assignedAsha: 'Rohit Kamble',
@@ -81,18 +75,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-103',
-    abhaId: 'MH-PN-24-00000003',
+    abhaId: 'HW-24-00000003',
     nameEn: 'Lata Anant Kamble',
-    nameMr: 'लता अनंत कांबळे',
     age: '22',
     gender: 'Female',
     village: 'Lohegaon',
-    villageMr: 'लोहगाव',
     subCentre: 'Lohegaon SC',
     facility: 'PHC Lohegaon',
     category: 'Maternal High-Risk',
     conditionEn: 'Severe Gestational Anemia (Hb 7.1 g/dL, 28w)',
-    conditionMr: 'गरोदरपणातील तीव्र पांडुरोग / रक्ताल्पता (७.१ ग्रॅम)',
     severity: 'CRITICAL',
     urgency: 'EMERGENCY',
     assignedAsha: 'Anjali Shinde',
@@ -108,18 +99,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-104',
-    abhaId: 'MH-PN-24-00000004',
+    abhaId: 'HW-24-00000004',
     nameEn: 'Baby Aarav Sachin Shinde (Infant)',
-    nameMr: 'आरव सचिन शिंदे (बालक)',
     age: '11 months',
     gender: 'Male',
     village: 'Lohegaon',
-    villageMr: 'लोहगाव',
     subCentre: 'Lohegaon SC',
     facility: 'PHC Lohegaon',
     category: 'Child Nutrition',
     conditionEn: 'Severe Acute Malnutrition (SAM, Weight 6.1 kg, MUAC 11.2 cm)',
-    conditionMr: 'तीव्र कुपोषित बालक (सॅम)',
     severity: 'HIGH',
     urgency: 'URGENT',
     assignedAsha: 'Anjali Shinde',
@@ -135,18 +123,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-105',
-    abhaId: 'MH-PN-24-00000005',
+    abhaId: 'HW-24-00000005',
     nameEn: 'Tukaram Baban Patil',
-    nameMr: 'तुकाराम बबन पाटील',
     age: '54',
     gender: 'Male',
     village: 'Vadgaon',
-    villageMr: 'वडगाव',
     subCentre: 'Vadgaon SC',
     facility: 'PHC Shirur',
     category: 'Infectious Disease',
     conditionEn: 'Active Pulmonary Tuberculosis under NTEP DOTS',
-    conditionMr: 'सक्रिय फुफ्फुसीय क्षयरोग (डॉट उपचार)',
     severity: 'HIGH',
     urgency: 'URGENT',
     assignedAsha: 'Jaya Deshmukh',
@@ -162,18 +147,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-106',
-    abhaId: 'MH-PN-24-00000006',
+    abhaId: 'HW-24-00000006',
     nameEn: 'Parvati Dnyaneshwar Pawar',
-    nameMr: 'पार्वती ज्ञानेश्वर पवार',
     age: '68',
     gender: 'Female',
     village: 'Wagholi',
-    villageMr: 'वाघोली',
     subCentre: 'Wagholi SC',
     facility: 'PHC Wagholi',
     category: 'Geriatric Cardiac',
     conditionEn: 'Congestive Cardiac Failure & Chronic Hypertension',
-    conditionMr: 'हृदयविकार व जुनाट उच्च रक्तदाब',
     severity: 'CRITICAL',
     urgency: 'EMERGENCY',
     assignedAsha: 'Prachi Patil',
@@ -189,18 +171,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-107',
-    abhaId: 'MH-PN-24-00000007',
+    abhaId: 'HW-24-00000007',
     nameEn: 'Meena Santosh Bhosale',
-    nameMr: 'मीना संतोष भोसले',
     age: '24',
     gender: 'Female',
     village: 'Kharadi',
-    villageMr: 'खराडी',
     subCentre: 'Kharadi SC',
     facility: 'PHC Kharadi',
     category: 'Maternal High-Risk',
     conditionEn: 'Primigravida with Gestational Diabetes Mellitus (GDM 26w)',
-    conditionMr: 'गरोदरपणातील मधुमेह (२६ आठवडे)',
     severity: 'MEDIUM',
     urgency: 'ROUTINE',
     assignedAsha: 'Rohit Kamble',
@@ -216,18 +195,15 @@ let highRiskCohort = [
   },
   {
     patientId: 'HRP-108',
-    abhaId: 'MH-PN-24-00000008',
+    abhaId: 'HW-24-00000008',
     nameEn: 'Eknath Vishnu Shinde',
-    nameMr: 'एकनाथ विष्णू शिंदे',
     age: '49',
     gender: 'Male',
     village: 'Vadgaon',
-    villageMr: 'वडगाव',
     subCentre: 'Vadgaon SC',
     facility: 'PHC Shirur',
     category: 'Chronic NCD',
     conditionEn: 'Chronic Kidney Disease Stage 3 & Resistant Hypertension',
-    conditionMr: 'दीर्घकालीन मूत्रपिंड विकार व रक्तदाब',
     severity: 'HIGH',
     urgency: 'URGENT',
     assignedAsha: 'Jaya Deshmukh',
@@ -248,19 +224,19 @@ router.get('/patients', (req, res) => {
   const { category, urgency, severity, ashaName, village } = req.query;
   let results = [...highRiskCohort];
 
-  if (category) {
+  if (category && typeof category === 'string') {
     results = results.filter((p) => p.category.toLowerCase().includes(category.toLowerCase()));
   }
 
-  if (urgency) {
+  if (urgency && typeof urgency === 'string') {
     results = results.filter((p) => p.urgency.toUpperCase() === urgency.toUpperCase());
   }
 
-  if (severity) {
+  if (severity && typeof severity === 'string') {
     results = results.filter((p) => p.severity.toUpperCase() === severity.toUpperCase());
   }
 
-  if (ashaName) {
+  if (ashaName && typeof ashaName === 'string') {
     results = results.filter(
       (p) =>
         p.assignedAsha.toLowerCase().includes(ashaName.toLowerCase()) ||
@@ -268,11 +244,9 @@ router.get('/patients', (req, res) => {
     );
   }
 
-  if (village) {
+  if (village && typeof village === 'string') {
     results = results.filter(
-      (p) =>
-        p.village.toLowerCase().includes(village.toLowerCase()) ||
-        p.villageMr.includes(village)
+      (p) => p.village.toLowerCase().includes(village.toLowerCase())
     );
   }
 
@@ -301,25 +275,32 @@ router.get('/patients/:id', (req, res) => {
 // POST /api/highrisk/patients - Flag and register new high-risk patient
 router.post('/patients', (req, res) => {
   const { nameEn, category, assignedAsha } = req.body || {};
-  if (!nameEn || !category || !assignedAsha) {
-    return res.status(400).json({ success: false, error: 'Mandatory clinical fields (nameEn, category, assignedAsha) missing' });
+  if (
+    typeof nameEn !== 'string' ||
+    !nameEn.trim() ||
+    typeof category !== 'string' ||
+    !category.trim() ||
+    typeof assignedAsha !== 'string' ||
+    !assignedAsha.trim()
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: 'Mandatory clinical fields (nameEn, category, assignedAsha) must be valid non-empty strings'
+    });
   }
 
   const patientId = `HRP-${Math.floor(100 + Math.random() * 900)}`;
   const record = {
     patientId,
-    abhaId: req.body.abhaId || `MH-PN-26-${Date.now().toString().slice(-8)}`,
+    abhaId: req.body.abhaId || `HW-26-${Date.now().toString().slice(-8)}`,
     nameEn: nameEn.trim(),
-    nameMr: req.body.nameMr ? req.body.nameMr.trim() : nameEn.trim(),
     age: req.body.age || '30',
     gender: req.body.gender || 'Female',
     village: req.body.village || 'Wagholi',
-    villageMr: req.body.villageMr || 'वाघोली',
     subCentre: req.body.subCentre || 'Wagholi SC',
     facility: req.body.facility || 'PHC Wagholi',
-    category,
+    category: category.trim(),
     conditionEn: req.body.conditionEn || 'High Risk Surveillance',
-    conditionMr: req.body.conditionMr || 'अतिजोखमीचे रुग्ण सनियंत्रण',
     severity: req.body.severity || 'HIGH',
     urgency: req.body.urgency || 'URGENT',
     assignedAsha: assignedAsha.trim(),
@@ -347,12 +328,23 @@ router.post('/patients', (req, res) => {
 // POST /api/highrisk/visit - Log frontline ASHA/ANM home visit
 router.post('/visit', (req, res) => {
   const { patientId, vitals, medicineAdherence, dangerSigns, nextScheduledDate, loggedBy } = req.body || {};
-  if (!patientId || !nextScheduledDate) {
-    return res.status(400).json({ success: false, error: 'Patient ID and next follow-up date required' });
+  if (
+    typeof patientId !== 'string' ||
+    !patientId.trim() ||
+    typeof nextScheduledDate !== 'string' ||
+    !nextScheduledDate.trim()
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: 'Valid patientId and nextScheduledDate strings are required'
+    });
   }
 
+  const cleanPatientId = patientId.trim();
+  const cleanNextDate = nextScheduledDate.trim();
+
   const patient = highRiskCohort.find(
-    (p) => p.patientId.toUpperCase() === patientId.trim().toUpperCase()
+    (p) => p.patientId.toUpperCase() === cleanPatientId.toUpperCase()
   );
 
   const visitRecord = {
@@ -360,7 +352,7 @@ router.post('/visit', (req, res) => {
     vitals: vitals || {},
     medicineAdherence: Number(medicineAdherence) || 85,
     dangerSigns: Array.isArray(dangerSigns) ? dangerSigns : [],
-    nextScheduledDate,
+    nextScheduledDate: cleanNextDate,
     loggedBy: loggedBy || 'Frontline ASHA Worker'
   };
 
@@ -368,7 +360,7 @@ router.post('/visit', (req, res) => {
     patient.visits = patient.visits || [];
     patient.visits.unshift(visitRecord);
     patient.lastVisitDate = visitRecord.date;
-    patient.nextScheduledDate = nextScheduledDate;
+    patient.nextScheduledDate = cleanNextDate;
     patient.isOverdue = false;
     if (medicineAdherence) patient.medicineAdherence = Number(medicineAdherence);
     if (vitals) patient.vitals = { ...patient.vitals, ...vitals };
@@ -384,25 +376,36 @@ router.post('/visit', (req, res) => {
 // POST /api/highrisk/escalate - Escalate overdue patient to MO or DHO
 router.post('/escalate', (req, res) => {
   const { patientId, level, notes } = req.body || {};
-  if (!patientId || !level) {
-    return res.status(400).json({ success: false, error: 'Patient ID and escalation level required' });
+  if (
+    typeof patientId !== 'string' ||
+    !patientId.trim() ||
+    typeof level !== 'string' ||
+    !level.trim()
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: 'Valid patientId and escalation level strings are required'
+    });
   }
 
+  const cleanPatientId = patientId.trim();
+  const cleanLevel = level.trim();
+
   const patient = highRiskCohort.find(
-    (p) => p.patientId.toUpperCase() === patientId.trim().toUpperCase()
+    (p) => p.patientId.toUpperCase() === cleanPatientId.toUpperCase()
   );
   if (patient) {
-    patient.escalationLevel = level;
+    patient.escalationLevel = cleanLevel;
     patient.escalationNotes = notes;
     patient.escalatedAt = new Date().toISOString();
   }
 
   res.json({
     success: true,
-    patientId,
-    escalationLevel: level,
+    patientId: cleanPatientId,
+    escalationLevel: cleanLevel,
     alertDispatched: true,
-    message: `Patient ${patientId} successfully escalated to ${level}`
+    message: `Patient ${cleanPatientId} successfully escalated to ${cleanLevel}`
   });
 });
 

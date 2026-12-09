@@ -123,7 +123,7 @@ export class MockAuthService {
         abhaId,
         phone: '+91 98220 12345',
         facilityId: 'FAC001',
-        facilityName: 'District Hospital Satara',
+        facilityName: 'Central District Hospital',
       },
     };
     return true;

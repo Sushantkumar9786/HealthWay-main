@@ -1,6 +1,6 @@
 /**
  * Comprehensive Empirical Adversarial Stress Test Suite for Milestone 1
- * Theme, Trilingual Engine, AuthContext & Shared UI Components
+ * Theme, English i18n Engine, AuthContext & Shared UI Components
  * 
  * Conducted by m1_challenger_2 (M1 Theme i18n & Auth Challenger)
  */
@@ -68,10 +68,8 @@ import React from 'react';
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Import translation dictionaries directly
+// Import translation dictionary directly
 import en from '../src/context/translations/en';
-import mr from '../src/context/translations/mr';
-import hi from '../src/context/translations/hi';
 
 // Import Theme tokens and Icons
 import { colors } from '../src/theme/colors';
@@ -93,23 +91,19 @@ import { Modal } from '../src/components/Modal';
 // Import Mock Auth for comparison
 import { MockAuthService } from './harness/mockAuth';
 
-describe('Tier 5 Adversarial: Trilingual Engine & Devanagari Integrity', () => {
-  const TRANSLATIONS: Record<string, any> = { en, mr, hi };
+describe('Tier 5 Adversarial: English i18n Engine & Dictionary Integrity', () => {
+  const TRANSLATIONS: Record<string, any> = { en };
 
   // Production LanguageContext resolver logic under stress
   const resolvePath = (obj: any, p: string) => {
     return p.split('.').reduce((prev, curr) => (prev && prev[curr] !== undefined ? prev[curr] : undefined), obj);
   };
 
-  const t = (key: string, lang: string, defaultText?: string): string => {
+  const t = (key: string, lang: string = 'en', defaultText?: string): string => {
     if (!key) return defaultText || '';
-    const currentDict = TRANSLATIONS[lang];
-    const enDict = TRANSLATIONS.en;
+    const currentDict = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-    let result = resolvePath(currentDict, key);
-    if (result === undefined && lang !== 'en') {
-      result = resolvePath(enDict, key);
-    }
+    const result = resolvePath(currentDict, key);
     if (result === undefined) {
       return defaultText !== undefined ? defaultText : key;
     }
@@ -130,65 +124,42 @@ describe('Tier 5 Adversarial: Trilingual Engine & Devanagari Integrity', () => {
   }
 
   const enKeys = getFlatKeys(en);
-  const mrKeys = getFlatKeys(mr);
-  const hiKeys = getFlatKeys(hi);
 
-  it('ADV-I18N-01: 100% Exact Key Parity Across en, mr, and hi (152 canonical leaf keys)', () => {
+  it('ADV-I18N-01: Canonical English dictionary completeness (150 leaf keys, zero empty values)', () => {
     const enKeyList = Object.keys(enKeys).sort();
-    const mrKeyList = Object.keys(mrKeys).sort();
-    const hiKeyList = Object.keys(hiKeys).sort();
 
-    expect(enKeyList.length).toBe(152);
-    expect(mrKeyList.length).toBe(152);
-    expect(hiKeyList.length).toBe(152);
-
-    const missingInMr = enKeyList.filter(k => !(k in mrKeys));
-    const missingInHi = enKeyList.filter(k => !(k in hiKeys));
-    const extraInMr = mrKeyList.filter(k => !(k in enKeys));
-    const extraInHi = hiKeyList.filter(k => !(k in enKeys));
-
-    expect(missingInMr).toEqual([]);
-    expect(missingInHi).toEqual([]);
-    expect(extraInMr).toEqual([]);
-    expect(extraInHi).toEqual([]);
+    expect(enKeyList.length).toBe(150);
+    enKeyList.forEach(k => {
+      expect(typeof enKeys[k]).toBe('string');
+      expect(enKeys[k].trim().length).toBeGreaterThan(0);
+    });
   });
 
   it('ADV-I18N-02: Nested and flat dot-notation resolution across all clinical domains', () => {
     // Triage severity
     expect(t('triage.severity.red', 'en')).toBe('Emergency — Go to hospital immediately');
-    expect(t('triage.severity.red', 'mr')).toBe('आपत्कालीन — त्वरित रुग्णालयात जा');
-    expect(t('triage.severity.red', 'hi')).toBe('आपातकाल — तुरंत अस्पताल जाएं');
 
     // Emergency telemetry
     expect(t('emergency.ambulanceTracking', 'en')).toBe('Track Ambulance Live');
-    expect(t('emergency.ambulanceTracking', 'mr')).toBe('रुग्णवाहिका ट्रॅक करा');
-    expect(t('emergency.ambulanceTracking', 'hi')).toBe('एम्बुलेंस ट्रैक करें');
 
     // ASHA home visits
     expect(t('asha.logVisit', 'en')).toBe('Log Home Visit');
-    expect(t('asha.logVisit', 'mr')).toBe('घरभेट नोंदवा');
-    expect(t('asha.logVisit', 'hi')).toBe('घर यात्रा दर्ज करें');
 
-    // Flat legacy keys
-    expect(t('govt_name', 'en')).toBe('Government of Maharashtra');
-    expect(t('govt_name', 'mr')).toBe('महाराष्ट्र शासन');
-    expect(t('govt_name', 'hi')).toBe('महाराष्ट्र शासन');
+    // Flat neutral HealthWay keys
+    expect(t('govt_name', 'en')).toBe('HealthWay');
+    expect(t('govt_dept', 'en')).toBe('Integrated Healthcare Network');
+    expect(t('sub_tagline', 'en')).toBe('Integrated Rural Healthcare Access Platform by HealthWay');
   });
 
-  it('ADV-I18N-03: Fallback cascades — Marathi -> English -> defaultText -> key string', () => {
-    // 1. Missing in Marathi, present in English -> falls back to English
-    const originalMrVoice = TRANSLATIONS.mr.voice;
-    TRANSLATIONS.mr = { ...TRANSLATIONS.mr, voice: { ...originalMrVoice } };
-    delete TRANSLATIONS.mr.voice.listening;
+  it('ADV-I18N-03: Fallback cascades — English -> defaultText -> key string', () => {
+    // 1. Present in English -> resolves value
+    expect(t('voice.listening', 'en')).toBe('Listening...');
 
-    expect(t('voice.listening', 'mr')).toBe('Listening...');
-    TRANSLATIONS.mr.voice = originalMrVoice; // Restore
+    // 2. Missing in English -> returns explicit defaultText
+    expect(t('nonexistent.deep.key', 'en', 'Standard Default')).toBe('Standard Default');
 
-    // 2. Missing in both Marathi and English -> returns explicit defaultText
-    expect(t('nonexistent.deep.key', 'mr', 'Standard Default')).toBe('Standard Default');
-
-    // 3. Missing in both without defaultText -> returns key string
-    expect(t('nonexistent.deep.key', 'mr')).toBe('nonexistent.deep.key');
+    // 3. Missing in English without defaultText -> returns key string
+    expect(t('nonexistent.deep.key', 'en')).toBe('nonexistent.deep.key');
   });
 
   it('ADV-I18N-04: Resilient to prototype poisoning and malicious input keys', () => {
@@ -206,48 +177,54 @@ describe('Tier 5 Adversarial: Trilingual Engine & Devanagari Integrity', () => {
   });
 
   it('ADV-I18N-05: Survives unsupported / corrupt language codes gracefully', () => {
-    // If language is set to 'fr' or 'unknown', falls back to English without crashing
+    const enDict = TRANSLATIONS.en;
+    expect(enDict).toBeDefined();
     expect(() => t('nav.home', 'fr')).not.toThrow();
     expect(t('nav.home', 'fr')).toBe('Home');
     expect(t('common.submit', 'unknown')).toBe('Submit');
   });
 
-  it('ADV-I18N-06: Devanagari script integrity — 0 replacement chars, valid Unicode block U+0900-U+097F', () => {
+  it('ADV-I18N-06: English script integrity — 0 replacement chars and 0 Devanagari characters', () => {
     const devanagariRegex = /[\u0900-\u097F]/;
     const replacementCharRegex = /\uFFFD/;
 
-    for (const [k, val] of Object.entries(mrKeys)) {
+    for (const [, val] of Object.entries(enKeys)) {
       expect(val.length).toBeGreaterThan(0);
       expect(replacementCharRegex.test(val)).toBe(false);
-      expect(devanagariRegex.test(val)).toBe(true);
-    }
-
-    for (const [k, val] of Object.entries(hiKeys)) {
-      expect(val.length).toBeGreaterThan(0);
-      expect(replacementCharRegex.test(val)).toBe(false);
-      expect(devanagariRegex.test(val)).toBe(true);
+      expect(devanagariRegex.test(val)).toBe(false);
     }
   });
 
-  it('ADV-I18N-07: Linguistic divergence verification between Marathi and Hindi', () => {
-    // Ensure Marathi and Hindi are distinct, professional translations
-    const distinctPairs = [
-      ['common.save', 'जतन करा', 'सहेजें'],
-      ['common.back', 'मागे', 'वापस'],
-      ['common.yes', 'होय', 'हाँ'],
-      ['common.no', 'नाही', 'नहीं'],
-      ['common.submit', 'सबमिट करा', 'सबमिट करें'],
-      ['common.cancel', 'रद्द करा', 'रद्द करें'],
-      ['nav.medicines', 'औषधे', 'दवाइयाँ'],
-      ['nav.records', 'नोंदी', 'रिकॉर्ड'],
-      ['triage.result', 'आपला निकाल', 'आपका परिणाम'],
+  it('ADV-I18N-07: Neutral HealthWay branding and clinical namespace completeness', () => {
+    const requiredKeys = [
+      'common.save',
+      'common.back',
+      'common.yes',
+      'common.no',
+      'common.submit',
+      'common.cancel',
+      'nav.medicines',
+      'nav.records',
+      'triage.result',
+      'language.subtitle',
     ];
 
-    distinctPairs.forEach(([key, expectedMr, expectedHi]) => {
-      expect(mrKeys[key]).toBe(expectedMr);
-      expect(hiKeys[key]).toBe(expectedHi);
-      expect(mrKeys[key]).not.toEqual(hiKeys[key]);
+    requiredKeys.forEach(key => {
+      expect(enKeys[key]).toBeDefined();
+      expect(enKeys[key].length).toBeGreaterThan(0);
     });
+
+    expect(enKeys['govt_name']).toBe('HealthWay');
+    expect(enKeys['govt_dept']).toBe('Integrated Healthcare Network');
+    expect(enKeys['language.subtitle']).toBe('HealthWay Platform (English)');
+    expect(Object.keys(en.language)).toEqual([
+      'title',
+      'subtitle',
+      'english',
+      'selected',
+      'voiceLanguage',
+      'listenIn',
+    ]);
   });
 });
 
@@ -260,8 +237,6 @@ describe('Tier 5 Adversarial: Role Switching & Persona State Transitions', () =>
       expect(profile).toBeDefined();
       expect(profile.id).toBeDefined();
       expect(profile.name).toBeDefined();
-      expect(profile.nameMr).toBeDefined();
-      expect(profile.nameHi).toBeDefined();
       expect(profile.phone).toMatch(/^\+91\s\d{5}\s\d{5}$/);
       expect(profile.facilityId).toBeDefined();
       expect(profile.facilityName).toBeDefined();
@@ -269,9 +244,11 @@ describe('Tier 5 Adversarial: Role Switching & Persona State Transitions', () =>
 
     // Specific persona attributes
     expect(ROLE_PROFILES.patient.abhaId).toBe('91-2345-6789-0123');
-    expect(ROLE_PROFILES.asha.registrationNo).toBe('MH-ASHA-2018-7012');
-    expect(ROLE_PROFILES.doctor.registrationNo).toBe('MMC-2014-08912');
-    expect(ROLE_PROFILES.admin.registrationNo).toBe('MH-IAS-2016-042');
+    expect(ROLE_PROFILES.asha.registrationNo).toBe('HW-ASHA-2018-7012');
+    expect(ROLE_PROFILES.doctor.registrationNo).toBe('HW-MED-2014-08912');
+    expect(ROLE_PROFILES.admin.registrationNo).toBe('HW-ADM-2016-042');
+    expect(ROLE_PROFILES.admin.facilityId).toBe('DIST-CENTRAL');
+    expect(ROLE_PROFILES.admin.facilityName).toBe('HealthWay Regional Directorate');
   });
 
   it('ADV-AUTH-02: Rapid sequential and re-entrant role switching preserves identity isolation', () => {
@@ -302,7 +279,7 @@ describe('Tier 5 Adversarial: Role Switching & Persona State Transitions', () =>
 
     currentSession = simulateRoleSwitch('admin');
     expect(currentSession.role).toBe('admin');
-    expect(currentSession.user.name).toBe('Smt. Prerna Patil, IAS');
+    expect(currentSession.user.name).toBe('Prerna Patil');
     expect(currentSession.token).toContain('admin');
 
     currentSession = simulateRoleSwitch('patient');
@@ -468,11 +445,11 @@ describe('Tier 5 Adversarial: Zero-Emoji Compliance & Vector Icons Verification'
 });
 
 describe('Tier 5 Adversarial: Design System Tokens & Shared UI Robustness', () => {
-  it('ADV-THEME-01: Government of Maharashtra color palette integrity', () => {
-    expect(colors.primary.DEFAULT).toBe('#1A4B8C'); // Maharashtra Navy Blue
+  it('ADV-THEME-01: HealthWay brand color palette integrity', () => {
+    expect(colors.primary.DEFAULT).toBe('#1A4B8C'); // Primary Navy Blue
     expect(colors.primary.dark).toBe('#0B2545');
     expect(colors.primary.light).toBe('#E8F0FE');
-    expect(colors.accent.DEFAULT).toBe('#F57C00'); // Maharashtra Saffron
+    expect(colors.accent.DEFAULT).toBe('#F57C00'); // Accent Saffron
     expect(colors.accent.dark).toBe('#E65100');
     expect(colors.slate.dark).toBe('#1C2B3A');
     expect(colors.slate.gray).toBe('#546E7A');
@@ -483,13 +460,13 @@ describe('Tier 5 Adversarial: Design System Tokens & Shared UI Robustness', () =
     expect(colors.urgency.green).toBe('#2E7D32');
   });
 
-  it('ADV-THEME-02: Typography metrics guarantee Devanagari vertical safety (no glyph clipping)', () => {
+  it('ADV-THEME-02: Typography metrics guarantee vertical rhythm safety (no glyph clipping)', () => {
     const sizeKeys = Object.keys(fontSize) as (keyof typeof fontSize)[];
     sizeKeys.forEach(k => {
       const fsVal = fontSize[k];
       const lhVal = lineHeight[k];
       expect(lhVal).toBeGreaterThan(fsVal);
-      // Minimum 3px safety margin for upper vowel signs (e.g. मात्रा, अनुस्वार)
+      // Minimum 3px line-height safety margin for clean legibility
       expect(lhVal - fsVal).toBeGreaterThanOrEqual(3);
     });
   });
